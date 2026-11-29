@@ -14,6 +14,7 @@ import { pingSupabase } from './keep-alive'
 import { liveServices } from './live-services'
 import { processScheduledNotices } from './actions/notices'
 import { backupsToDelete } from './backup'
+import { claimAnnouncements, deliverAnnouncement } from './announce'
 import { sendDailyReminders } from './notify'
 import { withLock } from './lock'
 import { handleRequest, type GatewayDeps } from './router'
@@ -162,8 +163,24 @@ export function keepAlive(): void {
 
 /** Sends notices whose scheduled time has arrived. Runs from a time-driven trigger. */
 export function sendScheduledNotices(): void {
+  dispatchAnnouncements()
   const sent = withLock(LockService.getScriptLock(), () => processScheduledNotices(new TableStore(createSheetsIO()), liveServices, new Date(), () => Utilities.getUuid()), 30_000)
   if (sent) console.log(`Scheduled notices sent: ${sent}`)
+}
+
+/**
+ * Announcements that have just gone live: e-mail every JPP member and notify their devices.
+ * Started a second after an announcement is saved (one-off trigger) and by the 15-minute scheduler for scheduled ones.
+ * The sheet lock is held only to claim them; sending happens outside it.
+ */
+export function dispatchAnnouncements(): void {
+  for (const t of ScriptApp.getProjectTriggers()) if (t.getHandlerFunction() === 'dispatchAnnouncements') ScriptApp.deleteTrigger(t)
+  const env = () => ({ store: new TableStore(createSheetsIO()), services: liveServices, now: new Date(), uuid: () => Utilities.getUuid() })
+  const claimed = withLock(LockService.getScriptLock(), () => claimAnnouncements(env()), 30_000)
+  const e = env()
+  let emailed = 0
+  for (const a of claimed ?? []) emailed += deliverAnnouncement(e, a)
+  if (claimed?.length) console.log(`Announcements delivered: ${claimed.length} (${emailed} e-mails)`)
 }
 
 /** Daily 09:00 (script time zone Asia/Kuala_Lumpur): action due-date reminders. */
@@ -195,7 +212,7 @@ export function backupToDrive(): void {
 /** Installs the time-driven triggers (daily Supabase keep-alive, 15-minute notice scheduler). Idempotent. */
 export function installTriggers(): void {
   for (const t of ScriptApp.getProjectTriggers()) {
-    if (['keepAlive', 'sendScheduledNotices', 'sendReminders', 'backupToDrive'].includes(t.getHandlerFunction())) ScriptApp.deleteTrigger(t)
+    if (['keepAlive', 'sendScheduledNotices', 'sendReminders', 'backupToDrive', 'dispatchAnnouncements'].includes(t.getHandlerFunction())) ScriptApp.deleteTrigger(t)
   }
   ScriptApp.newTrigger('keepAlive').timeBased().everyDays(1).atHour(3).create()
   ScriptApp.newTrigger('sendScheduledNotices').timeBased().everyMinutes(15).create()

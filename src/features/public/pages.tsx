@@ -1,4 +1,4 @@
-import { Archive, CalendarCheck2, Download, FileStack, Megaphone, Pin } from 'lucide-react'
+import { Archive, CalendarCheck2, Download, FileStack, Megaphone, Paperclip, Pin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ATTENDANCE_LABELS } from '@shared/domain'
 import { Button } from '@/components/ui/button'
@@ -66,6 +66,12 @@ export function AnnouncementsPage() {
                     <h2 className="text-body font-bold">{en && a.titleEn ? a.titleEn : a.title}</h2>
                     <p className="whitespace-pre-line text-body">{en && a.bodyEn ? a.bodyEn : a.body}</p>
                     <p className="text-micro text-slate">{formatDate(a.publishAt)}</p>
+                    {a.fileName && (
+                      <Button size="sm" variant="secondary" onClick={() => void callApi('public.announcements.file', { id: a.id }).then(saveFile)} aria-label={t('Muat turun lampiran: {name}', { name: a.fileName })}>
+                        <Paperclip />
+                        {a.fileName}
+                      </Button>
+                    )}
                   </CardBody></Card>
                 </li>
               ))}

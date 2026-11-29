@@ -13,6 +13,7 @@ import { meetingHandlers } from './meetings'
 import { noticeHandlers } from './notices'
 import { oprHandlers } from './opr'
 import { publicHandlers } from './public'
+import { pushHandlers } from './push'
 import { referenceHandlers } from './reference'
 import { searchHandlers } from './search'
 import { systemHandlers, type SystemInfo } from './system'
@@ -28,6 +29,7 @@ export function allHandlers(info: SystemInfo): HandlerMap {
     ...contentHandlers,
     ...visitHandlers,
     ...translateHandlers,
+    ...pushHandlers,
     ...searchHandlers,
     ...backupHandlers,
     ...authHandlers,

@@ -28,7 +28,7 @@ export interface SheetDef {
 }
 
 /** Bump when columns or tabs change; setup records it in system_settings. */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 const ROW = ['id', 'created_at', 'updated_at', 'created_by'] as const
 
@@ -159,6 +159,14 @@ export const SHEETS = [
     restricted: ['email'],
   },
   {
+    name: 'push_tokens',
+    workbook: 'data',
+    // v6: one row per device that switched on notifications (Firebase Cloud Messaging registration token).
+    columns: ['id', 'profile_id', 'token', 'label', 'created_at', 'last_used_at'],
+    unique: [['token']],
+    restricted: ['token'],
+  },
+  {
     name: 'email_logs',
     workbook: 'audit',
     appendOnly: true,
@@ -204,8 +212,9 @@ export const SHEETS = [
   {
     name: 'announcements',
     workbook: 'data',
-    columns: [...ROW, 'title', 'body', 'visibility', 'status', 'publish_at', 'category', 'pinned', 'expires_at', 'title_en', 'body_en'],
-    publicColumns: ['id', 'title', 'body', 'publish_at', 'category', 'pinned', 'title_en', 'body_en'],
+    columns: [...ROW, 'title', 'body', 'visibility', 'status', 'publish_at', 'category', 'pinned', 'expires_at', 'title_en', 'body_en', 'file_id', 'file_name', 'notify', 'notified_at'],
+    publicColumns: ['id', 'title', 'body', 'publish_at', 'category', 'pinned', 'title_en', 'body_en', 'file_name'],
+    restricted: ['file_id'],
   },
   {
     name: 'site_content',

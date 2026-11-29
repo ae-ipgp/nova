@@ -43,6 +43,25 @@ export interface ZipService {
   zip(files: { name: string; content: string }[]): string
 }
 
+export interface PushMessage {
+  title: string
+  body: string
+  /** In-app path opened when the notification is tapped. */
+  url?: string
+}
+
+export interface PushService {
+  /** True when Firebase Cloud Messaging credentials are present. */
+  configured(): boolean
+  /** Sends to device tokens. Never throws. `invalid` lists tokens the push service no longer accepts (to be deleted). */
+  send(tokens: string[], message: PushMessage): { sent: number; invalid: string[] }
+}
+
+export interface TaskService {
+  /** Asks the platform to run the pending-notification dispatcher a moment later, outside the request that asked. */
+  runSoon(): void
+}
+
 export interface TranslateService {
   /** Machine translation (Apps Script LanguageApp). Returns null when it is unavailable. */
   translate(text: string, from: 'ms' | 'en', to: 'ms' | 'en'): string | null
@@ -54,4 +73,6 @@ export interface Services {
   pdf: PdfService
   archive: ZipService
   translate: TranslateService
+  push: PushService
+  tasks: TaskService
 }

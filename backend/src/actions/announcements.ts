@@ -4,6 +4,7 @@ import { badRequest, forbidden } from '../errors'
 import type { HandlerContext } from '../context'
 import type { Row, TableStore } from '../store'
 import { asPayload, oneOf, str } from '../validate'
+import { readFile } from './uploads'
 import { isoDateTime, isStaff, mustGet, nameOf, newest, requireActor } from './common'
 import type { Handler } from './types'
 
@@ -38,6 +39,9 @@ export function toAnnouncementView(store: TableStore, a: Row, now: Date): Announ
     createdAt: a.created_at,
     author: nameOf(store, a.created_by),
     recent: a.status === 'published' && !Number.isNaN(start) && now.getTime() - start <= RECENT_MS,
+    fileName: a.file_name,
+    notifyPending: a.notify === 'true' && !a.notified_at,
+    notifiedAt: a.notified_at,
   }
 }
 
@@ -54,7 +58,20 @@ export function boardFor(ctx: HandlerContext): AnnouncementView[] {
   )
 }
 
-export const announcementHandlers: { 'ann.list': Handler<'ann.list'>; 'ann.save': Handler<'ann.save'> } = {
+export const announcementHandlers: { 'ann.list': Handler<'ann.list'>; 'ann.save': Handler<'ann.save'>; 'ann.file': Handler<'ann.file'> } = {
+  'ann.file': {
+    access: ANY,
+    write: false,
+    run: (raw, ctx) => {
+      const actor = requireActor(ctx)
+      const a = mustGet(ctx.store, 'announcements', str(asPayload(raw), 'id', { max: 60, label: 'ID' }), 'Pengumuman tidak ditemui.')
+      if (!isStaff(actor) && !(isLive(a, ctx.now) && (a.visibility === 'internal' || a.visibility === 'public'))) throw forbidden()
+      const f = a.file_id ? ctx.services.files.read(a.file_id) : null
+      if (!f) throw badRequest('Tiada fail dilampirkan.')
+      return { name: f.name, mimeType: f.mimeType, base64: f.base64 }
+    },
+  },
+
   'ann.list': {
     access: ANY,
     write: false,
@@ -91,17 +108,40 @@ export const announcementHandlers: { 'ann.list': Handler<'ann.list'>; 'ann.save'
       if (expiresAt) isoDateTime(expiresAt, 'Tarikh tamat')
       if (publishAt && expiresAt && Date.parse(expiresAt) <= Date.parse(publishAt)) throw badRequest('Tarikh tamat mesti selepas tarikh terbit.')
       const now = ctx.now.toISOString()
-      const values = { title, body, title_en: titleEn, body_en: bodyEn, category, visibility, status, pinned: p.pinned === true ? 'true' : 'false', publish_at: publishAt || (status === 'published' ? now : ''), expires_at: expiresAt, updated_at: now }
+      const values: Record<string, string> = { title, body, title_en: titleEn, body_en: bodyEn, category, visibility, status, pinned: p.pinned === true ? 'true' : 'false', publish_at: publishAt || (status === 'published' ? now : ''), expires_at: expiresAt, updated_at: now }
       const id = typeof p.id === 'string' && p.id ? p.id : ''
+      const before = id ? mustGet(ctx.store, 'announcements', id, 'Pengumuman tidak ditemui.') : null
+      // Attachment (memo, letter, media statement).
+      const file = readFile(p, 'file')
+      let fileId = before?.file_id ?? ''
+      let fileName = before?.file_name ?? ''
+      if ((p.removeFile === true || file) && fileId) {
+        ctx.services.files.trash(fileId)
+        fileId = ''
+        fileName = ''
+      }
+      if (file) {
+        fileId = ctx.services.files.save('arkib', file.name, file.mimeType, file.base64)
+        fileName = file.name
+      }
+      values.file_id = fileId
+      values.file_name = fileName
+      // Notifications go out once, when the announcement first goes live (e-mail to every JPP member + device push).
+      if (!before?.notified_at) values.notify = status !== 'archived' && p.notify !== false ? 'true' : ''
+      const queue = () => {
+        if (values.notify === 'true' && !before?.notified_at && status === 'published') ctx.services.tasks.runSoon()
+      }
       if (id) {
-        const a = mustGet(ctx.store, 'announcements', id, 'Pengumuman tidak ditemui.')
+        const a = before!
         if (a.visibility === 'public' && !actor.roles.includes('suak')) throw forbidden('Hanya SUAK boleh menyunting pengumuman awam.')
         const row = ctx.store.update('announcements', id, values)
+        queue()
         ctx.audit('announcement.update', 'announcement', id, { status: a.status, visibility: a.visibility }, { status, visibility })
         return toAnnouncementView(ctx.store, row, ctx.now)
       }
       const row = ctx.store.insert('announcements', { id: ctx.uuid(), created_at: now, created_by: actor.profile.id, ...values })
-      ctx.audit('announcement.create', 'announcement', row.id, null, { title, status, visibility })
+      ctx.audit('announcement.create', 'announcement', row.id, null, { title, status, visibility, file: fileName })
+      queue()
       return toAnnouncementView(ctx.store, row, ctx.now)
     },
   },

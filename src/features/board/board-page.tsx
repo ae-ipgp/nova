@@ -1,11 +1,12 @@
-import { Megaphone, Pin, Plus } from 'lucide-react'
+import { Megaphone, Paperclip, Pin, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import type { AnnouncementView } from '@shared/api-contract'
+import type { AnnouncementView, FilePayload } from '@shared/api-contract'
 import { ANNOUNCEMENT_CATEGORIES } from '@shared/domain'
 import { useAuth } from '@/app/auth-context'
 import { AutoText } from '@/components/auto-text'
 import { TranslateButton } from '@/components/translate-button'
 import { useDraft } from '@/hooks/use-draft'
+import { fileToPayload } from '@/lib/files'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
@@ -15,13 +16,14 @@ import { PageHeader } from '@/components/ui/page-header'
 import { QueryState } from '@/components/ui/query-state'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useToast } from '@/components/ui/toast'
-import { useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
+import { useDownloader, useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
 import { formatDateTime, fromLocalInput, toLocalInput } from '@/lib/format'
 import { t } from '@/i18n'
 
 const INVALIDATE = ['ann.list', 'public.announcements', 'dashboard.summary'] as const
 
 export function AnnouncementCard({ a, onEdit }: { a: AnnouncementView; onEdit?: () => void }) {
+  const download = useDownloader()
   return (
     <Card className={a.pinned ? 'border-champagne' : undefined}>
       <CardBody className="space-y-2">
@@ -35,7 +37,11 @@ export function AnnouncementCard({ a, onEdit }: { a: AnnouncementView; onEdit?: 
         <h3 className="text-body font-bold"><AutoText text={a.title} en={a.titleEn} /></h3>
         <p className="whitespace-pre-line text-body text-ink"><AutoText text={a.body} en={a.bodyEn} /></p>
         <p className="text-micro text-slate">{a.author} · {formatDateTime(a.publishAt || a.createdAt)}{a.expiresAt && t('· tamat {v1}', { v1: formatDateTime(a.expiresAt) })}</p>
-        {onEdit && <Button size="sm" variant="secondary" onClick={onEdit}>{t('Sunting')}</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          {a.fileName && <Button size="sm" variant="secondary" onClick={() => void download('ann.file', { id: a.id })} aria-label={t('Muat turun lampiran: {name}', { name: a.fileName })}><Paperclip />{a.fileName}</Button>}
+          {onEdit && <Button size="sm" variant="secondary" onClick={onEdit}>{t('Sunting')}</Button>}
+          {a.notifyPending && <StatusBadge tone="pending">{t('Notifikasi akan dihantar')}</StatusBadge>}
+        </div>
       </CardBody>
     </Card>
   )
@@ -68,11 +74,14 @@ function AnnouncementDialog({ existing, onClose }: { existing: AnnouncementView 
   const draft = useDraft('announcement', initial, !existing)
   const { value: v, setValue: setV } = draft
   const [error, setError] = useState<string | null>(null)
+  const [file, setFile] = useState<FilePayload | null>(null)
+  const [removeFile, setRemoveFile] = useState(false)
+  const [notify, setNotify] = useState(true)
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!v.title.trim() || !v.body.trim()) return setError(t('Tajuk dan kandungan diperlukan.'))
     setError(null)
-    save.mutate({ id: existing?.id, title: v.title, body: v.body, titleEn: v.titleEn, bodyEn: v.bodyEn, category: v.category, visibility: v.visibility, pinned: v.pinned, status: v.status, publishAt: v.publishAt ? fromLocalInput(v.publishAt) : undefined, expiresAt: v.expiresAt ? fromLocalInput(v.expiresAt) : undefined }, { onSuccess: () => (toast.success(t('Notis disimpan.')), draft.clear(), onClose()) })
+    save.mutate({ id: existing?.id, title: v.title, body: v.body, titleEn: v.titleEn, bodyEn: v.bodyEn, category: v.category, visibility: v.visibility, pinned: v.pinned, status: v.status, file: file ?? undefined, removeFile: removeFile || undefined, notify, publishAt: v.publishAt ? fromLocalInput(v.publishAt) : undefined, expiresAt: v.expiresAt ? fromLocalInput(v.expiresAt) : undefined }, { onSuccess: () => (toast.success(t('Notis disimpan.')), draft.clear(), onClose()) })
   }
   return (
     <Dialog open onClose={onClose} size="lg" title={existing ? t('Sunting notis') : t('Notis baharu')} footer={<><Button variant="secondary" onClick={onClose}>{t('Batal')}</Button><Button type="submit" form="ann-form" loading={save.isPending}>{t('Simpan')}</Button></>}>
@@ -100,6 +109,44 @@ function AnnouncementDialog({ existing, onClose }: { existing: AnnouncementView 
           <FormField label={t('Terbit pada (pilihan)')} type="datetime-local" value={v.publishAt} onChange={(e) => setV({ ...v, publishAt: e.target.value })} />
           <FormField label={t('Tamat pada (pilihan)')} type="datetime-local" value={v.expiresAt} onChange={(e) => setV({ ...v, expiresAt: e.target.value })} />
         </div>
+        <div className="space-y-2 rounded-input border border-line p-3">
+          <label className="block text-caption font-medium text-ink">
+            {t('Lampiran (memo, surat, kenyataan media; PDF, DOCX, imej; maks 5 MB)')}
+            <input
+              type="file"
+              accept=".pdf,.docx,.xlsx,.pptx,image/png,image/jpeg,image/webp"
+              className="mt-1 block w-full text-caption"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (!f) return
+                try {
+                  setFile(await fileToPayload(f))
+                  setRemoveFile(false)
+                  setError(null)
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : t('Muat naik gagal.'))
+                }
+              }}
+            />
+          </label>
+          {file && <p className="text-caption text-link">{t('Dipilih: {name}', { name: file.name })}</p>}
+          {existing?.fileName && !file && (
+            <label className="flex items-center gap-2 text-caption">
+              <input type="checkbox" className="size-4 accent-[var(--color-blue)]" checked={removeFile} onChange={(e) => setRemoveFile(e.target.checked)} />
+              {t('Buang lampiran semasa: {name}', { name: existing.fileName })}
+            </label>
+          )}
+        </div>
+        {!existing?.notifiedAt && (
+          <label className="flex items-start gap-2 text-caption font-medium">
+            <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-blue)]" />
+            <span>
+              {t('Hantar e-mel kepada semua ahli JPP dan notifikasi ke peranti mereka apabila diterbitkan')}
+              <span className="block font-normal text-slate">{t('Dihantar sekali sahaja, secara automatik.')}</span>
+            </span>
+          </label>
+        )}
         <label className="flex items-center gap-2 text-caption font-medium"><input type="checkbox" checked={v.pinned} onChange={(e) => setV({ ...v, pinned: e.target.checked })} className="size-4 accent-[var(--color-blue)]" />{t('Semat sebagai Penting')}</label>
         {(error || save.error) && <Notice>{error ?? save.error?.message}</Notice>}
       </form>

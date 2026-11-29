@@ -156,6 +156,8 @@ export interface PublicAnnouncement {
   publishAt: string
   category: string
   pinned: boolean
+  /** Attached memo / letter / statement (empty when none). */
+  fileName: string
 }
 
 export interface PublicMeetingAttendance {
@@ -699,6 +701,10 @@ export interface AnnouncementView {
   author: string
   /** Published within the last 3 days (TERKINI). */
   recent: boolean
+  fileName: string
+  /** Notifications (e-mail + device) are still to be sent when it goes live. */
+  notifyPending: boolean
+  notifiedAt: string
 }
 export interface AnnouncementPayload {
   id?: string
@@ -712,6 +718,22 @@ export interface AnnouncementPayload {
   publishAt?: string
   expiresAt?: string
   status: 'draft' | 'published' | 'archived'
+  /** Attach a memo or letter (PDF, DOCX, image…). */
+  file?: FilePayload
+  removeFile?: boolean
+  /** E-mail every JPP member and notify their devices when it goes live (default true). */
+  notify?: boolean
+}
+
+export interface PushStatus {
+  /** Firebase is set up on the server (service account present). */
+  configured: boolean
+  /** This person's registered devices. */
+  devices: number
+}
+export interface PushSendResult {
+  recipients: number
+  sent: number
 }
 
 export interface DashboardSummary {
@@ -741,6 +763,7 @@ export interface ActionMap {
   'session.active': { payload: Empty; result: PublicSession | null }
   'site.config': { payload: Empty; result: SiteConfig }
   'public.announcements': { payload: Empty; result: PublicAnnouncement[] }
+  'public.announcements.file': { payload: { id: string }; result: DownloadResult }
   'public.attendance': { payload: Empty; result: PublicAttendance }
   'public.templates': { payload: Empty; result: PublicTemplate[] }
   'public.templates.download': { payload: { id: string }; result: DownloadResult }
@@ -862,6 +885,11 @@ export interface ActionMap {
   // Papan Notis / Pengumuman
   'ann.list': { payload: { scope: 'board' | 'manage' }; result: AnnouncementView[] }
   'ann.save': { payload: AnnouncementPayload; result: AnnouncementView }
+  'ann.file': { payload: { id: string }; result: DownloadResult }
+  'me.push.status': { payload: Empty; result: PushStatus }
+  'me.push.register': { payload: { token: string; label?: string }; result: PushStatus }
+  'me.push.unregister': { payload: { token: string }; result: PushStatus }
+  'admin.push.send': { payload: { title: string; body: string; url?: string; toSelf?: boolean }; result: PushSendResult }
 }
 
 export type ActionName = keyof ActionMap

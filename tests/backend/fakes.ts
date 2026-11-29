@@ -1,4 +1,4 @@
-import type { FileService, MailMessage, MailService, PdfService, Services, StoredFile, TranslateService, ZipService } from '../../backend/src/services'
+import type { FileService, MailMessage, MailService, PdfService, Services, StoredFile, TranslateService, ZipService, PushService, PushMessage, TaskService } from '../../backend/src/services'
 
 export class FakeServices implements Services {
   readonly store = new Map<string, StoredFile>()
@@ -23,6 +23,21 @@ export class FakeServices implements Services {
       return `[${to}] ${text}`
     },
   }
+
+  /** Push notifications handed to the push service. */
+  readonly pushed: { tokens: string[]; message: PushMessage }[] = []
+  invalidTokens = new Set<string>()
+  pushConfigured = true
+  dispatchRequested = 0
+  readonly push: PushService = {
+    configured: () => this.pushConfigured,
+    send: (tokens, message) => {
+      this.pushed.push({ tokens, message })
+      const invalid = tokens.filter((t) => this.invalidTokens.has(t))
+      return { sent: tokens.length - invalid.length, invalid }
+    },
+  }
+  readonly tasks: TaskService = { runSoon: () => void this.dispatchRequested++ }
 
   readonly files: FileService = {
     save: (folder, name, mimeType, base64) => {

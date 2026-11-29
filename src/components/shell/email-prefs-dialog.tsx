@@ -6,6 +6,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation } from '@/hooks/use-gateway'
 import { t } from '@/i18n'
+import { DevicePushSection } from './device-push'
 
 /** "Pilihan e-mel": switch individual system emails off. Security notices cannot be switched off. */
 export function EmailPrefsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -56,6 +57,8 @@ function Inner({ initial, onClose }: { initial: NotifyKind[]; onClose: () => voi
         </>
       }
     >
+      <DevicePushSection />
+      <p className="mt-4 mb-1 text-micro font-semibold uppercase tracking-wide text-slate">{t('E-mel dan notifikasi')}</p>
       <ul className="space-y-1">
         {NOTIFY_KINDS.map((k) => (
           <li key={k}>

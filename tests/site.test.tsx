@@ -205,3 +205,16 @@ describe('Panel Pentadbir page editors', () => {
     expect(await screen.findByText('Halaman tidak ditemui.')).toBeInTheDocument()
   })
 })
+
+describe('device notifications', () => {
+  it('explains when the browser cannot receive notifications and offers the e-mail choices', async () => {
+    const user = userEvent.setup()
+    await renderReady('/workspace', signedInAs('member'))
+    await user.click(await screen.findByRole('button', { name: /Menu profil/ }))
+    await user.click(screen.getByRole('button', { name: 'Pilihan e-mel' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Pilihan e-mel' })
+    expect(within(dialog).getByRole('heading', { name: 'Notifikasi pada peranti ini' })).toBeInTheDocument()
+    expect(await within(dialog).findByText(/tidak menyokong notifikasi/)).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/Pengumuman dan notis baharu/)).toBeChecked()
+  })
+})

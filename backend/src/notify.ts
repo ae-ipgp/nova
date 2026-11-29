@@ -43,7 +43,7 @@ export interface Message {
 /** Returns true if a message was handed to the mail service. */
 export function notify(env: NotifyEnv, kind: NotifyKind | 'access_changed', profile: Row | undefined, msg: Message): boolean {
   try {
-    if (!profile || profile.account_status !== 'active' || !profile.email) return false
+    if (!profile || !['active', 'invited'].includes(profile.account_status) || !profile.email) return false
     const security = kind === 'access_changed'
     if (!security) {
       if (!getBool(env.store, 'notifications_enabled')) return false

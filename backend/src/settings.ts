@@ -54,6 +54,8 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'letterhead_line3', public: false, fallback: '', label: 'Kepala surat — alamat', kind: 'text', max: 200 },
   { key: 'signatory_title', public: false, fallback: 'Setiausaha Agung Kehormat', label: 'Jawatan penandatangan', kind: 'text', max: 100 },
   { key: 'positions_list', public: false, fallback: 'YDP\nSUAK\nNSUAK\nBAK\nNBAK', label: 'Senarai jawatan (satu setiap baris)', kind: 'textarea', max: 1500, help: 'Dipaparkan sebagai pilihan apabila SUAK menetapkan jawatan ahli. Boleh tambah, cth. Pengerusi Biro …, Naib Pengerusi Biro …, Sekretariat Biro ….' },
+  { key: 'push_firebase_config', public: true, fallback: '', label: 'Konfigurasi web Firebase (JSON) untuk notifikasi peranti', kind: 'textarea', max: 1200, help: 'Daripada Firebase Console → Project settings → Your apps → Web app (apiKey, projectId, messagingSenderId, appId). Bukan rahsia. Kunci pelayan disimpan dalam Script Properties.' },
+  { key: 'push_vapid_key', public: true, fallback: '', label: 'Kunci VAPID awam Firebase (Web Push certificate)', kind: 'text', max: 200 },
   { key: 'verify_url', public: false, fallback: '', label: 'URL semakan keaslian (cth. https://nova.example/semak)', kind: 'text', max: 200 },
   { key: 'mail_sender_name', public: false, fallback: 'JPP IPGKKB · NoVA', label: 'Nama pengirim e-mel', kind: 'text', max: 80 },
   { key: 'mail_reply_to', public: false, fallback: '', label: 'Alamat balas (Reply-To)', kind: 'text', max: 120 },

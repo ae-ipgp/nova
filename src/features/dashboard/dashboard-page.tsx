@@ -10,6 +10,7 @@ import { describeAction } from '@/lib/audit-labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { AnnouncementCard } from '../board/board-page'
 import { t } from '@/i18n'
+import { PushSendCard } from './push-send-card'
 
 export function PanelSummary() {
   const { roles, mode } = useAuth()
@@ -66,6 +67,8 @@ export function PanelSummary() {
           </Link>
         ))}
       </section>
+
+      <PushSendCard />
 
       {q.isError && <p role="alert" className="rounded-input border border-red/30 bg-red-100 p-3 text-caption text-red">{q.error.message}</p>}
 

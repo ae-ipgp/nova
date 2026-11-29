@@ -20,6 +20,7 @@ const cols = (sheet: Parameters<typeof getSheetDef>[0]): readonly string[] => ge
 export const publicHandlers: {
   'site.config': Handler<'site.config'>
   'public.announcements': Handler<'public.announcements'>
+  'public.announcements.file': Handler<'public.announcements.file'>
   'public.attendance': Handler<'public.attendance'>
   'public.templates': Handler<'public.templates'>
   'public.templates.download': Handler<'public.templates.download'>
@@ -45,13 +46,25 @@ export const publicHandlers: {
         .all('announcements')
         .filter((a) => a.visibility === 'public' && isLive(a, ctx.now))
         .map((a) => pick({ ...a, publish_at: a.publish_at || a.created_at }, cols('announcements')))
-        .map((a) => ({ id: a.id, title: a.title, body: a.body, titleEn: a.title_en, bodyEn: a.body_en, publishAt: a.publish_at, category: a.category || 'Umum', pinned: a.pinned === 'true' }))
+        .map((a) => ({ id: a.id, title: a.title, body: a.body, titleEn: a.title_en, bodyEn: a.body_en, publishAt: a.publish_at, category: a.category || 'Umum', pinned: a.pinned === 'true', fileName: a.file_name }))
         .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.publishAt.localeCompare(a.publishAt))
         .slice(0, 100),
   },
 
   // Attendance is for JPP members only (not the general public): signed-in members, secretariat and SUAK see named rows.
   // Private reasons are never read here.
+  'public.announcements.file': {
+    access: PUBLIC,
+    write: false,
+    run: (raw, ctx) => {
+      const a = ctx.store.find('announcements', (r) => r.id === str(asPayload(raw), 'id', { max: 60, label: 'ID' }))
+      if (!a || a.visibility !== 'public' || !isLive(a, ctx.now)) throw notFound('Pengumuman tidak ditemui.')
+      const f = a.file_id ? ctx.services.files.read(a.file_id) : null
+      if (!f) throw notFound('Tiada fail dilampirkan.')
+      return { name: f.name, mimeType: f.mimeType, base64: f.base64 }
+    },
+  },
+
   'public.attendance': {
     access: { kind: 'roles', roles: ['member', 'secretariat', 'suak'] },
     write: false,

@@ -15,6 +15,38 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()))
 })
 
+// Device notifications (sent by the NoVA gateway through Firebase Cloud Messaging as data messages).
+self.addEventListener('push', (e) => {
+  let data = {}
+  try {
+    const payload = e.data ? e.data.json() : {}
+    data = payload.data || payload.notification || payload
+  } catch {
+    data = { title: 'NoVA', body: e.data ? e.data.text() : '' }
+  }
+  const title = data.title || 'NoVA'
+  e.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      icon: '/brand/icon-192.png',
+      badge: '/favicon.png',
+      data: { url: data.url || '/' },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const target = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin).href
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url.startsWith(self.location.origin))
+      if (open) return open.focus().then((w) => (w && 'navigate' in w ? w.navigate(target) : undefined))
+      return self.clients.openWindow(target)
+    }),
+  )
+})
+
 self.addEventListener('fetch', (e) => {
   const req = e.request
   const url = new URL(req.url)
