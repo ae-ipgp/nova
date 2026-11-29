@@ -315,7 +315,7 @@ describe('settings, audit and dashboard', () => {
     const gw = Gateway.withSuak()
     gw.ok('admin.series.save', { prefix: 'T', pattern: '{SEQ}', year: 2026, nextSequence: 1, padding: 1, active: true }, SUAK.id)
     const m = gw.member('ahli', ['member'])
-    gw.ok('ref.request.save', { letterType: 'x', subject: 's', recipient: 'r', purpose: 'p', letterDate: '2026-11-16', submit: true }, m)
+    gw.ok('ref.request.save', { letterType: 'x', subject: 's', recipient: 'r', purpose: 'p', letterDate: '2026-11-16', letterFile: file('s.pdf', 'application/pdf', PDF_B64), submit: true }, m)
     expect(gw.ok('dashboard.summary', {}, SUAK.id).pendingReferences).toBe(1)
     const mine = gw.ok('dashboard.summary', {}, m)
     expect(mine.myReferenceByStatus).toEqual({ submitted: 1 })

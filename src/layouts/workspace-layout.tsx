@@ -29,10 +29,11 @@ interface Item {
 const STATE_ICON = { soon: Hourglass, locked: Lock } as const
 
 function useItems(): Item[] {
-  const { roles } = useAuth()
+  const { roles, state } = useAuth()
   const { isListed } = useVisibility()
+  const seriesArea = state.status === 'signed_in' && state.me.areas.includes('series.manage')
   return useMemo(() => {
-    const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles)).map((m) => ({
+    const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles) || (m.slug === 'pengurusan' && seriesArea)).map((m) => ({
       to: workspacePath(m),
       label: m.name,
       icon: m.icon,
@@ -44,7 +45,7 @@ function useItems(): Item[] {
     const rest = mods.filter((m) => m.to !== '/workspace/panel')
     const all: Item[] = [home, ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return all.filter((i) => !i.vis || isListed('ws', i.vis))
-  }, [roles, isListed])
+  }, [roles, isListed, seriesArea])
 }
 
 export function WorkspaceLayout() {

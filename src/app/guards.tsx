@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccessState } from '@/features/auth/access-state'
-import type { RoleKey } from '@shared/domain'
+import type { Area, RoleKey } from '@shared/domain'
 import { isJpp } from '@/lib/access'
 import { hasAnyRole, useAuth } from './auth-context'
 import { t } from '@/i18n'
@@ -69,6 +69,14 @@ export function RequireWorkspace() {
 export function RequireRoles({ roles: allowed }: { roles: readonly RoleKey[] }) {
   const { roles } = useAuth()
   if (!hasAnyRole(roles, allowed)) return <Forbidden />
+  return <Outlet />
+}
+
+/** A page for SUAK or anyone SUAK gave a delegated area ("Jika diberi"). UX only: the gateway checks the area too. */
+export function RequireArea({ area, roles: allowed = ['suak'] }: { area: Area; roles?: readonly RoleKey[] }) {
+  const { roles, state } = useAuth()
+  const ok = hasAnyRole(roles, allowed) || (state.status === 'signed_in' && state.me.areas.includes(area))
+  if (!ok) return <Forbidden />
   return <Outlet />
 }
 

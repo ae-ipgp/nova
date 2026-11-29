@@ -2,13 +2,13 @@ import { Navigate, NavLink, Outlet } from 'react-router-dom'
 import { useAuth, hasAnyRole } from '@/app/auth-context'
 import { PageHeader } from '@/components/ui/page-header'
 import { cn } from '@/lib/cn'
-import type { RoleKey } from '@shared/domain'
+import type { Area, RoleKey } from '@shared/domain'
 import { t } from '@/i18n'
 
-const TABS: { to: string; label: string; roles: readonly RoleKey[] }[] = [
+const TABS: { to: string; label: string; roles: readonly RoleKey[]; area?: Area }[] = [
   { to: '/workspace/pengurusan/pengguna', label: 'Pengguna', roles: ['suak'] },
   { to: '/workspace/pengurusan/sesi', label: 'Sesi JPP', roles: ['suak', 'system_admin'] },
-  { to: '/workspace/pengurusan/nombor', label: 'Nombor rujukan', roles: ['suak'] },
+  { to: '/workspace/pengurusan/nombor', label: 'Nombor rujukan', roles: ['suak'], area: 'series.manage' },
   { to: '/workspace/pengurusan/dokumen', label: 'Jenis dokumen', roles: ['suak'] },
   { to: '/workspace/pengurusan/kumpulan', label: 'Kumpulan', roles: ['suak'] },
   { to: '/workspace/pengurusan/tetapan', label: 'Tetapan', roles: ['suak'] },
@@ -16,8 +16,9 @@ const TABS: { to: string; label: string; roles: readonly RoleKey[] }[] = [
 ]
 
 export function AdminLayout() {
-  const { roles } = useAuth()
-  const tabs = TABS.filter((tt) => hasAnyRole(roles, tt.roles))
+  const { roles, state } = useAuth()
+  const areas = state.status === 'signed_in' ? state.me.areas : []
+  const tabs = TABS.filter((tt) => hasAnyRole(roles, tt.roles) || (tt.area && areas.includes(tt.area)))
   return (
     <div className="space-y-6">
       <PageHeader eyebrow={t('M08 · Pengurusan')} title={t('Pengurusan')} description={t('Pengguna, peranan dan sesi kepimpinan JPP.')} />
@@ -45,5 +46,5 @@ export function AdminLayout() {
 /** /workspace/pengurusan → the first section this role may open. */
 export function AdminIndex() {
   const { roles } = useAuth()
-  return <Navigate to={roles.includes('suak') ? 'pengguna' : 'sesi'} replace />
+  return <Navigate to={roles.includes('suak') ? 'pengguna' : roles.includes('system_admin') ? 'sesi' : 'nombor'} replace />
 }

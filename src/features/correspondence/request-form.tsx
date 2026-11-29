@@ -1,10 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import type { RefRequestPayload, RefRequestView } from '@shared/api-contract'
+import type { FilePayload, RefRequestPayload, RefRequestView } from '@shared/api-contract'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { FormField, Notice, SelectField, TextAreaField } from '@/components/ui/form-field'
 import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
+import { fileToPayload } from '@/lib/files'
 import { todayIso } from '@/lib/format'
 import { t } from '@/i18n'
 
@@ -20,7 +21,9 @@ export function RequestFormDialog({ open, onClose, draft }: { open: boolean; onC
   const [letterDate, setLetterDate] = useState(draft?.letterDate ?? todayIso())
   const [typeId, setTypeId] = useState(draft?.documentTypeId ?? '')
   const [fields, setFields] = useState<Record<string, string>>(draft?.fields ?? {})
+  const [letterFile, setLetterFile] = useState<FilePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const categories = options.data?.seriesCategories ?? []
 
   const type = useMemo(() => options.data?.types.find((t) => t.id === typeId), [options.data, typeId])
 
@@ -32,10 +35,11 @@ export function RequestFormDialog({ open, onClose, draft }: { open: boolean; onC
 
   const submit = (send: boolean) => (e?: FormEvent) => {
     e?.preventDefault()
-    if (!letterType || !subject.trim() || !recipient.trim() || !purpose.trim() || !letterDate) return setError(t('Lengkapkan semua medan wajib.'))
+    if (!letterType || !subject.trim() || !recipient.trim() || !letterDate) return setError(t('Lengkapkan semua medan wajib.'))
+    if (send && !letterFile && !draft?.fileName) return setError(t('Muat naik surat anda (PDF atau DOCX) untuk dihantar kepada SUAK.'))
     if (type) for (const f of type.fields) if (f.required && !fields[f.key]?.trim()) return setError(t('{label} diperlukan.', { label: t(f.label) }))
     setError(null)
-    const payload: RefRequestPayload = { id: draft?.id, letterType, subject, recipient, purpose, letterDate, documentTypeId: typeId || undefined, fields: type ? fields : undefined, submit: send }
+    const payload: RefRequestPayload = { id: draft?.id, letterType, subject, recipient, purpose, letterDate, documentTypeId: typeId || undefined, fields: type ? fields : undefined, letterFile: letterFile ?? undefined, submit: send }
     save.mutate(payload, { onSuccess: () => (toast.success(send ? 'Permohonan dihantar kepada SUAK.' : 'Draf disimpan.'), close()) })
   }
 
@@ -64,15 +68,42 @@ export function RequestFormDialog({ open, onClose, draft }: { open: boolean; onC
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label={t('Jenis surat')} value={letterType} onChange={(e) => setLetterType(e.target.value)} required>
             <option value="">{t('Pilih…')}</option>
-            {options.data?.categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {categories.length > 0
+              ? categories.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} — {c.name}
+                  </option>
+                ))
+              : options.data?.categories.map((c) => <option key={c}>{c}</option>)}
           </SelectField>
           <FormField label={t('Tarikh surat')} type="date" value={letterDate} onChange={(e) => setLetterDate(e.target.value)} required />
         </div>
         <FormField label={t('Tajuk surat')} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} required />
         <TextAreaField label={t('Penerima')} rows={2} hint={t('Nama dan jawatan/alamat penerima.')} value={recipient} onChange={(e) => setRecipient(e.target.value)} maxLength={300} required />
-        <TextAreaField label={t('Tujuan')} rows={3} value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={1000} required />
+        <TextAreaField label={t('Tujuan (pilihan)')} rows={2} value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={1000} />
+        <div className="rounded-input border border-dashed border-blue/50 bg-soft/40 p-4">
+          <label className="block text-caption font-semibold text-heading">
+            {t('Surat anda (PDF atau DOCX)')} <span aria-hidden>*</span>
+            <input
+              type="file"
+              accept=".pdf,.docx,application/pdf"
+              className="mt-2 block w-full text-caption font-normal"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (!f) return
+                try {
+                  setLetterFile(await fileToPayload(f))
+                  setError(null)
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : t('Muat naik gagal.'))
+                }
+              }}
+            />
+          </label>
+          <p className="mt-1 text-micro text-slate">{t('Gunakan templat rasmi (Templat) yang telah diisi. SUAK menyemak surat ini, kemudian memberikan nombor rujukan.')}</p>
+          {letterFile ? <p className="mt-1 text-caption text-link">{t('Dipilih: {name}', { name: letterFile.name })}</p> : draft?.fileName ? <p className="mt-1 text-caption text-link">{t('Surat dimuat naik: {name}', { name: draft.fileName })}</p> : null}
+        </div>
 
         <SelectField label={t('Jana dokumen (pilihan)')} hint={t('Pilih jenis dokumen untuk menjana PDF selepas kelulusan; biarkan kosong jika nombor rujukan sahaja.')} value={typeId} onChange={(e) => (setTypeId(e.target.value), setFields({}))}>
           <option value="">{t('Nombor rujukan sahaja')}</option>

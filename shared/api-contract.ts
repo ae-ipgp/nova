@@ -300,6 +300,12 @@ export interface SeriesView {
   year: number
   nextSequence: number
   padding: number
+  /** JPP category code (e.g. 100) and its name; empty for an old-style series. */
+  categoryCode: string
+  categoryName: string
+  /** File number and volume (JLD.) printed in the reference. */
+  fileNo: string
+  volume: string
   active: boolean
   effectiveDate: string
   version: number
@@ -313,6 +319,10 @@ export interface SeriesPayload {
   year: number
   nextSequence: number
   padding: number
+  categoryCode?: string
+  categoryName?: string
+  fileNo?: string
+  volume?: string
   active: boolean
 }
 export interface DocumentTypeView {
@@ -367,6 +377,10 @@ export interface RefRequestView {
   referenceNumber: string
   voided: boolean
   hasPdf: boolean
+  /** Name of the uploaded letter ('' when none). */
+  fileName: string
+  /** Category shown as "100 — Name" when the type is a series category code. */
+  letterTypeLabel: string
 }
 export interface RefRequestDetail extends RefRequestView {
   history: { at: string; actor: string; action: string }[]
@@ -380,6 +394,9 @@ export interface RefRequestPayload {
   letterDate: string
   documentTypeId?: string
   fields?: Record<string, string>
+  /** The letter to be numbered (PDF or DOCX), reviewed by SUAK. */
+  letterFile?: FilePayload
+  removeLetterFile?: boolean
   submit: boolean
 }
 export interface RegisterEntry {
@@ -815,7 +832,8 @@ export interface ActionMap {
   'admin.groups.save': { payload: { id?: string; name: string; profileIds: string[]; active: boolean }; result: GroupView[] }
 
   // M02 e-Surat
-  'ref.options': { payload: Empty; result: { types: DocumentTypeView[]; categories: string[]; cannedReplies: string[] } }
+  'ref.options': { payload: Empty; result: { types: DocumentTypeView[]; categories: string[]; seriesCategories: { code: string; name: string }[]; cannedReplies: string[] } }
+  'ref.request.file': { payload: { id: string }; result: DownloadResult }
   'ref.request.list': { payload: { scope: 'mine' | 'all' }; result: RefRequestView[] }
   'ref.request.get': { payload: { id: string }; result: RefRequestDetail }
   'ref.request.save': { payload: RefRequestPayload; result: RefRequestView }

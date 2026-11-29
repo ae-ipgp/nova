@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ContentItem } from '@shared/api-contract'
 import { normalisePhone, telHref, whatsappHref } from '@/lib/phone'
-import { liveAuth, signedInAs } from './auth-fixtures'
+import { liveAuth, me, signedInAs } from './auth-fixtures'
 import { renderReady, renderRoute } from './render-route'
 
 let settings: Record<string, string> = {}
@@ -216,5 +216,19 @@ describe('device notifications', () => {
     expect(within(dialog).getByRole('heading', { name: 'Notifikasi pada peranti ini' })).toBeInTheDocument()
     expect(await within(dialog).findByText(/tidak menyokong notifikasi/)).toBeInTheDocument()
     expect(within(dialog).getByLabelText(/Pengumuman dan notis baharu/)).toBeChecked()
+  })
+})
+
+describe('reference categories (UX)', () => {
+  it('lets the vice manage reference numbers only with the delegated area', async () => {
+    const withArea = liveAuth({ status: 'signed_in', me: me({ roles: ['secretariat'], areas: ['series.manage'] }) })
+    await renderReady('/workspace/pengurusan/nombor', withArea)
+    expect(await screen.findByRole('heading', { name: 'Siri nombor rujukan' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pengguna' })).toBeNull()
+  })
+
+  it('keeps a secretariat member without the area out', async () => {
+    await renderReady('/workspace/pengurusan/nombor', signedInAs('secretariat'))
+    expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 })

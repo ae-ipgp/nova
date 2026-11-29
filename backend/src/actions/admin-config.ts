@@ -1,7 +1,8 @@
 import type { AuditEntry, DocumentTypeView, GroupView, SeriesView, SettingsResult } from '@shared/api-contract'
-import { formatReference, validatePattern } from '@shared/reference-format'
+import { formatReference, patternNeeds, validatePattern } from '@shared/reference-format'
 import { extractPlaceholders, BUILT_IN_KEYS } from '@shared/template-render'
-import { badRequest, conflict, notFound } from '../errors'
+import { badRequest, conflict, forbidden, notFound } from '../errors'
+import type { HandlerContext } from '../context'
 import { allSettings, isKnownSetting, SETTING_DEFS, settingDef } from '../settings'
 import type { Row, TableStore } from '../store'
 import { asPayload, str } from '../validate'
@@ -10,6 +11,12 @@ import { mytYear, toDocType } from './reference'
 import type { Handler } from './types'
 
 const SUAK_ONLY = { kind: 'roles', roles: ['suak'] } as const
+const SERIES_MANAGERS = { kind: 'roles', roles: ['suak', 'secretariat'] } as const
+
+function mustManageSeries(ctx: HandlerContext): void {
+  const a = requireActor(ctx)
+  if (!a.roles.includes('suak') && !a.areas.includes('series.manage')) throw forbidden('Anda tidak diberi kuasa mengurus kategori dan siri nombor rujukan.')
+}
 const SUAK_OR_ADMIN = { kind: 'roles', roles: ['suak', 'system_admin'] } as const
 
 function settingsView(store: TableStore): SettingsResult {
@@ -32,10 +39,14 @@ function seriesView(store: TableStore, now: Date): SeriesView[] {
         year,
         nextSequence: Number(s.next_sequence) || 1,
         padding: Number(s.padding) || 0,
+        categoryCode: s.category_code,
+        categoryName: s.category_name,
+        fileNo: s.file_no,
+        volume: s.volume,
         active: s.active === 'true',
         effectiveDate: s.effective_date,
         version: Number(s.version) || 1,
-        preview: formatReference({ prefix: s.prefix, pattern: s.format_pattern, year: year || mytYear(now), sequence: Number(s.next_sequence) || 1, padding: Number(s.padding) || 0 }),
+        preview: formatReference({ prefix: s.prefix, pattern: s.format_pattern, year: year || mytYear(now), sequence: Number(s.next_sequence) || 1, padding: Number(s.padding) || 0, category: s.category_code, file: s.file_no, volume: s.volume }),
       }
     })
 }
@@ -124,13 +135,15 @@ export const adminConfigHandlers: {
     },
   },
 
-  'admin.series.list': { access: SUAK_ONLY, write: false, run: (_p, ctx) => seriesView(ctx.store, ctx.now) },
+  // Reference categories and series: SUAK, or anyone SUAK has given the "series.manage" area (e.g. the vice).
+  'admin.series.list': { access: SERIES_MANAGERS, write: false, run: (_p, ctx) => (mustManageSeries(ctx), seriesView(ctx.store, ctx.now)) },
 
   'admin.series.save': {
-    access: SUAK_ONLY,
+    access: SERIES_MANAGERS,
     write: true,
     run: (raw, ctx) => {
       const actor = requireActor(ctx)
+      mustManageSeries(ctx)
       const p = asPayload(raw)
       const prefix = str(p, 'prefix', { max: 60, required: false, label: 'Awalan' })
       const pattern = str(p, 'pattern', { max: 120, label: 'Format' })
@@ -142,6 +155,15 @@ export const adminConfigHandlers: {
       if (!Number.isInteger(nextSequence) || nextSequence < 1 || nextSequence > 9_999_999) throw badRequest('Turutan seterusnya tidak sah.')
       const padding = Number(p.padding)
       if (!Number.isInteger(padding) || padding < 0 || padding > 8) throw badRequest('Padding tidak sah (0–8).')
+      const categoryCode = str(p, 'categoryCode', { max: 12, required: false, label: 'Kod kategori' })
+      const categoryName = str(p, 'categoryName', { max: 80, required: false, label: 'Nama kategori' })
+      const fileNo = str(p, 'fileNo', { max: 12, required: false, label: 'Nombor fail' })
+      const volume = str(p, 'volume', { max: 8, required: false, label: 'Jilid' })
+      for (const [label, v] of [['Kod kategori', categoryCode], ['Nombor fail', fileNo], ['Jilid', volume]] as const) if (v && !/^[0-9A-Za-z.-]+$/.test(v)) throw badRequest(`${label} hanya boleh mengandungi huruf, nombor, titik dan sempang.`)
+      const needs = patternNeeds(pattern)
+      if (needs.category && !categoryCode) throw badRequest('Format menggunakan {CAT}: isi kod kategori.')
+      if (needs.file && !fileNo) throw badRequest('Format menggunakan {FILE}: isi nombor fail.')
+      if (needs.volume && !volume) throw badRequest('Format menggunakan {VOL}: isi jilid.')
       const active = p.active === true
       const now = ctx.now.toISOString()
       const id = typeof p.id === 'string' && p.id ? p.id : ''
@@ -151,19 +173,23 @@ export const adminConfigHandlers: {
         before = ctx.store.get('reference_series', id)
         if (!before) throw notFound('Siri tidak ditemui.')
       }
-      // Only one active series per year, so issuance is never ambiguous.
+      // Only one active series per year and category, so issuance is never ambiguous.
       if (active) {
         for (const s of ctx.store.all('reference_series')) {
-          if (s.id !== id && s.active === 'true' && Number(s.year) === year) ctx.store.update('reference_series', s.id, { active: 'false', updated_at: now })
+          if (s.id !== id && s.active === 'true' && Number(s.year) === year && (s.category_code || '') === categoryCode) ctx.store.update('reference_series', s.id, { active: 'false', updated_at: now })
         }
       }
-      const formatChanged = !before || before.prefix !== prefix || before.format_pattern !== pattern || Number(before.padding) !== padding
+      const formatChanged = !before || before.prefix !== prefix || before.format_pattern !== pattern || Number(before.padding) !== padding || before.category_code !== categoryCode || before.file_no !== fileNo || before.volume !== volume
       const row = {
         prefix,
         format_pattern: pattern,
         year: String(year),
         next_sequence: String(nextSequence),
         padding: String(padding),
+        category_code: categoryCode,
+        category_name: categoryName,
+        file_no: fileNo,
+        volume,
         active: active ? 'true' : 'false',
         updated_at: now,
         version: String((before ? Number(before.version) || 1 : 0) + (formatChanged ? 1 : 0) || 1),
@@ -171,7 +197,7 @@ export const adminConfigHandlers: {
       if (before) ctx.store.update('reference_series', id, row)
       else ctx.store.insert('reference_series', { id: ctx.uuid(), created_at: now, created_by: actor.profile.id, effective_date: now.slice(0, 10), ...row })
       // The format is institutional configuration: record who changed it and from what (§14).
-      ctx.audit('series.save', 'reference_series', id || 'new', before ? { pattern: before.format_pattern, prefix: before.prefix, next: before.next_sequence } : null, { pattern, prefix, year, nextSequence, active })
+      ctx.audit('series.save', 'reference_series', id || 'new', before ? { pattern: before.format_pattern, prefix: before.prefix, next: before.next_sequence } : null, { pattern, prefix, year, nextSequence, active, categoryCode, fileNo, volume })
       return seriesView(ctx.store, ctx.now)
     },
   },

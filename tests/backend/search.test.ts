@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { file, PDF_B64 } from './fakes'
 import { Gateway, SUAK } from './harness'
 
-const REQ = { letterType: 'Surat keluar', subject: 'Jemputan Seminar Kepimpinan', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', submit: true }
+const REQ = { letterType: 'Surat keluar', subject: 'Jemputan Seminar Kepimpinan', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', letterFile: file('surat.pdf', 'application/pdf', PDF_B64), submit: true }
 
 function setup() {
   const gw = Gateway.withSuak()

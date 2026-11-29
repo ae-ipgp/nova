@@ -3,7 +3,7 @@ import { Gateway, SUAK } from './harness'
 import { file, PDF_B64 } from './fakes'
 
 const SERIES = { prefix: 'TEST', pattern: '{PREFIX}/{SEQ}/{YEAR}', year: 2026, nextSequence: 1, padding: 3, active: true }
-const REQ = { letterType: 'Surat keluar', subject: 'Permohonan A', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', submit: true }
+const REQ = { letterType: 'Surat keluar', subject: 'Permohonan A', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', letterFile: file('surat.pdf', 'application/pdf', PDF_B64), submit: true }
 
 function setup() {
   const gw = Gateway.withSuak()

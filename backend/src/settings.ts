@@ -39,6 +39,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'privacy_effective_date', public: true, fallback: '', label: 'Tarikh berkuat kuasa dasar privasi', kind: 'text', max: 20 },
   { key: 'maintenance_mode', public: true, fallback: 'false', label: 'Mod penyelenggaraan', kind: 'boolean', max: 5, help: 'Pengguna biasa tidak boleh menghantar; SUAK masih boleh.' },
   { key: 'maintenance_message', public: true, fallback: '', label: 'Mesej penyelenggaraan', kind: 'textarea', max: 300 },
+  { key: 'ref_require_file', public: false, fallback: 'true', label: 'Wajibkan surat dimuat naik apabila memohon nombor rujukan', kind: 'boolean', max: 5 },
   { key: 'letter_categories', public: false, fallback: 'Surat keluar\nSurat jemputan\nSurat permohonan\nSurat edaran\nLain-lain', label: 'Kategori surat (satu setiap baris)', kind: 'textarea', max: 600, help: 'Digunakan dalam permohonan nombor rujukan.' },
   { key: 'brand_version', public: true, fallback: '0', label: 'Versi jenama', kind: 'text', max: 12, managed: true },
   { key: 'brand_logo_id', public: false, fallback: '', label: 'Fail logo', kind: 'text', max: 80, managed: true },

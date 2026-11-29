@@ -17,7 +17,7 @@ const WS_LABEL: Record<string, string> = { e_surat: 'e-Surat', e_mesyuarat: 'e-M
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Identiti & perhubungan', keys: ['org_name', 'contact_email', 'contact_phone', 'contact_phone_label', 'contact_phone2', 'contact_phone2_label', 'contact_address', 'jpp_portal_url', 'social_instagram', 'social_facebook', 'social_tiktok'] },
   { title: 'Kandungan awam', keys: ['about_text', 'privacy_text', 'privacy_effective_date'] },
-  { title: 'Kepala surat & penandatangan', keys: ['letterhead_line1', 'letterhead_line2', 'letterhead_line3', 'signatory_title', 'verify_url', 'letter_categories'] },
+  { title: 'Kepala surat & penandatangan', keys: ['ref_require_file', 'letterhead_line1', 'letterhead_line2', 'letterhead_line3', 'signatory_title', 'verify_url', 'letter_categories'] },
   { title: 'Jawapan sedia', keys: ['canned_replies'] },
   { title: 'E-mel (NoMe)', keys: ['mail_sender_name', 'mail_reply_to'] },
   { title: 'Makluman e-mel sistem', keys: ['notifications_enabled', 'app_url'] },

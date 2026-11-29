@@ -75,7 +75,7 @@ export const SHEETS = [
     name: 'reference_series',
     workbook: 'data',
     // Format is configuration, never hard-coded (§08A, §14).
-    columns: [...ROW, 'prefix', 'format_pattern', 'year', 'next_sequence', 'padding', 'active', 'effective_date', 'version'],
+    columns: [...ROW, 'prefix', 'format_pattern', 'year', 'next_sequence', 'padding', 'active', 'effective_date', 'version', 'category_code', 'category_name', 'file_no', 'volume'],
   },
   {
     name: 'reference_requests',
@@ -85,6 +85,8 @@ export const SHEETS = [
       'letter_date', 'attachment_file_id', 'status', 'reviewed_by', 'reviewed_at', 'review_note',
       // v3: optional generated document (letter/certificate) for this request
       'document_type_id', 'fields_json', 'pdf_file_id',
+      // v6: the letter itself, uploaded by the requester for SUAK to review
+      'attachment_name',
     ],
   },
   {

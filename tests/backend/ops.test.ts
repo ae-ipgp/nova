@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { backupsToDelete } from '../../backend/src/backup'
 import { sendDailyReminders } from '../../backend/src/notify'
 import { TableStore } from '../../backend/src/store'
+import { file, PDF_B64 } from './fakes'
 import { Gateway, SUAK } from './harness'
 
-const REQ = { letterType: 'Surat keluar', subject: 'Permohonan Ujian', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', submit: true }
+const REQ = { letterType: 'Surat keluar', subject: 'Permohonan Ujian', recipient: 'Pengarah', purpose: 'Ujian', letterDate: '2026-11-16', letterFile: file('surat.pdf', 'application/pdf', PDF_B64), submit: true }
 const env = (gw: Gateway) => ({ store: new TableStore(gw.io), services: gw.services, now: gw.clock, uuid: gw.deps.uuid })
 
 function setup() {

@@ -9,7 +9,7 @@ import { VerifyPage } from '@/features/public/verify-page'
 import { NotFoundPage } from '@/features/shared/not-found-page'
 import { AuthLayout } from '@/layouts/auth-layout'
 import { PublicLayout } from '@/layouts/public-layout'
-import { RequireJpp, RequireRoles, RequireWorkspace } from './guards'
+import { RequireArea, RequireJpp, RequireRoles, RequireWorkspace } from './guards'
 
 /**
  * Route map (Blueprint §05).
@@ -121,19 +121,19 @@ export const routes: RouteObject[] = [
           { path: 'e-arkib', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/archive/archive-page'), 'ArchivePage') }] },
           {
             path: 'pengurusan',
-            element: <RequireRoles roles={['suak', 'system_admin']} />,
+            element: <RequireRoles roles={['suak', 'system_admin', 'secretariat']} />,
             children: [
               {
                 ...page(() => import('@/features/administration/admin-layout'), 'AdminLayout'),
                 children: [
                   { index: true, ...page(() => import('@/features/administration/admin-layout'), 'AdminIndex') },
                   { path: 'pengguna', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/users-page'), 'UsersPage') }] },
-                  { path: 'sesi', ...page(() => import('@/features/administration/sessions-page'), 'SessionsPage') },
-                  { path: 'nombor', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/series-page'), 'SeriesPage') }] },
+                  { path: 'sesi', element: <RequireRoles roles={['suak', 'system_admin']} />, children: [{ index: true, ...page(() => import('@/features/administration/sessions-page'), 'SessionsPage') }] },
+                  { path: 'nombor', element: <RequireArea area="series.manage" />, children: [{ index: true, ...page(() => import('@/features/administration/series-page'), 'SeriesPage') }] },
                   { path: 'dokumen', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/doctypes-page'), 'DocTypesPage') }] },
                   { path: 'kumpulan', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/groups-page'), 'GroupsPage') }] },
                   { path: 'tetapan', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/settings-page'), 'SettingsPage') }] },
-                  { path: 'audit', ...page(() => import('@/features/administration/audit-page'), 'AuditPage') },
+                  { path: 'audit', element: <RequireRoles roles={['suak', 'system_admin']} />, children: [{ index: true, ...page(() => import('@/features/administration/audit-page'), 'AuditPage') }] },
                 ],
               },
             ],

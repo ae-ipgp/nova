@@ -1,4 +1,4 @@
-import { FileDown, Mail, Plus } from 'lucide-react'
+import { FileDown, Mail, Plus, Paperclip } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { RefRequestView } from '@shared/api-contract'
@@ -163,7 +163,7 @@ function RequestDrawer({ id, onClose, onEditDraft }: { id: string; onClose: () =
               <DetailList
                 items={[
                   ['Pemohon', d.applicant.name],
-                  ['Jenis surat', d.letterType],
+                  ['Jenis surat', d.letterTypeLabel || d.letterType],
                   ['Tarikh surat', formatDate(d.letterDate)],
                   ['Penerima', <span key="r" className="whitespace-pre-line">{d.recipient}</span>],
                   ['Tujuan', <span key="t" className="whitespace-pre-line">{d.purpose}</span>],
@@ -197,6 +197,12 @@ function RequestDrawer({ id, onClose, onEditDraft }: { id: string; onClose: () =
                       {t('Tolak')}
                     </Button>
                   </>
+                )}
+                {d.fileName && (
+                  <Button variant="secondary" onClick={() => void download('ref.request.file', { id: d.id })}>
+                    <Paperclip />
+                    {t('Surat dimuat naik: {name}', { name: d.fileName })}
+                  </Button>
                 )}
                 {d.hasPdf && (
                   <Button variant="secondary" onClick={() => void download('ref.pdf', { id: d.id })}>

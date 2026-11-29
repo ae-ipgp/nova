@@ -4,7 +4,7 @@ import { parseFields, type FieldDef } from '@shared/template-render'
 import { renderLetterHtml } from '../documents'
 import { badRequest, conflict, forbidden, notFound } from '../errors'
 import { activeSuaks, envOf, notify } from '../notify'
-import { getSetting } from '../settings'
+import { getBool, getSetting } from '../settings'
 import type { HandlerContext } from '../context'
 import type { Row, TableStore } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
@@ -35,6 +35,19 @@ export function toDocType(row: Row): DocumentTypeView {
     isDemo: row.is_demo === 'true',
     active: row.active !== 'false',
   }
+}
+
+/** Active series that carry a category code (current year): the choices in the request form. */
+export function seriesCategories(store: TableStore, now: Date): { code: string; name: string }[] {
+  const year = mytYear(now)
+  const seen = new Map<string, string>()
+  for (const s of store.all('reference_series')) if (s.active === 'true' && Number(s.year) === year && s.category_code) seen.set(s.category_code, s.category_name)
+  return [...seen].map(([code, name]) => ({ code, name })).sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }))
+}
+
+function typeLabel(store: TableStore, r: Row): string {
+  const s = store.find('reference_series', (x) => x.category_code === r.letter_type && Boolean(x.category_name))
+  return s ? `${s.category_code} — ${s.category_name}` : r.letter_type
 }
 
 export function categoriesOf(store: TableStore): string[] {
@@ -92,6 +105,8 @@ export function toRequestView(store: TableStore, r: Row): RefRequestView {
     referenceNumber: reg?.reference_number ?? '',
     voided: Boolean(reg?.voided_at),
     hasPdf: Boolean(r.pdf_file_id),
+    fileName: r.attachment_name,
+    letterTypeLabel: typeLabel(store, r),
   }
 }
 
@@ -123,6 +138,7 @@ export const referenceHandlers: {
   'ref.request.get': Handler<'ref.request.get'>
   'ref.request.save': Handler<'ref.request.save'>
   'ref.request.cancel': Handler<'ref.request.cancel'>
+  'ref.request.file': Handler<'ref.request.file'>
   'ref.approve': Handler<'ref.approve'>
   'ref.reject': Handler<'ref.reject'>
   'ref.void': Handler<'ref.void'>
@@ -135,10 +151,11 @@ export const referenceHandlers: {
   'ref.options': {
     access: REQUESTERS,
     write: false,
-    run: (_p, { store }) => ({
-      types: store.all('document_types').filter((t) => t.active !== 'false').map(toDocType),
-      categories: categoriesOf(store),
-      cannedReplies: getSetting(store, 'canned_replies').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 20),
+    run: (_p, ctx) => ({
+      types: ctx.store.all('document_types').filter((t) => t.active !== 'false').map(toDocType),
+      categories: categoriesOf(ctx.store),
+      seriesCategories: seriesCategories(ctx.store, ctx.now),
+      cannedReplies: getSetting(ctx.store, 'canned_replies').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 20),
     }),
   },
 
@@ -182,7 +199,7 @@ export const referenceHandlers: {
       const letterType = str(p, 'letterType', { max: 80, label: 'Jenis surat' })
       const subject = str(p, 'subject', { max: 200, label: 'Tajuk surat' })
       const recipient = str(p, 'recipient', { max: 300, label: 'Penerima' })
-      const purpose = str(p, 'purpose', { max: 1000, label: 'Tujuan' })
+      const purpose = str(p, 'purpose', { max: 1000, required: false, label: 'Tujuan' })
       const letterDate = isoDate(p, 'letterDate', 'Tarikh surat')
       const typeId = str(p, 'documentTypeId', { max: 64, required: false })
       let fields: Record<string, string> = {}
@@ -194,6 +211,21 @@ export const referenceHandlers: {
       const submit = p.submit === true
       const now = ctx.now.toISOString()
       const id = typeof p.id === 'string' && p.id ? p.id : ''
+      const prior = id ? ctx.store.get('reference_requests', id) : undefined
+      // The letter to be numbered: uploaded by the requester, reviewed by SUAK.
+      const letter = readFile(p, 'letterFile')
+      let attachmentId = prior?.attachment_file_id ?? ''
+      let attachmentName = prior?.attachment_name ?? ''
+      if ((letter || p.removeLetterFile === true) && attachmentId && prior?.applicant_id === actor.profile.id) {
+        ctx.services.files.trash(attachmentId)
+        attachmentId = ''
+        attachmentName = ''
+      }
+      if (letter) {
+        attachmentId = ctx.services.files.save('surat', letter.name, letter.mimeType, letter.base64)
+        attachmentName = letter.name
+      }
+      if (submit && !attachmentId && getBool(ctx.store, 'ref_require_file')) throw badRequest('Muat naik surat anda (PDF atau DOCX) untuk dihantar kepada SUAK.')
 
       const values = {
         session_id: session.id,
@@ -204,6 +236,8 @@ export const referenceHandlers: {
         letter_date: letterDate,
         document_type_id: typeId,
         fields_json: JSON.stringify(fields),
+        attachment_file_id: attachmentId,
+        attachment_name: attachmentName,
         status: submit ? 'submitted' : 'draft',
         updated_at: now,
       }
@@ -220,6 +254,19 @@ export const referenceHandlers: {
       ctx.audit(submit ? 'ref.submit' : 'ref.create', 'ref_request', row.id, null, { status: values.status, subject })
       if (submit) notifySubmitted(ctx, row)
       return toRequestView(ctx.store, row)
+    },
+  },
+
+  'ref.request.file': {
+    access: REQUESTERS,
+    write: false,
+    run: (raw, ctx) => {
+      const actor = requireActor(ctx)
+      const r = mustGet(ctx.store, 'reference_requests', str(asPayload(raw), 'id', { max: 64 }), 'Permohonan tidak ditemui.')
+      if (!canSee(actor.profile.id, isStaff(actor), r)) throw notFound('Permohonan tidak ditemui.')
+      const f = r.attachment_file_id ? ctx.services.files.read(r.attachment_file_id) : null
+      if (!f) throw notFound('Tiada surat dimuat naik.')
+      return { name: f.name, mimeType: f.mimeType, base64: f.base64 }
     },
   },
 
@@ -252,13 +299,15 @@ export const referenceHandlers: {
 
       // 1. Choose the series and the next free number (read-only; we hold the lock).
       const year = mytYear(ctx.now)
-      const series = ctx.store.find('reference_series', (s) => s.active === 'true' && Number(s.year) === year)
-      if (!series) throw conflict(`Siri nombor rujukan bagi tahun ${year} belum ditetapkan. Tetapkan format di Pengurusan › Nombor rujukan.`)
+      // The request's category code picks its series; an old-style series (no category) is the fallback.
+      const active = ctx.store.all('reference_series').filter((s) => s.active === 'true' && Number(s.year) === year)
+      const series = active.find((s) => s.category_code && s.category_code === req.letter_type) ?? active.find((s) => !s.category_code)
+      if (!series) throw conflict(`Siri nombor rujukan bagi tahun ${year} dan kategori “${typeLabel(ctx.store, req)}” belum ditetapkan. Tetapkan di Pengurusan › Nombor rujukan.`)
       let seq = Math.max(1, Number(series.next_sequence) || 1)
       const taken = new Set(ctx.store.all('reference_register').map((r) => r.reference_number.toLowerCase()))
       let number = ''
       for (let i = 0; i < 1000; i++) {
-        number = formatReference({ prefix: series.prefix, pattern: series.format_pattern, year, sequence: seq, padding: Number(series.padding) || 0 })
+        number = formatReference({ prefix: series.prefix, pattern: series.format_pattern, year, sequence: seq, padding: Number(series.padding) || 0, category: series.category_code, file: series.file_no, volume: series.volume })
         if (!taken.has(number.toLowerCase())) break
         seq++
         number = ''

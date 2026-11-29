@@ -51,7 +51,7 @@ describe('role-based navigation and pages (UX layer)', () => {
     await renderReady('/workspace/pengurusan/pengguna', signedInAs('member'))
     expect(screen.queryByRole('link', { name: 'Pengurusan' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'NoMe' })).toBeNull()
-    expect(screen.getByText('Akses tidak dibenarkan')).toBeInTheDocument()
+    expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 
   it('lets the System Administrator see sessions but not users', async () => {
