@@ -104,24 +104,10 @@ describe('editable content', () => {
     expect(screen.queryByText('Terokai NoVA')).toBeNull()
   })
 
-  it('shows the editing outline only to SUAK once edit mode is switched on, and opens the editor', async () => {
-    const user = userEvent.setup()
+  it('has no inline editing on the site for anyone: pages are edited in Panel Pentadbir', async () => {
     await renderReady('/', signedInAs('suak'))
+    expect(screen.queryByRole('button', { name: /Suntingan/ })).toBeNull()
     expect(document.querySelector('.cms-edit')).toBeNull()
-    await user.click(screen.getByRole('button', { name: /Suntingan/ }))
-    expect(document.querySelectorAll('.cms-edit').length).toBeGreaterThan(3)
-    await user.click(document.querySelector('.cms-edit')!)
-    expect(await screen.findByRole('dialog', { name: 'Sunting kandungan' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Teks (Bahasa Melayu)')).toBeInTheDocument()
-    expect(screen.getByLabelText('Text (English)')).toBeInTheDocument()
-  })
-
-  it('offers no editing to members or visitors', async () => {
-    const visitor = renderRoute('/', liveAuth({ status: 'signed_out' }))
-    expect(screen.queryByRole('button', { name: /Suntingan/ })).toBeNull()
-    visitor.unmount()
-    renderRoute('/', signedInAs('member'))
-    expect(screen.queryByRole('button', { name: /Suntingan/ })).toBeNull()
   })
 })
 

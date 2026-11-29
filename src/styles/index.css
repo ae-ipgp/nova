@@ -68,18 +68,6 @@
   }
 }
 
-/* Admin edit mode: every editable element is outlined so SUAK can see and click it. */
-.cms-edit {
-  outline: 2px dashed var(--color-blue);
-  outline-offset: 3px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 120ms;
-}
-.cms-edit:hover,
-.cms-edit:focus-visible {
-  background-color: color-mix(in srgb, var(--color-blue) 14%, transparent);
-}
 
 /* Checkerboard behind logo previews so transparent artwork is visible as transparent. */
 .checker {

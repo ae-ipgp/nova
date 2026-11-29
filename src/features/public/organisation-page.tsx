@@ -6,21 +6,11 @@ import { useSite } from '@/hooks/use-site'
 import { usePublic } from '@/hooks/use-public'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
-import { Cms, CmsFile, CmsImage, CmsListEditButton, listText, useCms, useCmsList, type ListField } from '@/lib/content'
+import { Cms, CmsFile, CmsImage, listText, useCms, useCmsList } from '@/lib/content'
 import { useLangPref } from '@/lib/prefs'
 import { PublicPage } from './public-page'
 import { PublicState } from './public-state'
 
-const PROGRESS_FIELDS = (): ListField[] => [
-  { key: 'title', label: t('Tajuk') },
-  { key: 'status', label: t('Status (cth. Sedang berjalan, Selesai)') },
-  { key: 'text', label: t('Huraian'), multiline: true },
-]
-const LEGACY_FIELDS = (): ListField[] => [
-  { key: 'title', label: t('Tajuk (cth. Legasi Ke-71)') },
-  { key: 'period', label: t('Tempoh (cth. Sesi 2025/2026)') },
-  { key: 'text', label: t('Huraian'), multiline: true },
-]
 
 /**
  * Organisasi: the organisation chart, the active leadership, work in progress and the legacy of earlier leaderships.
@@ -30,7 +20,7 @@ export function OrganisationPage() {
   const { site } = useSite()
   const leaders = usePublic('public.leaders')
   const lang = useLangPref()
-  const { items, editing } = useCms()
+  const { items } = useCms()
   const progress = useCmsList('org.progress')
   const legacy = useCmsList('org.legacy')
   const hasChart = items.get('org.chart')?.kind === 'image' && !items.get('org.chart')?.hidden
@@ -56,7 +46,7 @@ export function OrganisationPage() {
             </h2>
             <CmsFile id="org.chart.file" ms="Muat turun carta (PDF)" className={buttonVariants({ variant: 'secondary', size: 'sm' })} />
           </div>
-          {hasChart || editing ? (
+          {hasChart ? (
             <Card>
               <CardBody>
                 <CmsImage id="org.chart" alt={t('Carta organisasi')} className="mx-auto max-h-[40rem] w-full object-contain" />
@@ -94,7 +84,6 @@ export function OrganisationPage() {
               <CheckCircle2 className="size-5 text-link" aria-hidden />
               <Cms id="org.progress.title" ms="Kemajuan kerja" />
             </h2>
-            <CmsListEditButton id="org.progress" fields={PROGRESS_FIELDS()} title={t('Sunting senarai kemajuan kerja')} />
           </div>
           {progress.length === 0 ? (
             <p className="rounded-card border border-line bg-ice p-6 text-body text-slate">{t('Kemajuan kerja belum diterbitkan.')}</p>
@@ -118,7 +107,6 @@ export function OrganisationPage() {
             <h2 id="org-legacy" className="text-h3 font-bold">
               <Cms id="org.legacy.title" ms="Legasi kepimpinan" />
             </h2>
-            <CmsListEditButton id="org.legacy" fields={LEGACY_FIELDS()} title={t('Sunting senarai legasi')} />
           </div>
           {legacy.length === 0 ? (
             <p className="rounded-card border border-line bg-ice p-6 text-body text-slate">{t('Legasi kepimpinan belum diterbitkan.')}</p>

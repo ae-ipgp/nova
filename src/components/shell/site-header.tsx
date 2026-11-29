@@ -9,7 +9,6 @@ import { PUBLIC_NAV, SITE } from '@/config/site'
 import { t } from '@/i18n'
 import { isJpp } from '@/lib/access'
 import { cn } from '@/lib/cn'
-import { EditModeButton } from '@/lib/content'
 import { PUBLIC_PAGE_OF_PATH, useVisibility } from '@/lib/visibility'
 import { ROLE_KEYS, ROLE_LABELS, type RoleKey } from '@/types/domain'
 import { PrefsMenu } from './prefs-menu'
@@ -58,7 +57,6 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
         <div className="flex items-center gap-1 sm:gap-2">
           <SearchTrigger compact className={cn('2xl:hidden', ink)} />
           <SearchTrigger className={cn('hidden 2xl:inline-flex', ink)} />
-          {variant === 'public' && <EditModeButton />}
           {variant === 'workspace' && session && (
             <span className="mr-1 hidden max-w-[16rem] items-center gap-2 truncate rounded-full border border-line bg-ice px-3 py-1 text-micro font-medium text-slate xl:inline-flex" title={t('Sesi JPP aktif')}>
               <span className="size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />

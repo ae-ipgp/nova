@@ -70,8 +70,8 @@ product scope, roles, module names, approval rules or design direction.
 - The product is **NoVA** (Notion of Virtual Assistance), formerly NO.VA. Never write "NO.VA". The logo files are
   `public/brand/logo-main.png` (nav, favicon source) and `logo-full.png` (footer); SUAK can still override the main logo in Tetapan.
 - Editable page content: wrap texts in `<Cms id="page.section.name" ms="Malay source" />`, buttons/links in `<CmsLink>`,
-  photos in `<CmsImage>`, downloads in `<CmsFile>`, repeating blocks with `useCmsList`. SUAK edits them in "Mod suntingan"
-  (`site_content` sheet; `admin.content.set`). Ids are stable: never rename one without a migration. Links are validated
+  photos in `<CmsImage>`, downloads in `<CmsFile>`, repeating blocks with `useCmsList`. SUAK, the vice and the secretariat edit them only in
+  Panel Pentadbir → page tabs (`site_content` sheet; `admin.content.set`); there is no inline edit mode on the site. Ids are stable: never rename one without a migration. Links are validated
   (`https://`, `/path`, `mailto:`, `tel:` only).
 - Contacts, phone numbers, the JPP portal link and social links live in Tetapan (not in the page code). Phone links are built
   by `src/lib/phone.ts`. The visitor counter only increments a number (`public.visit`); nothing about the visitor is stored.
