@@ -599,6 +599,19 @@ export interface DeliveryRow {
 // M05 Templat / M06 e-OPR / M07 e-Arkib
 // ---------------------------------------------------------------------------
 
+/** A blank in an official template that a person can fill in online (found automatically, reviewed by staff). */
+export interface TemplateField {
+  /** Stable id, e.g. "b3" or "f:nama". */
+  id: string
+  label: string
+  type: 'text' | 'textarea' | 'date'
+  source: 'docx' | 'pdf-form' | 'pdf-text'
+  /** Positions of the blanks (document order) this field fills; empty for PDF form fields. */
+  blanks: number[]
+  /** PDF form field name (source pdf-form). */
+  formName?: string
+}
+
 export interface TemplateView {
   id: string
   category: string
@@ -611,6 +624,8 @@ export interface TemplateView {
   mimeType: string
   sizeBytes: number
   updatedAt: string
+  /** Blanks that can be filled online (empty when the file has none or was not analysed). */
+  fields: TemplateField[]
 }
 export interface TemplatePayload {
   id?: string
@@ -619,6 +634,8 @@ export interface TemplatePayload {
   description: string
   accessLevel: 'internal' | 'public'
   file?: FilePayload
+  /** Reviewed blanks for the file (sent with a new file, or alone to correct them). */
+  fields?: TemplateField[]
 }
 
 export interface OprContent {

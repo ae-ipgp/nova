@@ -1,4 +1,4 @@
-import type { ArchiveView, TemplateView } from '@shared/api-contract'
+import type { ArchiveView, TemplateView, TemplateField } from '@shared/api-contract'
 import { extensionFor } from '@shared/files'
 import { VISIBILITY, type VisibilityLevel } from '@shared/domain'
 import { badRequest, conflict, forbidden, notFound } from '../errors'
@@ -33,7 +33,40 @@ export function toTemplateView(t: Row): TemplateView {
     mimeType: t.mime_type,
     sizeBytes: Number(t.size_bytes) || 0,
     updatedAt: t.updated_at,
+    fields: parseTemplateFields(t.fields_json),
   }
+}
+
+const FIELD_TYPES = ['text', 'textarea', 'date'] as const
+const FIELD_SOURCES = ['docx', 'pdf-form', 'pdf-text'] as const
+
+export function parseTemplateFields(json: string): TemplateField[] {
+  try {
+    const v = JSON.parse(json || '[]') as unknown
+    return Array.isArray(v) ? (v as TemplateField[]) : []
+  } catch {
+    return []
+  }
+}
+
+/** Validates the blanks staff reviewed. They only describe how to fill a file; they never contain the file's text. */
+function cleanTemplateFields(raw: unknown): TemplateField[] {
+  if (!Array.isArray(raw)) throw badRequest('Medan templat tidak sah.')
+  if (raw.length > 80) throw badRequest('Terlalu banyak medan (maksimum 80).')
+  const seen = new Set<string>()
+  return raw.map((x) => {
+    const f = (x ?? {}) as Record<string, unknown>
+    const id = typeof f.id === 'string' ? f.id : ''
+    const label = typeof f.label === 'string' ? f.label.trim() : ''
+    if (!/^[A-Za-z0-9_:.-]{1,60}$/.test(id) || seen.has(id)) throw badRequest('Medan templat tidak sah.')
+    seen.add(id)
+    if (!label || label.length > 100) throw badRequest('Label medan diperlukan (maksimum 100 aksara).')
+    if (!(FIELD_TYPES as readonly unknown[]).includes(f.type) || !(FIELD_SOURCES as readonly unknown[]).includes(f.source)) throw badRequest('Medan templat tidak sah.')
+    const blanks = Array.isArray(f.blanks) ? f.blanks : []
+    if (blanks.length > 30 || blanks.some((b) => !Number.isInteger(b) || (b as number) < 0 || (b as number) > 9999)) throw badRequest('Medan templat tidak sah.')
+    const formName = typeof f.formName === 'string' ? f.formName.slice(0, 200) : undefined
+    return { id, label, type: f.type as TemplateField['type'], source: f.source as TemplateField['source'], blanks: blanks as number[], ...(formName ? { formName } : {}) }
+  })
 }
 
 const canManageTemplates = (ctx: HandlerContext) => hasArea(ctx.actor, 'templates.manage')
@@ -69,6 +102,8 @@ export const templateHandlers: {
       const description = str(p, 'description', { max: 400, required: false })
       const accessLevel = oneOf(p, 'accessLevel', ['internal', 'public'] as const, 'Tahap akses')
       const file = readFile(p, 'file')
+      // Blanks belong to one file: a new file without reviewed blanks starts with none.
+      const fieldsJson = p.fields !== undefined ? JSON.stringify(cleanTemplateFields(p.fields)) : file ? '[]' : undefined
       const id = typeof p.id === 'string' && p.id ? p.id : ''
       const now = ctx.now.toISOString()
       if (accessLevel === 'public' && !actor.roles.includes('suak')) throw forbidden('Hanya SUAK boleh menandakan templat sebagai awam.')
@@ -76,6 +111,7 @@ export const templateHandlers: {
       if (id) {
         const t = mustGet(ctx.store, 'templates', id, 'Templat tidak ditemui.')
         const values: Record<string, string> = { category, title, description, access_level: accessLevel, updated_at: now }
+        if (fieldsJson !== undefined) values.fields_json = fieldsJson
         if (file) {
           // New file = new version; the previous Drive file is kept (never deleted) for history.
           values.drive_file_id = ctx.services.files.save('templat', `${title}-v${Number(t.version) + 1}.${extensionFor(file.mimeType)}`, file.mimeType, file.base64)
@@ -101,6 +137,7 @@ export const templateHandlers: {
         file_name: file.name,
         mime_type: file.mimeType,
         size_bytes: String(Math.floor((file.base64.length * 3) / 4)),
+        fields_json: fieldsJson ?? '[]',
         created_at: now,
         updated_at: now,
         created_by: actor.profile.id,

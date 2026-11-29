@@ -1,9 +1,10 @@
-import { Download, FileStack, Plus } from 'lucide-react'
+import { Download, FileStack, PenLine, Plus } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import type { TemplateView } from '@shared/api-contract'
+import { Link, useSearchParams } from 'react-router-dom'
+import type { TemplateField, TemplateView } from '@shared/api-contract'
 import { useCan } from '@/app/auth-context'
 import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardBody } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { FormField, Notice, SelectField, TextAreaField } from '@/components/ui/form-field'
@@ -14,7 +15,10 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/app/auth-context'
 import { useDownloader, useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
+import { callApi } from '@/lib/api'
 import { fileToPayload } from '@/lib/files'
+import { analyseTemplate, bytesFromBase64, canAnalyse } from '@/lib/template-files'
+import { FieldReview } from './field-review'
 import { formatBytes, formatDate } from '@/lib/format'
 import { t } from '@/i18n'
 
@@ -63,7 +67,8 @@ export function TemplatesPage() {
                     {tt.description && <p className="text-caption text-slate">{tt.description}</p>}
                     <p className="mt-auto pt-2 text-micro text-slate">v{tt.version} · {formatDate(tt.updatedAt)} · {tt.fileName} ({formatBytes(tt.sizeBytes)})</p>
                     <div className="flex flex-wrap gap-2 pt-2">
-                      <Button size="sm" onClick={() => void download('tpl.download', { id: tt.id })}><Download />{t('Muat turun')}</Button>
+                      <Button size="sm" variant={tt.fields.length ? 'secondary' : 'primary'} onClick={() => void download('tpl.download', { id: tt.id })}><Download />{t('Muat turun / cetak')}</Button>
+                      {tt.fields.length > 0 && <Link to={`/workspace/templat/${tt.id}/isi`} className={buttonVariants({ size: 'sm' })}><PenLine />{t('Isi dalam talian')}</Link>}
                       {manage && <Button size="sm" variant="secondary" onClick={() => setEditing(tt)}>{t('Urus')}</Button>}
                       {manage && <Button size="sm" variant="tertiary" loading={archive.isPending && archive.variables?.id === tt.id} onClick={() => archive.mutate({ id: tt.id, archived: tt.status !== 'archived' })}>{tt.status === 'archived' ? t('Aktifkan') : t('Arkibkan')}</Button>}
                     </div>
@@ -87,7 +92,41 @@ function TemplateDialog({ existing, canPublic, onClose }: { existing: TemplateVi
   const [description, setDescription] = useState(existing?.description ?? '')
   const [accessLevel, setAccess] = useState<'internal' | 'public'>(existing?.accessLevel ?? 'internal')
   const [file, setFile] = useState<File | null>(null)
+  const [fields, setFields] = useState<TemplateField[]>(existing?.fields ?? [])
+  const [fieldsDirty, setFieldsDirty] = useState(false)
+  const [analysing, setAnalysing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { getToken } = useAuth()
+
+  /** Finds the blanks in a file (the chosen one, or the one already stored) so students can fill them online. */
+  const analyse = async (bytes: Uint8Array, mime: string) => {
+    setAnalysing(true)
+    setError(null)
+    try {
+      const found = await analyseTemplate(bytes, mime)
+      setFields(found.fields)
+      setFieldsDirty(true)
+    } catch {
+      setFields([])
+      setFieldsDirty(true)
+      setError(t('Fail tidak dapat dianalisis. Templat masih boleh dimuat turun.'))
+    } finally {
+      setAnalysing(false)
+    }
+  }
+  const onPick = async (f: File | null) => {
+    setFile(f)
+    if (f && canAnalyse(f.type)) await analyse(new Uint8Array(await f.arrayBuffer()), f.type)
+    else if (f) {
+      setFields([])
+      setFieldsDirty(true)
+    }
+  }
+  const reanalyse = async () => {
+    if (!existing) return
+    const stored = await callApi('tpl.download', { id: existing.id }, { token: await getToken() })
+    await analyse(bytesFromBase64(stored.base64), stored.mimeType)
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -95,7 +134,7 @@ function TemplateDialog({ existing, canPublic, onClose }: { existing: TemplateVi
     if (!existing && !file) return setError(t('Pilih fail templat.'))
     try {
       const payload = file ? await fileToPayload(file) : undefined
-      save.mutate({ id: existing?.id, category: category as (typeof CATEGORIES)[number], title, description, accessLevel, file: payload }, { onSuccess: (tt) => (toast.success(t('Templat disimpan (v{version}).', { version: tt.version })), onClose()) })
+      save.mutate({ id: existing?.id, category: category as (typeof CATEGORIES)[number], title, description, accessLevel, file: payload, fields: fieldsDirty ? fields : undefined }, { onSuccess: (tt) => (toast.success(t('Templat disimpan (v{version}).', { version: tt.version })), onClose()) })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Fail tidak sah.')
     }
@@ -115,8 +154,16 @@ function TemplateDialog({ existing, canPublic, onClose }: { existing: TemplateVi
         <TextAreaField label={t('Penerangan')} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={400} />
         <div>
           <label htmlFor="tpl-file" className="mb-1.5 block text-caption font-medium text-ink">{t('Fail')} {existing ? t('(pilihan — versi baharu)') : '*'} {t('· PDF, DOCX, XLSX, PPTX, imej · maks 5 MB')}</label>
-          <input id="tpl-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="block w-full text-caption" />
+          <input id="tpl-file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp" onChange={(e) => void onPick(e.target.files?.[0] ?? null)} className="block w-full text-caption" />
         </div>
+        {(file ? canAnalyse(file.type) : existing && canAnalyse(existing.mimeType)) && (
+          <div className="space-y-2 rounded-card border border-line bg-soft/40 p-3">
+            <p className="text-caption font-semibold text-heading">{t('Medan isian dalam talian')}</p>
+            <p className="text-micro text-slate">{t('NoVA mencari ruang kosong (garisan, titik, atau {{medan}}) dalam fail ini supaya pelajar boleh mengisinya dalam talian dan memuat turun fail yang telah diisi.')}</p>
+            <FieldReview fields={fields} onChange={(f) => (setFields(f), setFieldsDirty(true))} busy={analysing} />
+            {existing && !file && <Button type="button" size="sm" variant="secondary" onClick={() => void reanalyse()} disabled={analysing}>{t('Kesan semula medan')}</Button>}
+          </div>
+        )}
         {(error || save.error) && <Notice>{error ?? save.error?.message}</Notice>}
       </form>
     </Dialog>

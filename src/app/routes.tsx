@@ -109,7 +109,14 @@ export const routes: RouteObject[] = [
               { path: ':id', ...page(() => import('@/features/nome/notice-editor-page'), 'NoticeEditorPage') },
             ],
           },
-          { path: 'templat', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/templates/templates-page'), 'TemplatesPage') }] },
+          {
+            path: 'templat',
+            element: <RequireRoles roles={WORK} />,
+            children: [
+              { index: true, ...page(() => import('@/features/templates/templates-page'), 'TemplatesPage') },
+              { path: ':id/isi', ...page(() => import('@/features/templates/template-fill-page'), 'TemplateFillPage') },
+            ],
+          },
           {
             path: 'e-opr',
             element: <RequireRoles roles={WORK} />,

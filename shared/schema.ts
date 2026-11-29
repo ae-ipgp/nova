@@ -179,7 +179,7 @@ export const SHEETS = [
   {
     name: 'templates',
     workbook: 'data',
-    columns: [...ROW, 'category', 'title', 'version', 'access_level', 'drive_file_id', 'status', 'description', 'file_name', 'mime_type', 'size_bytes'],
+    columns: [...ROW, 'category', 'title', 'version', 'access_level', 'drive_file_id', 'status', 'description', 'file_name', 'mime_type', 'size_bytes', 'fields_json'],
     publicColumns: ['id', 'category', 'title', 'version', 'updated_at', 'description', 'file_name'],
   },
   {

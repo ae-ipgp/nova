@@ -9,7 +9,9 @@ afterEach(() => {
 })
 
 // Tests assert the Malay source text; a first visit follows the browser language, so pretend it is Malay.
-Object.defineProperty(navigator, 'language', { value: 'ms-MY', configurable: true })
-
-// jsdom has no scrollTo / matchMedia
-window.scrollTo = () => {}
+// (Files that opt into the node environment have no window.)
+if (typeof window !== 'undefined') {
+  Object.defineProperty(navigator, 'language', { value: 'ms-MY', configurable: true })
+  // jsdom has no scrollTo / matchMedia
+  window.scrollTo = () => {}
+}
