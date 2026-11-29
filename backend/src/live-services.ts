@@ -1,6 +1,6 @@
 import { DRIVE_FOLDERS } from '@shared/schema'
 import { getProp, PROP } from './config'
-import type { FileService, FolderKey, MailService, PdfService, Services, ZipService } from './services'
+import type { FileService, FolderKey, MailService, PdfService, Services, ZipService, TranslateService } from './services'
 
 /** Google-backed services (Drive, Mail, HTML→PDF). Only constructed inside Apps Script. */
 function folder(key: FolderKey): GoogleAppsScript.Drive.Folder {
@@ -62,4 +62,14 @@ const archive: ZipService = {
   zip: (items) => Utilities.base64Encode(Utilities.zip(items.map((f) => Utilities.newBlob(f.content, 'text/plain', f.name)), 'nova-sandaran.zip').getBytes()),
 }
 
-export const liveServices: Services = { files, mail, pdf, archive }
+const translate: TranslateService = {
+  translate: (text, from, to) => {
+    try {
+      return LanguageApp.translate(text, from, to) || null
+    } catch {
+      return null
+    }
+  },
+}
+
+export const liveServices: Services = { files, mail, pdf, archive, translate }

@@ -17,6 +17,7 @@ import { useDownloader, useGatewayMutation, useGatewayQuery } from '@/hooks/use-
 import { formatDate, formatDateTime } from '@/lib/format'
 import { REF_STATUS_UI } from '@/lib/status-ui'
 import { RequestFormDialog } from './request-form'
+import { AutoText } from '@/components/auto-text'
 import { t } from '@/i18n'
 
 type Filter = 'all' | ReferenceRequestStatus
@@ -86,7 +87,7 @@ export function RequestsPage() {
                     <Td className="whitespace-nowrap">{formatDate(r.createdAt)}</Td>
                     <Td>{r.applicant.name}</Td>
                     <Td className="max-w-xs">
-                      <p className="font-semibold text-heading">{r.subject}</p>
+                      <p className="font-semibold text-heading"><AutoText text={r.subject} /></p>
                       {r.referenceNumber && <p className={`font-mono text-micro ${r.voided ? 'text-red line-through' : 'text-link'}`}>{r.referenceNumber}</p>}
                     </Td>
                     <Td>

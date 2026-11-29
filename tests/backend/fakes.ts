@@ -1,4 +1,4 @@
-import type { FileService, MailMessage, MailService, PdfService, Services, StoredFile, ZipService } from '../../backend/src/services'
+import type { FileService, MailMessage, MailService, PdfService, Services, StoredFile, TranslateService, ZipService } from '../../backend/src/services'
 
 export class FakeServices implements Services {
   readonly store = new Map<string, StoredFile>()
@@ -12,6 +12,17 @@ export class FakeServices implements Services {
   quota = 100
   pdfShouldFail = false
   private n = 0
+
+  /** Texts passed to machine translation. */
+  readonly translated: string[] = []
+  translateDown = false
+  readonly translate: TranslateService = {
+    translate: (text, _from, to) => {
+      if (this.translateDown) return null
+      this.translated.push(text)
+      return `[${to}] ${text}`
+    },
+  }
 
   readonly files: FileService = {
     save: (folder, name, mimeType, base64) => {

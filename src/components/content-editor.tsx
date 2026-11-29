@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ContentItem, ContentSetPayload, FilePayload } from '@shared/api-contract'
+import { TranslateButton } from '@/components/translate-button'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { FormField, Notice, TextAreaField } from '@/components/ui/form-field'
@@ -102,6 +103,8 @@ export function ContentEditor({ spec, item, onClose }: { spec: EditSpec; item: C
             </>
           ))}
 
+        {(kind === 'text' || kind === 'file') && <TranslateButton sources={[ms]} onDone={([x]) => setEn(x ?? '')} />}
+
         {kind === 'text' && spec.hasLink && (
           <FormField label={t('Pautan')} hint={t('https://…, /halaman-dalaman, mailto: atau tel:')} value={url} onChange={(e) => setUrl(e.target.value)} />
         )}
@@ -139,7 +142,8 @@ export function ContentEditor({ spec, item, onClose }: { spec: EditSpec; item: C
                 {spec.fields!.map((f) => (
                   <ListFieldInput key={f.key} field={f} row={row} onChange={(key, v) => setRow(i, key, v)} />
                 ))}
-                <div className="flex gap-1">
+                <div className="flex flex-wrap items-center gap-1">
+                  <TranslateButton sources={spec.fields!.filter((f) => !f.url).map((f) => row[f.key] ?? '')} onDone={(out) => spec.fields!.filter((f) => !f.url).forEach((f, k) => setRow(i, `${f.key}En`, out[k] ?? ''))} />
                   <Button size="icon" variant="secondary" aria-label={t('Naik')} onClick={() => move(i, -1)} disabled={i === 0}>
                     <ArrowUp />
                   </Button>

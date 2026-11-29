@@ -749,6 +749,7 @@ export interface ActionMap {
   'public.leaders': { payload: Empty; result: { session: PublicSession | null; leaders: PublicLeader[] } }
   'public.verify': { payload: { reference: string }; result: VerifyResult }
   'public.brand': { payload: Empty; result: BrandResult }
+  'text.translate': { payload: { text: string; to?: 'ms' | 'en' }; result: { text: string } }
   'public.content': { payload: Empty; result: ContentItem[] }
   'public.content.file': { payload: { id: string }; result: DownloadResult | null }
   'public.visit': { payload: Empty; result: VisitResult }

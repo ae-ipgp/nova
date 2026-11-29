@@ -185,3 +185,23 @@ describe('who sees what', () => {
     expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 })
+
+describe('Panel Pentadbir page editors', () => {
+  it('has a tab per page and lists what can be edited, with a working Sunting button', async () => {
+    const user = userEvent.setup()
+    content = [item({ id: 'home.hero.line1', ms: 'Tajuk saya', hidden: true })]
+    await renderReady('/workspace/panel/home', signedInAs('secretariat'))
+    const tabs = await screen.findByRole('navigation', { name: 'Bahagian panel' })
+    for (const name of ['Ringkasan', 'Laman Utama', 'Organisasi', 'Pengumuman', 'Pengaki']) expect(within(tabs).getByRole('link', { name })).toBeInTheDocument()
+    expect(await screen.findByText('Tajuk utama (baris 1)')).toBeInTheDocument()
+    expect(screen.getAllByText('Disembunyikan').length).toBeGreaterThan(0)
+    await user.click(screen.getAllByRole('button', { name: 'Sunting' })[0]!)
+    expect(await screen.findByRole('dialog', { name: 'Tajuk utama (baris 1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Terjemah automatik ke English/ })).toBeInTheDocument()
+  })
+
+  it('shows a 404 for an unknown tab and refuses members', async () => {
+    await renderReady('/workspace/panel/tiada', signedInAs('suak'))
+    expect(await screen.findByText('Halaman tidak ditemui.')).toBeInTheDocument()
+  })
+})

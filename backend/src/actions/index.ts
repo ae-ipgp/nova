@@ -16,6 +16,7 @@ import { publicHandlers } from './public'
 import { referenceHandlers } from './reference'
 import { searchHandlers } from './search'
 import { systemHandlers, type SystemInfo } from './system'
+import { translateHandlers } from './translate'
 import { visitHandlers } from './visit'
 
 /** Every gateway action. HandlerMap is exhaustive over ActionMap, so a missing handler is a compile error. */
@@ -26,6 +27,7 @@ export function allHandlers(info: SystemInfo): HandlerMap {
     ...brandHandlers,
     ...contentHandlers,
     ...visitHandlers,
+    ...translateHandlers,
     ...searchHandlers,
     ...backupHandlers,
     ...authHandlers,

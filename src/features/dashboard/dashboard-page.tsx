@@ -8,27 +8,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useGatewayQuery } from '@/hooks/use-gateway'
 import { describeAction } from '@/lib/audit-labels'
 import { formatDate, formatDateTime } from '@/lib/format'
-import { ROLE_LABELS } from '@/types/domain'
 import { AnnouncementCard } from '../board/board-page'
 import { t } from '@/i18n'
-import { useDisplayName } from '@/components/shell/profile-menu'
-import { Cms } from '@/lib/content'
-import { Mascot } from '@/components/brand/mascot'
 
-function greeting(): string {
-  const h = new Date().getHours()
-  return h < 12 ? t('Selamat pagi') : h < 15 ? t('Selamat tengah hari') : h < 19 ? t('Selamat petang') : t('Selamat malam')
-}
-
-export function DashboardPage() {
-  const { roles, state, mode } = useAuth()
-  const me = state.status === 'signed_in' ? state.me : null
-  const displayName = useDisplayName()
+export function PanelSummary() {
+  const { roles, mode } = useAuth()
   const canSend = useCan('nome.prepare')
   const staff = roles.includes('suak') || roles.includes('secretariat')
   const q = useGatewayQuery('dashboard.summary', {}, { enabled: mode === 'live' && roles.some((r) => r !== 'system_admin') })
   const d = q.data
-  const eyebrow = [roles.map((r) => ROLE_LABELS[r]).join(' · '), me?.activeSession?.name ?? 'Tiada sesi aktif'].filter(Boolean).join(' · ')
   const actions = [
     { label: t('Mohon nombor rujukan'), description: t('Hantar permohonan untuk kelulusan SUAK'), icon: Plus, to: '/workspace/e-surat', show: roles.some((r) => r !== 'system_admin') },
     { label: t('Cipta mesyuarat'), description: t('Jadualkan mesyuarat dan jemput ahli'), icon: CalendarDays, to: '/workspace/e-mesyuarat', show: staff },
@@ -45,22 +33,6 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section aria-label={t('Sambutan')} className="relative overflow-hidden rounded-hero border border-line/70 bg-paper p-6 shadow-soft md:p-10">
-        <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
-          <div>
-            <p className="font-mono text-micro uppercase tracking-[0.14em] text-link">{eyebrow}</p>
-            <h1 className="mt-2 max-w-2xl text-h1 font-extrabold tracking-[-0.02em] text-heading">
-              <Cms id="dashboard.hero.title" ms="Panel Pentadbir" />
-            </h1>
-            <p className="mt-3 max-w-xl text-body-lg text-slate">
-              {displayName ? <strong className="font-semibold text-heading">{`${greeting()}, ${displayName}. `}</strong> : null}
-              <Cms id="dashboard.hero.text" ms="Ringkasan operasi, tindakan tertunggak dan aktiviti terkini mengikut peranan anda." multiline />
-            </p>
-          </div>
-          <Mascot pose="wave" size={190} className="hidden md:block" />
-        </div>
-      </section>
-
       {actions.length > 0 && (
         <section aria-label={t('Tindakan pantas')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {actions.map((a) => (

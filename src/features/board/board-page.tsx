@@ -3,8 +3,9 @@ import { useState, type FormEvent } from 'react'
 import type { AnnouncementView } from '@shared/api-contract'
 import { ANNOUNCEMENT_CATEGORIES } from '@shared/domain'
 import { useAuth } from '@/app/auth-context'
+import { AutoText } from '@/components/auto-text'
+import { TranslateButton } from '@/components/translate-button'
 import { useDraft } from '@/hooks/use-draft'
-import { useLangPref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
@@ -21,7 +22,6 @@ import { t } from '@/i18n'
 const INVALIDATE = ['ann.list', 'public.announcements', 'dashboard.summary'] as const
 
 export function AnnouncementCard({ a, onEdit }: { a: AnnouncementView; onEdit?: () => void }) {
-  const en = useLangPref() === 'en' && a.titleEn.trim() !== '' && a.bodyEn.trim() !== ''
   return (
     <Card className={a.pinned ? 'border-champagne' : undefined}>
       <CardBody className="space-y-2">
@@ -32,8 +32,8 @@ export function AnnouncementCard({ a, onEdit }: { a: AnnouncementView; onEdit?: 
           {a.visibility === 'public' && <StatusBadge tone="approved">{t('Awam')}</StatusBadge>}
           {a.status !== 'published' && <StatusBadge tone={a.status === 'draft' ? 'draft' : 'archived'}>{a.status === 'draft' ? t('Draf') : t('Arkib')}</StatusBadge>}
         </div>
-        <h3 className="text-body font-bold">{en ? a.titleEn : a.title}</h3>
-        <p className="whitespace-pre-line text-body text-ink">{en ? a.bodyEn : a.body}</p>
+        <h3 className="text-body font-bold"><AutoText text={a.title} en={a.titleEn} /></h3>
+        <p className="whitespace-pre-line text-body text-ink"><AutoText text={a.body} en={a.bodyEn} /></p>
         <p className="text-micro text-slate">{a.author} · {formatDateTime(a.publishAt || a.createdAt)}{a.expiresAt && t('· tamat {v1}', { v1: formatDateTime(a.expiresAt) })}</p>
         {onEdit && <Button size="sm" variant="secondary" onClick={onEdit}>{t('Sunting')}</Button>}
       </CardBody>
@@ -85,6 +85,7 @@ function AnnouncementDialog({ existing, onClose }: { existing: AnnouncementView 
           <div className="mt-3 space-y-4">
             <FormField label={t('Title (English)')} hint={t('Dipaparkan kepada pembaca yang memilih English. Kosongkan kedua-dua medan jika tiada terjemahan.')} value={v.titleEn} onChange={(e) => setV({ ...v, titleEn: e.target.value })} maxLength={150} />
             <TextAreaField label={t('Content (English)')} rows={5} value={v.bodyEn} onChange={(e) => setV({ ...v, bodyEn: e.target.value })} maxLength={4000} />
+            <TranslateButton sources={[v.title, v.body]} onDone={([ti, bo]) => setV({ ...v, titleEn: ti ?? '', bodyEn: bo ?? '' })} />
           </div>
         </details>
         <div className="grid gap-4 sm:grid-cols-3">

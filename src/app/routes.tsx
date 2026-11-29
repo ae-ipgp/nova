@@ -59,7 +59,19 @@ export const routes: RouteObject[] = [
         ...page(() => import('@/layouts/workspace-layout'), 'WorkspaceLayout'),
         children: [
           { index: true, ...page(() => import('@/features/dashboard/member-home'), 'MemberHome') },
-          { path: 'panel', element: <RequireRoles roles={['secretariat', 'suak']} />, children: [{ index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage') }] },
+          {
+            path: 'panel',
+            element: <RequireRoles roles={['secretariat', 'suak']} />,
+            children: [
+              {
+                ...page(() => import('@/features/dashboard/panel-layout'), 'PanelLayout'),
+                children: [
+                  { index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'PanelSummary') },
+                  { path: ':page', ...page(() => import('@/features/dashboard/page-editor'), 'PageEditor') },
+                ],
+              },
+            ],
+          },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {
             path: 'e-surat',

@@ -43,9 +43,15 @@ export interface ZipService {
   zip(files: { name: string; content: string }[]): string
 }
 
+export interface TranslateService {
+  /** Machine translation (Apps Script LanguageApp). Returns null when it is unavailable. */
+  translate(text: string, from: 'ms' | 'en', to: 'ms' | 'en'): string | null
+}
+
 export interface Services {
   files: FileService
   mail: MailService
   pdf: PdfService
   archive: ZipService
+  translate: TranslateService
 }

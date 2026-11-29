@@ -81,3 +81,21 @@ describe('visitor counter', () => {
     expect(gw.errorCode('admin.settings.set', { values: { visitor_count: '99999' } }, SUAK.id)).toBe('BAD_REQUEST')
   })
 })
+
+describe('machine translation', () => {
+  it('translates for JPP and refuses visitors, empty and oversized text', () => {
+    const gw = Gateway.withSuak()
+    expect(gw.errorCode('text.translate', { text: 'Salam' })).toBe('UNAUTHENTICATED')
+    expect(gw.errorCode('text.translate', { text: 'Salam' }, gw.member('sys', ['system_admin']))).toBe('FORBIDDEN')
+    expect(gw.ok('text.translate', { text: 'Salam' }, gw.member('ahli', ['member']))).toEqual({ text: '[en] Salam' })
+    expect(gw.ok('text.translate', { text: 'Hello', to: 'ms' }, SUAK.id)).toEqual({ text: '[ms] Hello' })
+    expect(gw.errorCode('text.translate', { text: '   ' }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('text.translate', { text: 'x'.repeat(2001) }, SUAK.id)).toBe('BAD_REQUEST')
+  })
+
+  it('reports a clear error when machine translation is unavailable', () => {
+    const gw = Gateway.withSuak()
+    gw.services.translateDown = true
+    expect(gw.errorCode('text.translate', { text: 'Salam' }, SUAK.id)).toBe('BAD_REQUEST')
+  })
+})

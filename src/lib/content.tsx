@@ -57,7 +57,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const q = usePublic('public.content')
   const [editing, setEditing] = useState(false)
   const [spec, setSpec] = useState<EditSpec | null>(null)
-  const canEdit = roles.includes('suak')
+  const canEdit = roles.includes('suak') || roles.includes('secretariat')
   const items = useMemo(() => new Map((q.data ?? []).map((i) => [i.id, i] as const)), [q.data])
   const edit = useCallback((s: EditSpec) => setSpec(s), [])
   const value = useMemo<Ctx>(() => ({ items, canEdit, editing: canEdit && editing, setEditing, edit }), [items, canEdit, editing, edit])
