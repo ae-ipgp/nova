@@ -1,7 +1,7 @@
 # NoVA release-candidate report
 
 **Status:** all eight modules, the public portal, the notice board, letter/certificate PDFs and the
-mascot slots are built, plus the **HiPER-parity layer** (themes, dark mode, English, search, admin-managed logo/favicon, page visibility, system e-mails, daily reminders, monthly backup). **Verified:** 434 automated tests (gateway + interface), type-check, lint (0 warnings),
+mascot slots are built, plus the **HiPER-parity layer** (themes, dark mode, English, search, admin-managed logo/favicon, page visibility, system e-mails, daily reminders, monthly backup). **Verified:** 488 automated tests (gateway + interface), type-check, lint (0 warnings),
 production build, an end-to-end browser run of 17 screens under the production Content-Security-Policy,
 and a Chromium measurement of the one-page report layout. **Not verified:** anything that needs the real
 Google, Supabase or DELIMa accounts. Do [`UAT-CHECKLIST.md`](UAT-CHECKLIST.md) before publishing.
@@ -9,7 +9,23 @@ Google, Supabase or DELIMa accounts. Do [`UAT-CHECKLIST.md`](UAT-CHECKLIST.md) b
 Architecture: ADR-0001 (Sheets + Drive + Apps Script), ADR-0002 (DELIMa sign-in and ownership).
 Schema version **5**.
 
-## NoVA rename and editable content (latest)
+## Access control, announcements, notifications, JPP numbering, fill-in templates (latest)
+
+Schema version **6**. Requested by the owner after the NoVA redesign.
+
+| Area | Built |
+|---|---|
+| Who sees what | Kehadiran is JPP-only (gateway-enforced). Ruang Kerja for members; **Panel Pentadbir** for SUAK, the vice and the secretariat. Positions list in Tetapan; profile menu shows photo, name and position. "Laman Utama" added to the menu. |
+| Panel editors | One tab per page (Laman Utama, Organisasi, Kehadiran, Pengumuman, Templat, Arkib, Semak, Privasi, Log Masuk, Ruang Kerja, Pengaki) listing every editable text/button/link/photo/file/card. The secretariat may edit. Automatic English translation (Google LanguageApp) in editors and on cards for English readers. |
+| Layout | Header and footer on every screen including the dashboard; compact centred module pill; full-width sign-in card; transparent logos everywhere (admin can also replace the footer logo); motion system (page transitions, scroll reveal, floating mascot, shimmer, scroll progress, quick theme toggle) that respects reduced-motion. |
+| Announcements | Attach a memo/letter/statement (download for JPP and, if public, for visitors). Publishing e-mails every JPP member once and pushes to registered devices; manual "Hantar notifikasi" card; per-person opt-out. |
+| Device notifications | Firebase Cloud Messaging as delivery only ([ADR-0003](adr/0003-device-notifications-firebase.md)); service-worker handlers; profile-menu switch; needs the one-time Firebase set-up in `backend/README.md`. |
+| JPP reference numbers | `JPP/{YY}/{CAT}/{FILE} JLD. {VOL} ({SEQ})`: series per year and category code with file number, volume and running serial; SUAK or a member with the new area *series.manage* maintains them. Requests are now an uploaded letter for SUAK to review. |
+| Fill-in templates | Blanks (lines, dots, `{{x}}`, form fields) are found in DOCX and PDF templates, reviewed by staff, and students can download the template or fill the boxes online and download the filled file. Built in the browser; the wording of the template is never changed. |
+
+**Open questions for the owner:** (1) the exact meaning of the two numbers in the reference (this build treats `2` as the *file number* and `(65)` as the *running serial* inside the volume, both set by SUAK); (2) "e-Notice" was read as the notice board / announcements; (3) the sentence about SUAK/NSUAK/secretariats using the dashboard was cut off; (4) the vice has no separate role: give the *secretariat* role plus the areas you want.
+
+## NoVA rename and editable content
 
 Schema version **5**. Requested by the owner: rename to **NoVA (Notion of Virtual Assistance)**, new logos (nav, favicon, footer), new wording (hero, principles, login, page descriptions), `Mengenai JPP` → **Organisasi**, a footer with both phone numbers (call + WhatsApp), visitor counter and JPP portal link, login page with the home header/footer, the workspace using the home header, Google photo and full name, a card-style redesign, and **admin-editable content** on every public page.
 

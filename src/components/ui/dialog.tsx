@@ -80,7 +80,7 @@ export function Dialog({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-[90dvh] w-full flex-col rounded-t-card bg-paper shadow-float sm:rounded-card',
+          'animate-pop relative flex max-h-[90dvh] w-full flex-col rounded-t-card bg-paper shadow-float sm:rounded-card',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
         )}
       >

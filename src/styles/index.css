@@ -90,3 +90,74 @@
   background-size: 16px 16px;
   background-position: 0 0, 8px 8px;
 }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Motion. Gentle, short and purposeful; everything is switched off for people who ask for reduced motion.
+   --------------------------------------------------------------------------------------------------------------- */
+@keyframes nova-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nova-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nova-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes nova-shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes nova-slide-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nova-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+.animate-rise { animation: nova-rise 0.55s var(--ease-out-soft) both; }
+.animate-pop { animation: nova-pop 0.2s var(--ease-out-soft) both; }
+.animate-float { animation: nova-float 7s ease-in-out infinite; }
+.animate-slide-in { animation: nova-slide-in 0.3s var(--ease-out-soft) both; }
+.animate-glow { animation: nova-glow 9s ease-in-out infinite; }
+
+.shimmer {
+  background: linear-gradient(100deg, var(--color-line) 30%, color-mix(in srgb, var(--color-paper) 70%, transparent) 50%, var(--color-line) 70%);
+  background-size: 200% 100%;
+  animation: nova-shimmer 1.4s linear infinite;
+}
+
+/* Scroll reveal: starts a little low and transparent, settles when it enters the screen. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease-out-soft), transform 0.6s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Premium touches: press feedback on buttons, soft lift on interactive cards. */
+button:not(:disabled):active, a[class*='rounded-input']:active { transform: translateY(1px) scale(0.99); }
+.lift { transition: transform 0.25s var(--ease-out-soft), box-shadow 0.25s var(--ease-out-soft), border-color 0.2s; }
+.lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-float); }
+
+.scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--scroll, 0));
+  background: linear-gradient(90deg, var(--color-blue), var(--color-electric));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-pop, .animate-float, .animate-slide-in, .animate-glow, .shimmer { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .lift:hover { transform: none; }
+  html { scroll-behavior: auto; }
+}
+html { scroll-behavior: smooth; }

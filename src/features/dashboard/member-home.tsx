@@ -56,7 +56,7 @@ export function MemberHome() {
 
       <section aria-label={t('Tindakan pantas')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {tiles.map((x) => (
-          <Link key={x.to} to={x.to} className="group flex flex-col gap-3 rounded-card border border-line/70 bg-paper p-5 shadow-soft transition-all hover:-translate-y-0.5 hover:border-blue">
+          <Link key={x.to} to={x.to} className="group flex flex-col gap-3 lift rounded-card border border-line/70 bg-paper p-5 shadow-soft hover:border-blue">
             <span className="grid size-12 place-items-center rounded-2xl bg-soft text-link transition-colors group-hover:bg-blue group-hover:text-white">
               <x.icon className="size-6" aria-hidden />
             </span>

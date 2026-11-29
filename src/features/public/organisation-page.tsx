@@ -77,7 +77,7 @@ export function OrganisationPage() {
               {(d) => (
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {d.leaders.map((l, i) => (
-                    <li key={i} className="rounded-card border border-line bg-paper p-4 shadow-soft">
+                    <li key={i} className="lift rounded-card border border-line bg-paper p-4 shadow-soft">
                       <p className="font-semibold text-heading">{l.name}</p>
                       <p className="text-caption text-slate">{[l.position, l.bureau].filter(Boolean).join(' · ')}</p>
                     </li>

@@ -76,7 +76,7 @@ export function WorkspaceLayout() {
           <OutageNotice />
           <MaintenanceBanner />
           {mode === 'preview' && <PreviewBanner />}
-          <main id="workspace-main" className="container-content w-full flex-1 pt-6 pb-32 md:pt-8 lg:pb-16">
+          <main id="workspace-main" key={pathname} className="animate-rise container-content w-full flex-1 pt-6 pb-32 md:pt-8 lg:pb-16">
             {gateKey ? (
               <PageGate scope="ws" page={gateKey}>
                 <Outlet />

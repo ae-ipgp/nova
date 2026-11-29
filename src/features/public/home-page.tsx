@@ -16,6 +16,7 @@ import { isJpp } from '@/lib/access'
 import { isApiConfigured } from '@/lib/env'
 import { formatDate } from '@/lib/format'
 import { t } from '@/i18n'
+import { Reveal } from '@/components/reveal'
 import { Cms, CmsLink } from '@/lib/content'
 
 const PRINCIPLES = [
@@ -31,29 +32,29 @@ export function HomePage() {
         <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '64px 64px' }} aria-hidden />
         <div className="container-content relative grid items-center gap-10 pt-12 pb-20 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:pb-28">
           <div>
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-micro uppercase tracking-[0.16em] text-sky">
+            <p className="animate-rise mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-micro uppercase tracking-[0.16em] text-sky">
               <span className="size-1.5 rounded-full bg-electric" aria-hidden />
               {SITE.organisation}
             </p>
-            <h1 className="text-display font-extrabold tracking-[-0.03em] text-white">
+            <h1 className="animate-rise text-display font-extrabold tracking-[-0.03em] text-white [animation-delay:80ms]">
               <Cms id="home.hero.line1" ms="Inovasi Maya," />{' '}
               <br className="hidden sm:block" />
               <span className="text-electric">
                 <Cms id="home.hero.line2" ms="untuk Legasi" />
               </span>
             </h1>
-            <p className="mt-6 max-w-xl text-body-lg text-sky/85">
+            <p className="animate-rise mt-6 max-w-xl text-body-lg text-sky/85 [animation-delay:160ms]">
               <Cms id="home.hero.text" ms="Satu ruang digital untuk menyelaras persuratan, mesyuarat, dokumentasi dan rekod rasmi JPP IPGKKB." multiline />
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="animate-rise mt-9 flex flex-wrap gap-3 [animation-delay:240ms]">
               <CmsLink id="home.hero.cta1" to="/log-masuk" ms="Masuk ke Ruang Kerja" className={buttonVariants({ variant: 'inverse', size: 'lg' })}>
                 <ArrowRight />
               </CmsLink>
               <CmsLink id="home.hero.cta2" to="#modul" ms="Terokai NoVA" className={buttonVariants({ variant: 'ghostInverse', size: 'lg' })} />
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
-            <Mascot pose="wave" size={420} label={t('{MASCOT_NAME}, maskot NoVA, melambai', { MASCOT_NAME: MASCOT_NAME })} className="mx-auto max-w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.3)]" fallback={<HeroVisual className="w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.25)]" />} />
+          <div className="animate-rise relative mx-auto w-full max-w-[26rem] [animation-delay:200ms] lg:max-w-none">
+            <Mascot pose="wave" size={420} label={t('{MASCOT_NAME}, maskot NoVA, melambai', { MASCOT_NAME: MASCOT_NAME })} className="animate-float mx-auto max-w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.3)]" fallback={<HeroVisual className="w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.25)]" />} />
           </div>
         </div>
       </section>
@@ -63,10 +64,10 @@ export function HomePage() {
         <div className="container-content">
           <ul className="grid gap-4 md:grid-cols-3">
             {PRINCIPLES.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="flex gap-4 rounded-card border border-line/70 bg-paper p-6 shadow-float">
+              <Reveal as="li" key={title} delay={i * 90} className="lift flex gap-4 rounded-card border border-line/70 bg-paper p-6 shadow-float">
                 <Icon className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
                 <div><p className="font-display font-bold text-heading"><Cms id={`home.principle.${i + 1}.title`} ms={title} /></p><p className="mt-1 text-caption text-slate"><Cms id={`home.principle.${i + 1}.text`} ms={text} multiline /></p></div>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
@@ -85,11 +86,11 @@ export function HomePage() {
             {MODULES.map((m) => {
               const Icon = m.icon
               return (
-                <li key={m.code} className="group flex flex-col rounded-card border border-line/70 bg-paper p-6 shadow-soft transition-all hover:-translate-y-0.5 hover:border-blue">
+                <Reveal as="li" key={m.code} delay={(MODULES.indexOf(m) % 4) * 80} className="lift group flex flex-col rounded-card border border-line/70 bg-paper p-6 shadow-soft hover:border-blue">
                   <div className="flex items-center justify-between"><span className="font-mono text-micro text-slate">{m.code}</span><Icon className="size-5 text-link transition-transform group-hover:-translate-y-0.5" aria-hidden /></div>
                   <p className="mt-8 font-display text-h3 font-bold text-heading">{t(m.name)}</p>
                   <p className="mt-2 text-caption text-slate">{t(m.summary)}</p>
-                </li>
+                </Reveal>
               )
             })}
           </ol>

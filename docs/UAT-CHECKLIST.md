@@ -103,3 +103,14 @@ line with the date and initials. Blueprint acceptance tests are cited (AT-xx).
 - [ ] As SUAK press **Suntingan**: dashed outlines appear. Change the hero text (both languages), a button label and its link, hide a block, upload a photo (Organisasi → Carta) and a PDF, and add items to *Kemajuan kerja* and *Legasi kepimpinan*. Reload as a signed-out visitor: the changes show. **Pulihkan asal** brings the original back.
 - [ ] A member and a visitor do not see the **Suntingan** button, and calling `admin.content.set` with a member's token is refused.
 - [ ] The appearance (theme) popover is solid, not see-through.
+
+## 11. Access, announcements, notifications, numbering, templates (latest)
+- [ ] Signed out: the menu shows Laman Utama, Organisasi, Pengumuman, Templat, Arkib Awam, Semak Keaslian but **not Kehadiran**; opening `/kehadiran` goes to sign-in. A registered JPP member sees Kehadiran with names and statuses (never reasons).
+- [ ] A member's Ruang Kerja shows notices, meetings, requests, templates and e-OPR. Only SUAK, the vice and the secretariat see **Panel Pentadbir**; a member opening `/workspace/panel` is refused.
+- [ ] Profile menu: photo + name, position (set in Pengurusan → Keahlian from the positions list), Ruang Kerja, Panel Pentadbir (staff only), Pilihan e-mel, Log keluar.
+- [ ] Panel Pentadbir → each page tab lists its texts, buttons, links, photos, files and cards; edit one in Malay, press **Terjemah automatik ke English**, save, and see it on the public page in both languages.
+- [ ] Logos: upload a transparent PNG as the header logo, the footer logo and the favicon: no white box appears behind any of them.
+- [ ] Papan Notis → new notice with an attached PDF and "Hantar e-mel…" ticked: within about a minute every JPP e-mail address receives it once; members can download the attachment; a public announcement's attachment downloads on the public Pengumuman page.
+- [ ] Device notifications (after the Firebase set-up in backend/README): a member turns them on; publishing an announcement shows a notification on the phone/PC even with NoVA closed; tapping it opens Papan Notis. *Uji ke peranti saya* works. A member who switches announcements off gets neither.
+- [ ] Nombor rujukan: create categories 100 and 200; a member uploads a letter in e-Surat choosing 100; SUAK opens the uploaded letter, approves, and the number looks like `JPP/26/100/2 JLD. 4 (65)`; the next one ends `(66)`. The vice without the delegated area cannot open the series page.
+- [ ] Templat: SUAK uploads a DOCX and a PDF of an official form; the blanks are listed for review; a member presses **Isi dalam talian**, fills the boxes and downloads the filled file (open it in Word/Adobe: wording and layout unchanged); **Muat turun / cetak** still gives the blank template.

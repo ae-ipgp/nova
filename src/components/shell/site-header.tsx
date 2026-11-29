@@ -13,6 +13,8 @@ import { EditModeButton } from '@/lib/content'
 import { PUBLIC_PAGE_OF_PATH, useVisibility } from '@/lib/visibility'
 import { ROLE_KEYS, ROLE_LABELS, type RoleKey } from '@/types/domain'
 import { PrefsMenu } from './prefs-menu'
+import { QuickTheme } from './quick-theme'
+import { ScrollProgress } from './scroll-progress'
 import { ProfileMenu } from './profile-menu'
 
 /**
@@ -45,7 +47,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                cn('whitespace-nowrap rounded-full px-3 py-2 text-caption font-medium transition-colors', solid ? (isActive ? 'bg-soft text-link' : 'text-ink hover:bg-soft hover:text-link') : isActive ? 'bg-white/10 text-white' : 'text-sky/80 hover:text-white')
+                cn('whitespace-nowrap rounded-full px-2.5 py-2 text-caption font-medium transition-colors', solid ? (isActive ? 'bg-soft text-link' : 'text-ink hover:bg-soft hover:text-link') : isActive ? 'bg-white/10 text-white' : 'text-sky/80 hover:text-white')
               }
             >
               {t(item.label)}
@@ -64,11 +66,12 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
             </span>
           )}
           {variant === 'workspace' && <RolePreviewSelect />}
+          <QuickTheme />
           <PrefsMenu className={ink} />
           {signedIn ? (
             <>
               {variant === 'public' && roles.length > 0 && (
-                <Link to="/workspace" className={cn(buttonVariants({ variant: solid ? 'primary' : 'inverse', size: 'sm' }), 'hidden md:inline-flex')}>
+                <Link to="/workspace" className={cn(buttonVariants({ variant: solid ? 'primary' : 'inverse', size: 'sm' }), 'hidden 2xl:inline-flex')}>
                   {t('Ruang Kerja')}
                 </Link>
               )}
@@ -94,6 +97,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
         </div>
       </div>
 
+      <ScrollProgress />
       {variant === 'public' && open && (
         <nav id="public-mobile-nav" aria-label={t('Navigasi mudah alih')} className="border-t border-line bg-paper lg:hidden">
           <ul className="container-content flex flex-col py-3">

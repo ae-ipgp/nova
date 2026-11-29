@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((tt) => {
           const Icon = ICONS[tt.tone]
           return (
-            <div key={tt.id} className={cn('pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border bg-paper p-4 shadow-float', TONES[tt.tone])}>
+            <div key={tt.id} className={cn('animate-slide-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border bg-paper p-4 shadow-float', TONES[tt.tone])}>
               <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
               <p className="flex-1 text-caption text-ink">{tt.message}</p>
               <button type="button" onClick={() => dismiss(tt.id)} className="text-slate hover:text-heading" aria-label={t('Tutup makluman')}>

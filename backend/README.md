@@ -78,6 +78,24 @@ Then follow `docs/UAT-CHECKLIST.md`.
 5. Sign in as SUAK and use the **Suntingan** button in the header to edit page texts, links, photos and files.
    Under **Organisasi**, add the organisation chart, the work-progress list and the leadership legacies.
 
+## Updating to the access-control / notifications / numbering release (schema v6)
+
+1. Paste the new `backend/dist/Code.js` (or `npm run backend:push`). `appsscript.json` now also lists `script.send_mail`: re-authorise when asked.
+2. Run **`setupSpreadsheet`** (adds `push_tokens`, announcement attachment columns, series category columns, template blanks). Nothing is deleted.
+3. Run **`installTriggers`** again, then Deploy → Manage deployments → edit → **New version**.
+4. **Pengurusan → Nombor rujukan:** create one series per letter category (e.g. 100, 200, 300): category code and name, file number, volume,
+   next serial, format `JPP/{YY}/{CAT}/{FILE} JLD. {VOL} ({SEQ})` (button "Guna format piawai JPP"). To let the vice manage these, grant the area
+   *Urus kategori & siri nombor rujukan* in Pengurusan → Pengguna.
+5. **Tetapan → Jawatan:** edit the positions list (YDP, SUAK, NSUAK, BAK, NBAK, …). Set positions in Pengguna → Keahlian.
+6. **Device notifications (optional, one-time):**
+   1. Firebase Console → create a project → Project settings → *Cloud Messaging*: note the **Web Push certificate** (VAPID public key).
+   2. Project settings → *Your apps* → add a **Web app**: copy `apiKey`, `projectId`, `messagingSenderId`, `appId`.
+   3. Project settings → *Service accounts* → **Generate new private key** (a JSON file). In the Apps Script editor open
+      Project Settings → Script properties and add `FCM_SERVICE_ACCOUNT` = the whole JSON text. Never commit or share this file.
+   4. In NoVA → Tetapan → *Notifikasi peranti (Firebase)* paste the web config as JSON, e.g. `{"apiKey":"…","projectId":"…","messagingSenderId":"…","appId":"…"}`, and the VAPID key.
+   5. Each member opens the profile menu → *Pilihan e-mel* → **Hidupkan notifikasi**. Test with Panel Pentadbir → *Uji ke peranti saya*.
+7. Redeploy the site on Vercel (new security headers allow Firebase and Google profile photos).
+
 ## Handover to a new owner
 
 Follow the procedure in [ADR-0002](../docs/adr/0002-delima-sign-in-and-ownership.md#ownership-handover-each-change-of-leadership-and-before-the-owner-graduates).

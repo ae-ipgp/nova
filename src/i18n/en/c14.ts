@@ -28,4 +28,6 @@ export default {
   'Tiada medan kosong dikesan. Templat ini hanya boleh dimuat turun.': 'No blanks were detected. This template can only be downloaded.',
   '{done} daripada {total} medan diisi': '{done} of {total} fields filled in',
   '{n} medan dikesan. Semak nama dan jenisnya.': '{n} fields detected. Check their names and types.',
+  'Guna tema cerah': 'Use the light theme',
+  'Guna tema gelap': 'Use the dark theme',
 } as Record<string, string>

@@ -16,7 +16,8 @@ import { PUBLIC_PAGE_OF_PATH, useVisibility } from '@/lib/visibility'
 export function PublicLayout() {
   const { site } = useSite()
   const { isListed } = useVisibility()
-  const gate = PUBLIC_PAGE_OF_PATH[useLocation().pathname.replace(/\/$/, '')]
+  const { pathname } = useLocation()
+  const gate = PUBLIC_PAGE_OF_PATH[pathname.replace(/\/$/, '')]
 
   return (
     <SearchProvider scope="public" pages={publicSearchPages().filter((p) => isListed('pub', PUBLIC_PAGE_OF_PATH[p.to] ?? ''))}>
@@ -33,7 +34,7 @@ export function PublicLayout() {
         <UpdateBanner />
         <OutageNotice />
         <SiteHeader />
-        <main id="main" className="flex-1">
+        <main id="main" key={pathname} className="animate-rise flex-1">
           {gate ? (
             <PageGate scope="pub" page={gate}>
               <Outlet />

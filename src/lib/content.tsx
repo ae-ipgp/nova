@@ -91,7 +91,7 @@ export function EditModeButton({ className }: { className?: string }) {
       title={t('Sunting kandungan halaman')}
     >
       <Pencil className="size-4" aria-hidden />
-      <span className="hidden xl:inline">{t('Suntingan')}</span>
+      <span className="hidden 2xl:inline">{t('Suntingan')}</span>
     </button>
   )
 }

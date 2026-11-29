@@ -79,6 +79,29 @@ product scope, roles, module names, approval rules or design direction.
   Supabase token (`useAuth().identity`); the CSP allows `https://*.googleusercontent.com` for images only.
 - English term: "Pejabat Setiausaha Agung Kehormat" = "The Secretary's Office". The role "Sekretariat" stays "Secretariat".
 
+## Rules added with access control, notifications, numbering and templates
+- **Who sees what.** The public (not signed in) may: read the public pages, download public templates, verify a reference number.
+  **Kehadiran is JPP-only** (`public.attendance` requires a member/secretariat/SUAK token and returns named rows, never reasons).
+  `/workspace` = **Ruang Kerja** for every JPP member; `/workspace/panel` = **Panel Pentadbir** for SUAK, the vice and the secretariat only
+  (`isPanelStaff`). Sign-in works only for emails SUAK/the vice registered. Positions come from the setting `positions_list`.
+- **Page content** is edited in Panel Pentadbir → one tab per page (`src/config/content-registry.ts`; a test keeps it in step with the
+  `<Cms id=…>` usages). `admin.content.set/reset` accept SUAK **and** the secretariat. Machine translation (`text.translate`, LanguageApp) fills English
+  text on request and for readers on cards; letters, certificates and e-mails stay Malay.
+- **Logos are drawn as supplied** (transparent stays transparent; never add a white plate). The admin can replace the header logo, the footer
+  logo and the favicon; the dark theme gives transparent logos a light halo in CSS only.
+- **Announcements** may carry one attachment (Drive id never leaves the gateway; downloads go through `ann.file` / `public.announcements.file`).
+  When one goes live it is e-mailed to every JPP member and pushed to their devices **once** (`notify`/`notified_at`); sending happens
+  outside the sheet lock (`claimAnnouncements` then `deliverAnnouncement`).
+- **Device push** (ADR-0003): Firebase is delivery only; the service-account key is only in Script Property `FCM_SERVICE_ACCOUNT`;
+  tokens are never returned by a read; messages carry no confidential content.
+- **Reference numbers** follow the JPP pattern `JPP/{YY}/{CAT}/{FILE} JLD. {VOL} ({SEQ})` (tokens in `shared/reference-format.ts`).
+  One active series per year **and category code**; SUAK, or a member holding the delegated area `series.manage`, sets category code/name,
+  file number, volume and the next serial. A request is an **uploaded letter** (PDF/DOCX) that SUAK reviews; SUAK alone approves and the
+  number is issued under the lock as before.
+- **Official templates**: blanks are found in the browser (`shared/docx-fields.ts`, `src/lib/pdf-fields.ts`), reviewed by staff and stored as
+  `fields_json`; students fill them on `/workspace/templat/:id/isi` and the filled file is built in the browser (nothing typed is sent
+  to the server). Never rewrite a template's own wording.
+
 ## Working method
 1. Inspect before changing. 2. Propose the smallest safe step. 3. Implement only the agreed phase.
 4. Run `npm run check`. 5. Report files changed, schema changes, test results, open issues.
