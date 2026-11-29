@@ -76,7 +76,7 @@ describe('Pengurusan › Pengguna', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Daftar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(calls.find((c) => c.action === 'admin.users.register')?.payload).toMatchObject({ email: 'ali@moe-dl.edu.my', fullName: 'Ali Ahmad', roles: ['member'] })
-    expect(await screen.findByText('Ali Ahmad')).toBeInTheDocument()
+    expect((await screen.findAllByText('Ali Ahmad')).length).toBeGreaterThan(0)
   })
 
   it('keeps focus in the field being typed into (dialog regression)', async () => {

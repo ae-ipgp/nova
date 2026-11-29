@@ -38,8 +38,8 @@ describe('login', () => {
 
 describe('workspace shell', () => {
   it('renders the dashboard without invented figures', async () => {
-    await renderReady('/workspace')
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Panel suntingan anda.')
+    await renderReady('/workspace/panel')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Panel Pentadbir')
     const kpis = await screen.findByRole('region', { name: 'Penunjuk utama' })
     expect(within(kpis).getAllByText('Tiada data')).toHaveLength(4)
     expect(within(kpis).queryByText(/^\s*\d[\d,.]*\s*$/)).toBeNull()

@@ -46,12 +46,12 @@ const INTERNAL: readonly RoleKey[] = ['member', 'secretariat', 'suak', 'system_a
 export const MODULES: readonly ModuleDefinition[] = [
   {
     code: 'M01',
-    slug: '',
-    name: 'Papan Pemuka',
-    summary: 'Ringkasan operasi, status dan akses pantas.',
+    slug: 'panel',
+    name: 'Panel Pentadbir',
+    summary: 'Ringkasan operasi, kelulusan dan pengurusan kandungan laman.',
     icon: LayoutDashboard,
     phase: 1,
-    navRoles: INTERNAL,
+    navRoles: ['secretariat', 'suak'],
     requirements: [
       { id: 'DASH-01', priority: 'P0', text: 'Paparkan dashboard berbeza bagi Public, Member, Secretariat dan SUAK.' },
       { id: 'DASH-02', priority: 'P0', text: 'Paparkan bilangan permohonan nombor rujukan mengikut status.' },

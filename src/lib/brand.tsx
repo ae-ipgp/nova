@@ -12,6 +12,7 @@ interface Cached {
   version: string
   logo: string | null
   favicon: string | null
+  logoFull?: string | null
 }
 const KEY = 'nova.brand'
 const DEFAULT_FAVICON = '/favicon.png'
@@ -32,7 +33,7 @@ function save(c: Cached) {
   }
 }
 
-const BrandContext = createContext<{ logo: string | null }>({ logo: null })
+const BrandContext = createContext<{ logo: string | null; logoFull: string | null }>({ logo: null, logoFull: null })
 // oxlint-disable-next-line react/only-export-components
 export const useBrand = () => useContext(BrandContext)
 
@@ -69,7 +70,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     callApi('public.brand', {})
       .then((r) => {
         if (cancelled) return
-        const next = { version: r.version, logo: r.logo ? dataUri(r.logo) : null, favicon: r.favicon ? dataUri(r.favicon) : null }
+        const next = { version: r.version, logo: r.logo ? dataUri(r.logo) : null, favicon: r.favicon ? dataUri(r.favicon) : null, logoFull: r.logoFull ? dataUri(r.logoFull) : null }
         save(next)
         setBrand(next)
       })
@@ -94,6 +95,6 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     else root.removeProperty('--color-champagne')
   }, [primary, accent])
 
-  const value = useMemo(() => ({ logo: brand?.logo ?? null }), [brand?.logo])
+  const value = useMemo(() => ({ logo: brand?.logo ?? null, logoFull: brand?.logoFull ?? null }), [brand?.logo, brand?.logoFull])
   return <BrandContext value={value}>{children}</BrandContext>
 }

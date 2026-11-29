@@ -51,36 +51,36 @@ export function SiteFooter() {
   const [firstLine, ...restLines] = (s.contact_address ?? '').split('\n')
 
   return (
-    <footer className="bg-navy-900 text-sky/80 print:hidden">
+    <footer className="border-t border-line bg-ice text-slate print:hidden">
       <div className="container-content grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.4fr]">
         <div>
           <FullLogo />
-          <p className="mt-5 max-w-sm font-display text-body-lg italic text-white">
+          <p className="mt-5 max-w-sm font-display text-body-lg italic text-heading">
             <Cms id="footer.tagline" ms="Berwibawa, berintegriti" />
           </p>
-          <p className="mt-2 text-caption text-sky/70">
+          <p className="mt-2 text-caption text-slate">
             <Cms id="footer.org" ms="Pejabat Setiausaha Agung Kehormat" />
           </p>
-          <p className="mt-1 text-caption text-sky/60">{SITE.organisation}</p>
+          <p className="mt-1 text-caption text-slate">{SITE.organisation}</p>
         </div>
 
         <div>
-          <p className="mb-3 text-micro font-semibold uppercase tracking-[0.14em] text-white">{t('Portal Awam')}</p>
+          <p className="mb-3 text-micro font-semibold uppercase tracking-[0.14em] text-heading">{t('Portal Awam')}</p>
           <ul className="space-y-2 text-caption">
             {PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? '')).map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="hover:text-white">
+                <Link to={item.to} className="hover:text-link">
                   {t(item.label)}
                 </Link>
               </li>
             ))}
             <li>
-              <Link to="/log-masuk" className="hover:text-white">
+              <Link to="/log-masuk" className="hover:text-link">
                 {t('Log Masuk')}
               </Link>
             </li>
             <li>
-              <Link to="/privasi" className="hover:text-white">
+              <Link to="/privasi" className="hover:text-link">
                 {t('Dasar Privasi')}
               </Link>
             </li>
@@ -89,17 +89,17 @@ export function SiteFooter() {
 
         {(s.contact_address || s.contact_email || phones.length > 0 || s.jpp_portal_url || socials.length > 0) && (
           <div>
-            <p className="mb-3 text-micro font-semibold uppercase tracking-[0.14em] text-white">{t('Hubungi')}</p>
-            <address className="space-y-3 text-caption not-italic text-sky/85">
+            <p className="mb-3 text-micro font-semibold uppercase tracking-[0.14em] text-heading">{t('Hubungi')}</p>
+            <address className="space-y-3 text-caption not-italic text-slate">
               {s.contact_address && (
                 <p>
-                  <strong className="font-bold text-white">{firstLine}</strong>
+                  <strong className="font-bold text-heading">{firstLine}</strong>
                   {restLines.length > 0 && <span className="whitespace-pre-line">{`\n${restLines.join('\n')}`}</span>}
                 </p>
               )}
               {s.contact_email && (
                 <p>
-                  <a className="hover:text-white" href={`mailto:${s.contact_email}`}>
+                  <a className="hover:text-link" href={`mailto:${s.contact_email}`}>
                     {s.contact_email}
                   </a>
                 </p>
@@ -107,13 +107,13 @@ export function SiteFooter() {
               {phones.map((p) => (
                 <div key={p.label} className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <div className="min-w-0">
-                    <p className="text-micro uppercase tracking-wide text-sky/60">{p.label}</p>
-                    <p className="font-mono text-white">{p.number}</p>
+                    <p className="text-micro uppercase tracking-wide text-slate">{p.label}</p>
+                    <p className="font-mono text-heading">{p.number}</p>
                   </div>
                   <div className="flex gap-2">
                     <a
                       href={telHref(p.number)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 px-3 font-medium text-white hover:bg-white/10"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3 font-medium text-heading hover:bg-soft"
                       aria-label={t('Hubungi {label} melalui panggilan', { label: p.label })}
                     >
                       <Phone className="size-4" aria-hidden />
@@ -134,7 +134,7 @@ export function SiteFooter() {
               ))}
               {s.jpp_portal_url && (
                 <p>
-                  <a href={s.jpp_portal_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-white hover:underline">
+                  <a href={s.jpp_portal_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-heading hover:underline">
                     {t('Portal rasmi JPP')}
                     <ExternalLink className="size-3.5" aria-hidden />
                   </a>
@@ -144,7 +144,7 @@ export function SiteFooter() {
                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
                   {socials.map(([name, url]) => (
                     <li key={name}>
-                      <a href={url} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="hover:text-link">
                         {name}
                       </a>
                     </li>
@@ -155,8 +155,8 @@ export function SiteFooter() {
           </div>
         )}
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-content flex flex-col gap-2 py-5 text-micro text-sky/60 sm:flex-row sm:items-center sm:justify-between sm:pr-24">
+      <div className="border-t border-line">
+        <div className="container-content flex flex-col gap-2 py-5 text-micro text-slate sm:flex-row sm:items-center sm:justify-between sm:pr-24">
           <p>
             © {CURRENT_YEAR} {SITE.organisation}
             {t('. Hak cipta terpelihara.')}
@@ -164,7 +164,7 @@ export function SiteFooter() {
           {visitors > 0 && (
             <p className="inline-flex items-center gap-1.5" aria-label={t('Bilangan pelawat: {n}', { n: visitors.toLocaleString() })}>
               <Eye className="size-3.5" aria-hidden />
-              {t('Pelawat')}: <span className="font-mono text-sky">{visitors.toLocaleString()}</span>
+              {t('Pelawat')}: <span className="font-mono text-slate">{visitors.toLocaleString()}</span>
             </p>
           )}
           <p>{t('Pejabat Setiausaha Agung Kehormat')}</p>

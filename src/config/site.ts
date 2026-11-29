@@ -18,6 +18,7 @@ export interface NavLink {
 }
 
 export const PUBLIC_NAV: readonly NavLink[] = [
+  { to: '/', label: 'Laman Utama' },
   { to: '/organisasi', label: 'Organisasi' },
   { to: '/kehadiran', label: 'Kehadiran' },
   { to: '/pengumuman', label: 'Pengumuman' },

@@ -78,7 +78,7 @@ export const contentHandlers: {
   },
 
   'admin.content.set': {
-    access: { kind: 'roles', roles: ['suak'] },
+    access: { kind: 'roles', roles: ['suak', 'secretariat'] },
     write: true,
     run: (raw, ctx: HandlerContext) => {
       const actor = requireActor(ctx)
@@ -128,7 +128,7 @@ export const contentHandlers: {
   },
 
   'admin.content.reset': {
-    access: { kind: 'roles', roles: ['suak'] },
+    access: { kind: 'roles', roles: ['suak', 'secretariat'] },
     write: true,
     run: (raw, ctx) => {
       requireActor(ctx)

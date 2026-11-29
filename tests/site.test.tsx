@@ -129,7 +129,7 @@ describe('workspace header and greeting', () => {
   it('uses the same header, the Google photo and the full name', async () => {
     const auth = { ...signedInAs('member'), identity: { name: 'MUHAMMAD ALI BIN AHMAD', avatarUrl: 'https://lh3.googleusercontent.com/a/photo' } }
     await renderReady('/workspace', auth)
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Panel suntingan anda.')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Ruang Kerja anda.')
     expect(await screen.findByText(/MUHAMMAD ALI BIN AHMAD/, { selector: 'strong' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Navigasi utama' })).toBeInTheDocument()
     const menu = screen.getByRole('button', { name: 'Menu profil: MUHAMMAD ALI BIN AHMAD' })
@@ -142,5 +142,46 @@ describe('workspace header and greeting', () => {
     const menu = await screen.findByRole('button', { name: 'Menu profil: Ali Ahmad' })
     expect(menu.querySelector('img')).toBeNull()
     expect(menu).toHaveTextContent('AA')
+  })
+})
+
+describe('who sees what', () => {
+  it('adds Laman Utama to the navigation and hides Kehadiran from the general public', () => {
+    renderRoute('/', liveAuth({ status: 'signed_out' }))
+    const nav = screen.getByRole('navigation', { name: 'Navigasi utama' })
+    expect(within(nav).getByRole('link', { name: 'Laman Utama' })).toHaveAttribute('href', '/')
+    expect(within(nav).queryByRole('link', { name: 'Kehadiran' })).toBeNull()
+  })
+
+  it('shows Kehadiran to JPP members only', () => {
+    renderRoute('/', signedInAs('member'))
+    expect(within(screen.getByRole('navigation', { name: 'Navigasi utama' })).getByRole('link', { name: 'Kehadiran' })).toBeInTheDocument()
+  })
+
+  it('sends a signed-out visitor who opens /kehadiran to the sign-in page', async () => {
+    const { router } = renderRoute('/kehadiran', liveAuth({ status: 'signed_out' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/log-masuk'))
+  })
+
+  it('gives members the Ruang Kerja and staff the Panel Pentadbir', async () => {
+    const user = userEvent.setup()
+    await renderReady('/workspace', signedInAs('member'))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ruang Kerja anda.' })).toBeInTheDocument()
+    const rail = screen.getByRole('navigation', { name: 'Modul ruang kerja' })
+    expect(within(rail).queryByRole('link', { name: 'Panel Pentadbir' })).toBeNull()
+    expect(within(rail).getByRole('link', { name: 'e-OPR' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Menu profil/ }))
+    expect(screen.queryByRole('link', { name: 'Panel Pentadbir' })).toBeNull()
+  })
+
+  it('shows staff the Panel Pentadbir and keeps members out of its URL', async () => {
+    await renderReady('/workspace/panel', signedInAs('suak'))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Panel Pentadbir' })).toBeInTheDocument()
+    expect(within(screen.getByRole('navigation', { name: 'Modul ruang kerja' })).getByRole('link', { name: 'Panel Pentadbir' })).toBeInTheDocument()
+  })
+
+  it('refuses the Panel Pentadbir to a member', async () => {
+    await renderReady('/workspace/panel', signedInAs('member'))
+    expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 })

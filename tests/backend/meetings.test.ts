@@ -145,13 +145,21 @@ describe('public attendance privacy (AT-07, MTG-08)', () => {
   it('shows nothing until SUAK publishes, and only verified data', () => {
     const { gw, sec, m, memberId } = setup()
     published(gw, sec, m, memberId)
-    expect(gw.ok('public.attendance', {}).meetings).toHaveLength(0)
+    expect(gw.ok('public.attendance', {}, SUAK.id).meetings).toHaveLength(0)
     expect(gw.errorCode('mtg.publish', { id: m.meeting.id, publish: true }, sec)).toBe('FORBIDDEN')
     gw.ok('mtg.publish', { id: m.meeting.id, publish: true }, SUAK.id)
-    const pub = gw.ok('public.attendance', {})
-    expect(pub.mode).toBe('aggregate')
+    const pub = gw.ok('public.attendance', {}, SUAK.id)
+    expect(pub.mode).toBe('named')
     expect(pub.meetings[0].counts).toEqual({ present: 1, late: 1, excused: 1, absent: 1 })
-    expect(pub.meetings[0].rows).toBeUndefined()
+  })
+
+  it('is closed to the general public and open to JPP members', () => {
+    const { gw, sec, m, memberId } = setup()
+    published(gw, sec, m, memberId)
+    gw.ok('mtg.publish', { id: m.meeting.id, publish: true }, SUAK.id)
+    expect(gw.errorCode('public.attendance', {})).toBe('UNAUTHENTICATED')
+    expect(gw.errorCode('public.attendance', {}, gw.member('sys', ['system_admin']))).toBe('FORBIDDEN')
+    expect(gw.ok('public.attendance', {}, memberId('ali') && gw.member('ahli', ['member'])).meetings).toHaveLength(1)
   })
 
   it('refuses to publish unverified attendance', () => {
@@ -159,12 +167,11 @@ describe('public attendance privacy (AT-07, MTG-08)', () => {
     expect(gw.errorCode('mtg.publish', { id: m.meeting.id, publish: true }, SUAK.id)).toBe('CONFLICT')
   })
 
-  it('in "named" mode shows names and statuses but never private reasons or emails', () => {
+  it('shows names and statuses to JPP but never private reasons or emails', () => {
     const { gw, sec, m, memberId } = setup()
     published(gw, sec, m, memberId)
     gw.ok('mtg.publish', { id: m.meeting.id, publish: true }, SUAK.id)
-    gw.ok('admin.settings.set', { values: { public_attendance_mode: 'named' } }, SUAK.id)
-    const pub = gw.ok('public.attendance', {})
+    const pub = gw.ok('public.attendance', {}, SUAK.id)
     expect(pub.meetings[0].rows?.find((r) => r.name === 'Nama bob')).toEqual({ name: 'Nama bob', position: 'Ahli', bureau: 'Sukan', status: 'excused' })
     const json = JSON.stringify(pub)
     expect(json).not.toContain('SENSITIF-ALASAN')
@@ -176,7 +183,7 @@ describe('public attendance privacy (AT-07, MTG-08)', () => {
     published(gw, sec, m, memberId)
     gw.ok('mtg.publish', { id: m.meeting.id, publish: true }, SUAK.id)
     gw.ok('mtg.publish', { id: m.meeting.id, publish: false }, SUAK.id)
-    expect(gw.ok('public.attendance', {}).meetings).toHaveLength(0)
+    expect(gw.ok('public.attendance', {}, SUAK.id).meetings).toHaveLength(0)
   })
 })
 

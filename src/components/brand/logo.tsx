@@ -5,36 +5,31 @@ export const LOGO_MAIN = '/brand/logo-main.png'
 export const LOGO_FULL = '/brand/logo-full.png'
 const LOGO_ALT = 'NoVA — Notion of Virtual Assistance'
 
-/** NoVA mark. Shows the logo SUAK uploaded in Tetapan → Jenama, otherwise the official NoVA logo. It sits on a white tile so it stays readable in every theme. */
+/**
+ * NoVA mark. Shows the logo SUAK uploaded in Tetapan → Jenama, otherwise the official NoVA logo.
+ * Logos are drawn exactly as supplied: a transparent logo stays transparent (no plate or background is added).
+ * On the dark theme a soft light halo (CSS `.logo-art`) keeps dark artwork readable.
+ */
 export function Monogram({ className }: { className?: string; inverse?: boolean }) {
   const { logo } = useBrand()
-  return (
-    <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-white p-1 shadow-soft ring-1 ring-line', className)}>
-      <img src={logo ?? LOGO_MAIN} alt="" className="max-h-full max-w-full object-contain" draggable={false} />
-    </span>
-  )
+  return <img src={logo ?? LOGO_MAIN} alt="" className={cn('logo-art size-11 shrink-0 object-contain', className)} draggable={false} />
 }
 
 /** Mark + wordmark. The descriptor is the official name and is not translated. */
-export function Logo({ className, inverse = false, showDescriptor = true }: { className?: string; inverse?: boolean; showDescriptor?: boolean }) {
+export function Logo({ className, showDescriptor = true }: { className?: string; inverse?: boolean; showDescriptor?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-3', className)}>
+    <span className={cn('inline-flex items-center gap-2.5', className)}>
       <Monogram />
       <span className="flex flex-col leading-none">
-        <span className={cn('font-display text-[1.25rem] font-extrabold tracking-tight', inverse ? 'text-white' : 'text-heading')}>{'NoVA'}</span>
-        {showDescriptor && (
-          <span className={cn('mt-1 hidden text-[0.5625rem] font-semibold uppercase tracking-[0.14em] min-[470px]:block sm:text-[0.625rem]', inverse ? 'text-sky/75' : 'text-slate')}>{'Notion of Virtual Assistance'}</span>
-        )}
+        <span className="font-display text-[1.25rem] font-extrabold tracking-tight text-heading">{'NoVA'}</span>
+        {showDescriptor && <span className="mt-1 hidden text-[0.5625rem] font-semibold uppercase tracking-[0.14em] text-slate min-[470px]:block sm:text-[0.625rem]">{'Notion of Virtual Assistance'}</span>}
       </span>
     </span>
   )
 }
 
-/** Expanded logo (mark + wordmark + name) for the footer, on a white plate so it works on the dark footer. */
+/** Expanded logo (mark + wordmark + name) for the footer, drawn as supplied (transparent stays transparent). */
 export function FullLogo({ className }: { className?: string }) {
-  return (
-    <span className={cn('inline-block rounded-2xl bg-white p-3 shadow-soft', className)}>
-      <img src={LOGO_FULL} alt={LOGO_ALT} className="h-auto w-56 max-w-full" draggable={false} />
-    </span>
-  )
+  const { logoFull } = useBrand()
+  return <img src={logoFull ?? LOGO_FULL} alt={LOGO_ALT} className={cn('logo-art h-auto w-60 max-w-full', className)} draggable={false} />
 }

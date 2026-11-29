@@ -9,7 +9,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MODULES } from '@/config/modules'
 import { MASCOT_NAME } from '@/config/mascot'
 import { SITE } from '@/config/site'
+import { useAuth } from '@/app/auth-context'
+import { useGatewayQuery } from '@/hooks/use-gateway'
 import { usePublic } from '@/hooks/use-public'
+import { isJpp } from '@/lib/access'
 import { isApiConfigured } from '@/lib/env'
 import { formatDate } from '@/lib/format'
 import { t } from '@/i18n'
@@ -76,7 +79,7 @@ export function HomePage() {
               <Eyebrow><Cms id="home.modules.eyebrow" ms="Lapan modul · satu rekod" /></Eyebrow>
               <h2 id="modul-heading" className="mt-3 text-h1 font-extrabold"><Cms id="home.modules.title" ms="Pusat pendigitalan kesetiausahaan" /></h2>
             </div>
-            <p className="text-body-lg text-slate md:pb-1"><Cms id="home.modules.text" ms="Persuratan, mesyuarat, notis, templat, laporan dan arkib berkongsi identiti pengguna, navigasi dan standard data yang sama — bukan laman web berasingan." multiline /></p>
+            <p className="text-body-lg text-slate md:pb-1"><Cms id="home.modules.text" ms="Persuratan, mesyuarat, notis, templat, laporan dan arkib berkongsi identiti pengguna, navigasi dan standard data yang sama." multiline /></p>
           </div>
           <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {MODULES.map((m) => {
@@ -115,15 +118,18 @@ export function HomePage() {
 
 function Transparency() {
   const ann = usePublic('public.announcements')
-  const att = usePublic('public.attendance')
+  const { roles } = useAuth()
+  const jpp = isJpp(roles)
+  // Attendance is for JPP only; visitors never request it.
+  const att = useGatewayQuery('public.attendance', {}, { enabled: jpp })
   const docs = usePublic('public.archive')
   return (
     <section className="border-t border-line bg-ice py-20 md:py-24" aria-labelledby="ketelusan">
       <div className="container-content">
         <Eyebrow><Cms id="home.transparency.eyebrow" ms="Ketelusan awam" /></Eyebrow>
         <h2 id="ketelusan" className="mt-3 max-w-2xl text-h1 font-extrabold"><Cms id="home.transparency.title" ms="Rekod yang disahkan, dipaparkan secara terkawal." /></h2>
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
-          <Card2 title={t('Kehadiran')} to="/kehadiran" icon={CalendarCheck2} state={att} empty={t('Belum ada rekod kehadiran yang diterbitkan.')} items={(d) => d.meetings.slice(0, 3).map((m) => ({ k: m.id, t: m.title, s: t('{v1} hadir · {v2}', { v1: m.counts.present + m.counts.late, v2: formatDate(m.startsAt) }) }))} />
+        <div className={`mt-10 grid gap-5 ${jpp ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
+          {jpp && (<Card2 title={t('Kehadiran')} to="/kehadiran" icon={CalendarCheck2} state={att} empty={t('Belum ada rekod kehadiran yang diterbitkan.')} items={(d) => d.meetings.slice(0, 3).map((m) => ({ k: m.id, t: m.title, s: t('{v1} hadir · {v2}', { v1: m.counts.present + m.counts.late, v2: formatDate(m.startsAt) }) }))} />)}
           <Card2 title={t('Pengumuman')} to="/pengumuman" icon={Megaphone} state={ann} empty={t('Belum ada pengumuman rasmi.')} items={(d) => d.slice(0, 3).map((a) => ({ k: a.id, t: a.title, s: `${t(a.category)} · ${formatDate(a.publishAt)}` }))} />
           <Card2 title={t('Dokumen awam')} to="/arkib" icon={FileCheck2} state={docs} empty={t('Belum ada dokumen yang diluluskan untuk penerbitan.')} items={(d) => d.slice(0, 3).map((x) => ({ k: x.id, t: x.title, s: `${t(x.category)} · ${formatDate(x.publishedAt)}` }))} />
         </div>

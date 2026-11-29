@@ -1,8 +1,9 @@
-import { LayoutDashboard, LogOut, Mail } from 'lucide-react'
+import { Home, LayoutDashboard, LogOut, Mail } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
 import { t } from '@/i18n'
+import { isPanelStaff } from '@/lib/access'
 import { ROLE_LABELS } from '@/types/domain'
 import { Avatar } from './avatar'
 import { EmailPrefsDialog } from './email-prefs-dialog'
@@ -29,8 +30,9 @@ export function ProfileMenu() {
         label={t('Menu profil')}
         panelClassName="w-72"
         trigger={({ open, toggle }) => (
-          <button type="button" onClick={toggle} aria-expanded={open} aria-haspopup="dialog" aria-label={t('Menu profil: {name}', { name })} className="rounded-full ring-2 ring-transparent transition hover:ring-blue">
-            <Avatar name={name} src={identity?.avatarUrl} />
+          <button type="button" onClick={toggle} aria-expanded={open} aria-haspopup="dialog" aria-label={t('Menu profil: {name}', { name })} className="flex items-center gap-2 rounded-full border border-line bg-paper py-1 pr-1 pl-1 transition hover:border-blue md:pr-3">
+            <Avatar name={name} src={identity?.avatarUrl} className="size-8" />
+            <span className="hidden max-w-[11rem] truncate text-caption font-semibold text-heading md:block">{name}</span>
           </button>
         )}
       >
@@ -44,7 +46,9 @@ export function ProfileMenu() {
               </div>
             </div>
             <div className="px-3 py-2">
-              {me.membership && <p className="text-micro text-slate">{[me.membership.position, me.membership.bureau].filter(Boolean).join(' · ')}</p>}
+              {me.membership && (me.membership.position || me.membership.bureau) && (
+                <p className="text-caption font-semibold text-heading">{[me.membership.position, me.membership.bureau].filter(Boolean).join(' · ')}</p>
+              )}
               <p className="mt-1.5 flex flex-wrap gap-1">
                 {roles.map((r) => (
                   <span key={r} className="rounded bg-soft px-1.5 py-0.5 text-micro font-semibold text-link">
@@ -55,8 +59,14 @@ export function ProfileMenu() {
             </div>
             {roles.length > 0 && (
               <Link to="/workspace" onClick={close} className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-left text-caption text-ink hover:bg-soft">
-                <LayoutDashboard className="size-4" aria-hidden />
+                <Home className="size-4" aria-hidden />
                 {t('Ruang Kerja')}
+              </Link>
+            )}
+            {isPanelStaff(roles) && (
+              <Link to="/workspace/panel" onClick={close} className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-left text-caption text-ink hover:bg-soft">
+                <LayoutDashboard className="size-4" aria-hidden />
+                {t('Panel Pentadbir')}
               </Link>
             )}
             <button

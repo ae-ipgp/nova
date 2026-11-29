@@ -37,12 +37,11 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
     )
   }
   if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/pengurusan/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
-  return [{ to: '/workspace', label: t('Papan Pemuka'), icon: BadgeCheck, keywords: 'utama home' }, boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
+  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
 }
 
 export const publicSearchPages = (): { to: string; label: string; keywords?: string }[] => [
-  { to: '/', label: t('Utama'), keywords: 'home' },
-  ...PUBLIC_NAV.map((n) => ({ to: n.to, label: n.label })),
+  ...PUBLIC_NAV.map((n) => ({ to: n.to, label: t(n.label), keywords: n.to === '/' ? 'home utama' : undefined })),
   { to: '/privasi', label: t('Dasar Privasi'), keywords: 'privacy' },
   { to: '/log-masuk', label: t('Log Masuk'), keywords: 'login sign in' },
 ]

@@ -9,7 +9,7 @@ import { VerifyPage } from '@/features/public/verify-page'
 import { NotFoundPage } from '@/features/shared/not-found-page'
 import { AuthLayout } from '@/layouts/auth-layout'
 import { PublicLayout } from '@/layouts/public-layout'
-import { RequireRoles, RequireWorkspace } from './guards'
+import { RequireJpp, RequireRoles, RequireWorkspace } from './guards'
 
 /**
  * Route map (Blueprint §05).
@@ -36,7 +36,7 @@ export const routes: RouteObject[] = [
       { path: 'organisasi', element: <OrganisationPage /> },
       { path: 'mengenai', element: <Navigate to="/organisasi" replace /> },
       { path: 'log-masuk', element: <LoginPage /> },
-      { path: 'kehadiran', element: <AttendancePage /> },
+      { path: 'kehadiran', element: <RequireJpp />, children: [{ index: true, element: <AttendancePage /> }] },
       { path: 'pengumuman', element: <AnnouncementsPage /> },
       { path: 'templat', element: <PublicTemplatesPage /> },
       { path: 'arkib', element: <PublicArchivePage /> },
@@ -58,7 +58,8 @@ export const routes: RouteObject[] = [
       {
         ...page(() => import('@/layouts/workspace-layout'), 'WorkspaceLayout'),
         children: [
-          { index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage') },
+          { index: true, ...page(() => import('@/features/dashboard/member-home'), 'MemberHome') },
+          { path: 'panel', element: <RequireRoles roles={['secretariat', 'suak']} />, children: [{ index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage') }] },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {
             path: 'e-surat',

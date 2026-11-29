@@ -261,7 +261,9 @@ describe('public portal leakage (AT-01, AT-07, AT-11)', () => {
     for (const action of ['auth.me', 'admin.users.list', 'dashboard.summary', 'arc.list', 'tpl.list', 'ann.list', 'mtg.list', 'notice.list', 'ref.register', 'admin.audit.list', 'admin.settings.get'] as const) {
       expect(gw.errorCode(action, {}), action).toBe('UNAUTHENTICATED')
     }
-    const everything = JSON.stringify([gw.ok('public.announcements', {}), gw.ok('public.archive', {}), gw.ok('public.templates', {}), gw.ok('public.attendance', {}), gw.ok('public.leaders', {}), gw.ok('site.config', {})])
+    // Attendance is for JPP members only: anonymous callers are refused.
+    expect(gw.errorCode('public.attendance', {})).toBe('UNAUTHENTICATED')
+    const everything = JSON.stringify([gw.ok('public.announcements', {}), gw.ok('public.archive', {}), gw.ok('public.templates', {}), gw.ok('public.leaders', {}), gw.ok('site.config', {})])
     expect(everything).not.toContain('RAHSIA')
     expect(everything).not.toContain('DALAMAN')
     expect(everything).not.toContain('@moe-dl.edu.my')

@@ -17,6 +17,7 @@ import { ROLE_LABELS } from '@/types/domain'
 import { FormField } from '@/components/ui/form-field'
 import { ACCOUNT_STATUS_UI, ROLE_DESCRIPTIONS } from './labels'
 import { t } from '@/i18n'
+import { PositionField } from './position-field'
 
 export function UsersPage() {
   const users = useGatewayQuery('admin.users.list', {})
@@ -233,7 +234,7 @@ function RegisterDialog({ open, onClose }: { open: boolean; onClose: () => void 
         </fieldset>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label={t('Jawatan')} value={position} onChange={(e) => setPosition(e.target.value)} maxLength={80} disabled={!hasSession} />
+          <PositionField value={position} onChange={setPosition} disabled={!hasSession} />
           <FormField label={t('Biro')} value={bureau} onChange={(e) => setBureau(e.target.value)} maxLength={80} disabled={!hasSession} />
         </div>
         <p className="-mt-2 text-micro text-slate">
@@ -403,7 +404,7 @@ function ManageUserDialog({ user, onClose }: { user: UserSummary | null; onClose
             {t('Keahlian sesi aktif')}
           </h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <FormField label={t('Jawatan')} value={m.position} maxLength={80} onChange={(e) => setMember({ ...m, position: e.target.value })} />
+            <PositionField value={m.position} onChange={(v) => setMember({ ...m, position: v })} />
             <FormField label={t('Biro')} value={m.bureau} maxLength={80} onChange={(e) => setMember({ ...m, bureau: e.target.value })} />
           </div>
           <label className="mt-3 flex items-start gap-2 text-caption">

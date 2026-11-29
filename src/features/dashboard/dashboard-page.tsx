@@ -50,7 +50,7 @@ export function DashboardPage() {
           <div>
             <p className="font-mono text-micro uppercase tracking-[0.14em] text-link">{eyebrow}</p>
             <h1 className="mt-2 max-w-2xl text-h1 font-extrabold tracking-[-0.02em] text-heading">
-              <Cms id="dashboard.hero.title" ms="Panel suntingan anda." />
+              <Cms id="dashboard.hero.title" ms="Panel Pentadbir" />
             </h1>
             <p className="mt-3 max-w-xl text-body-lg text-slate">
               {displayName ? <strong className="font-semibold text-heading">{`${greeting()}, ${displayName}. `}</strong> : null}

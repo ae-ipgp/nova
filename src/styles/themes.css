@@ -48,3 +48,8 @@
   --color-line: #cfe3d9;
   --color-blue-100: #dff3ea;
 }
+
+/* Dark theme: transparent dark-blue logos get a soft light halo so they stay readable (no background is added). */
+:root[data-theme='lazuardi'] .logo-art {
+  filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.95)) drop-shadow(0 0 10px rgb(255 255 255 / 0.28));
+}

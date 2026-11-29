@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation } from '@/hooks/use-gateway'
 import { useSite } from '@/hooks/use-site'
 import { useBrand } from '@/lib/brand'
-import { LOGO_MAIN } from '@/components/brand/logo'
+import { LOGO_FULL, LOGO_MAIN } from '@/components/brand/logo'
 import { FileError, shrinkFavicon, shrinkLogo } from '@/lib/files'
 import { t } from '@/i18n'
 
@@ -19,7 +19,7 @@ const DEFAULT_ACCENT = '#d4b77a'
 export function BrandCard() {
   const toast = useToast()
   const { site } = useSite()
-  const { logo } = useBrand()
+  const { logo, logoFull } = useBrand()
   const save = useGatewayMutation('admin.brand.set', ['public.brand', 'site.config'])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -29,14 +29,14 @@ export function BrandCard() {
   const [draftAccent, setDraftAccent] = useState(accent)
   const primaryOk = isHexColour(draftPrimary) && primaryIsReadable(draftPrimary)
 
-  const upload = async (kind: 'logo' | 'favicon', files: FileList | null) => {
+  const upload = async (kind: 'logo' | 'favicon' | 'logoFull', files: FileList | null) => {
     const f = files?.[0]
     if (!f) return
     setBusy(true)
     setError(null)
     try {
-      const payload = kind === 'logo' ? await shrinkLogo(f) : await shrinkFavicon(f)
-      save.mutate({ [kind]: payload }, { onSuccess: () => toast.success(kind === 'logo' ? 'Logo dikemas kini.' : 'Favicon dikemas kini.') })
+      const payload = kind === 'logo' ? await shrinkLogo(f) : kind === 'logoFull' ? await shrinkLogo(f, 900, 450_000) : await shrinkFavicon(f)
+      save.mutate({ [kind]: payload }, { onSuccess: () => toast.success(kind === 'favicon' ? 'Favicon dikemas kini.' : 'Logo dikemas kini.') })
     } catch (e) {
       setError(e instanceof FileError || e instanceof Error ? e.message : 'Muat naik gagal.')
     } finally {
@@ -49,14 +49,14 @@ export function BrandCard() {
       <CardBody className="space-y-5">
         <div>
           <h3 className="text-body font-bold">{t('Jenama (logo, favicon, warna)')}</h3>
-          <p className="mt-1 text-caption text-slate">{t('Logo dan favicon dikecilkan secara automatik. Gunakan PNG/JPG/WebP; logo lutsinar disokong. Ikon aplikasi yang dipasang (PWA) kekal sehingga dikemas kini dalam kod.')}</p>
+          <p className="mt-1 text-caption text-slate">{t('Logo dan favicon dikecilkan secara automatik. Gunakan PNG/JPG/WebP. Latar lutsinar dikekalkan: tiada latar putih ditambah. Ikon aplikasi yang dipasang (PWA) kekal sehingga dikemas kini dalam kod.')}</p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <p className="text-caption font-medium">{t('Logo')}</p>
-            <div className="grid h-24 place-items-center rounded-input border border-line bg-navy p-3">
-              <img src={logo ?? LOGO_MAIN} alt={logo ? t('Logo semasa') : t('Logo lalai NoVA')} className="max-h-full max-w-full rounded-lg bg-white object-contain p-1" />
+            <div className="checker grid h-24 place-items-center rounded-input border border-line p-3">
+              <img src={logo ?? LOGO_MAIN} alt={logo ? t('Logo semasa') : t('Logo lalai NoVA')} className="max-h-full max-w-full object-contain" />
             </div>
             <div className="flex flex-wrap gap-2">
               <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-input border border-line bg-paper px-3 text-caption font-medium text-heading hover:border-blue">
@@ -79,6 +79,21 @@ export function BrandCard() {
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void upload('favicon', e.target.files); e.target.value = '' }} />
             </label>
             <Button size="sm" variant="tertiary" onClick={() => save.mutate({ removeFavicon: true }, { onSuccess: () => toast.success(t('Favicon lalai dipulihkan.')) })}><Trash2 />{t('Lalai')}</Button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-caption font-medium">{t('Logo pengaki (logo panjang)')}</p>
+          <div className="checker grid h-24 place-items-center rounded-input border border-line p-3">
+            <img src={logoFull ?? LOGO_FULL} alt={t('Logo pengaki semasa')} className="max-h-full max-w-full object-contain" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-input border border-line bg-paper px-3 text-caption font-medium text-heading hover:border-blue">
+              <ImagePlus className="size-4" aria-hidden />
+              {t('Tukar logo pengaki')}
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={busy} onChange={(e) => { void upload('logoFull', e.target.files); e.target.value = '' }} />
+            </label>
+            {logoFull && <Button size="sm" variant="tertiary" onClick={() => save.mutate({ removeLogoFull: true }, { onSuccess: () => toast.success(t('Logo lalai dipulihkan.')) })}><Trash2 />{t('Buang')}</Button>}
           </div>
         </div>
 

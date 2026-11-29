@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardBody } from '@/components/ui/card'
 import { FilterChips, TableShell, Td, Th } from '@/components/ui/misc'
 import { StatusBadge } from '@/components/ui/status-badge'
+import { useGatewayQuery } from '@/hooks/use-gateway'
 import { usePublic } from '@/hooks/use-public'
 import { saveFile } from '@/lib/files'
 import { callApi } from '@/lib/api'
@@ -17,7 +18,7 @@ import { useToast } from '@/components/ui/toast'
 import { t } from '@/i18n'
 
 export function AttendancePage() {
-  const q = usePublic('public.attendance')
+  const q = useGatewayQuery('public.attendance', {})
   return (
     <PublicPage id="attendance" eyebrowMs="Kehadiran" titleMs="Rekod kehadiran mesyuarat" descriptionMs="Hanya rekod yang telah disahkan dan diterbitkan oleh SUAK dipaparkan.">
       <PublicState query={q} isEmpty={(d) => d.meetings.length === 0} empty={{ icon: CalendarCheck2, pose: 'checklist', title: t('Belum ada rekod kehadiran yang diterbitkan'), description: t('Rekod dipaparkan selepas disahkan dan diterbitkan.') }}>

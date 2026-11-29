@@ -3,10 +3,11 @@ import { file, PNG_B64 } from './fakes'
 import { Gateway, SUAK } from './harness'
 
 describe('admin-edited content', () => {
-  it('only SUAK can edit or reset content', () => {
+  it('only SUAK and the secretariat can edit or reset content', () => {
     const gw = Gateway.withSuak()
     const sec = gw.member('sek', ['secretariat'])
-    expect(gw.errorCode('admin.content.set', { id: 'home.hero.title', kind: 'text', ms: 'x' }, sec)).toBe('FORBIDDEN')
+    expect(gw.errorCode('admin.content.set', { id: 'home.hero.title', kind: 'text', ms: 'x' }, gw.member('ahli', ['member']))).toBe('FORBIDDEN')
+    expect(gw.errorCode('admin.content.set', { id: 'home.hero.title', kind: 'text', ms: 'x' }, sec)).toBeNull()
     expect(gw.errorCode('admin.content.reset', { id: 'home.hero.title' }, gw.member('sys', ['system_admin']))).toBe('FORBIDDEN')
     expect(gw.errorCode('admin.content.set', { id: 'home.hero.title', kind: 'text', ms: 'x' })).toBe('UNAUTHENTICATED')
   })

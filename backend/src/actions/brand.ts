@@ -24,7 +24,7 @@ function readBrand(ctx: HandlerContext): BrandResult {
     const f = id ? ctx.services.files.read(id) : null
     return f ? { name: f.name, mimeType: f.mimeType, base64: f.base64 } : null
   }
-  return { version: getSetting(ctx.store, 'brand_version'), logo: load('brand_logo_id'), favicon: load('brand_favicon_id') }
+  return { version: getSetting(ctx.store, 'brand_version'), logo: load('brand_logo_id'), favicon: load('brand_favicon_id'), logoFull: load('brand_logo_full_id') }
 }
 
 export const brandHandlers: { 'public.brand': Handler<'public.brand'>; 'admin.brand.set': Handler<'admin.brand.set'> } = {
@@ -42,6 +42,7 @@ export const brandHandlers: { 'public.brand': Handler<'public.brand'>; 'admin.br
       for (const [field, key, remove] of [
         ['logo', 'brand_logo_id', p.removeLogo === true],
         ['favicon', 'brand_favicon_id', p.removeFavicon === true],
+        ['logoFull', 'brand_logo_full_id', p.removeLogoFull === true],
       ] as const) {
         const file = readFile(p, field, { images: true, maxBytes: MAX_BRAND_BYTES })
         if (!file && !remove) continue

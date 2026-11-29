@@ -236,10 +236,14 @@ export interface BrandResult {
   version: string
   logo: DownloadResult | null
   favicon: DownloadResult | null
+  /** Expanded logo shown in the footer. */
+  logoFull: DownloadResult | null
 }
 export interface BrandSetPayload {
   logo?: FilePayload
   favicon?: FilePayload
+  logoFull?: FilePayload
+  removeLogoFull?: boolean
   removeLogo?: boolean
   removeFavicon?: boolean
   /** '' resets to the default colour. */

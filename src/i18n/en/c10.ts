@@ -1,0 +1,20 @@
+// English dictionary — Ruang Kerja (member home) and access changes
+export default {
+  'Baca notis dan makluman terkini JPP': 'Read the latest JPP notices and announcements',
+  'Belum ada permohonan': 'No requests yet',
+  'Bina atau muat naik laporan program anda': 'Build or upload your programme report',
+  'Buka e-Surat': 'Open e-Surat',
+  'Jadual mesyuarat dan tindakan susulan anda': 'Your meeting schedule and follow-up actions',
+  'Muat naik surat anda untuk mendapatkan nombor rujukan daripada SUAK.': 'Upload your letter to get a reference number from SUAK.',
+  'Muat naik surat untuk kelulusan SUAK': 'Upload a letter for SUAK approval',
+  'Muat turun atau isi templat rasmi': 'Download or fill in official templates',
+  'Notis & Pengumuman': 'Notices & Announcements',
+  'Notis terkini': 'Latest notices',
+  'Notis, mesyuarat, permohonan nombor rujukan, templat dan e-OPR anda di satu tempat.': 'Your notices, meetings, reference number requests, templates and e-OPR in one place.',
+  'Permohonan nombor rujukan saya': 'My reference number requests',
+  'Ringkasan operasi, kelulusan dan pengurusan kandungan laman.': 'Operational summary, approvals and site content management.',
+  'Ruang Kerja anda.': 'Your Workspace.',
+  'Tindakan saya': 'My actions',
+  'Tindakan susulan mesyuarat yang diberikan kepada anda akan muncul di sini.': 'Meeting follow-up actions given to you will appear here.',
+  'Panel Pentadbir': 'Admin Panel',
+} as Record<string, string>

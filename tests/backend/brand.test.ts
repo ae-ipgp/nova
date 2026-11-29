@@ -14,7 +14,7 @@ describe('brand: logo, favicon and colours', () => {
 
   it('stores the logo and favicon in Drive, bumps the version and serves them publicly', () => {
     const gw = Gateway.withSuak()
-    expect(gw.ok('public.brand', {})).toEqual({ version: '0', logo: null, favicon: null })
+    expect(gw.ok('public.brand', {})).toEqual({ version: '0', logo: null, favicon: null, logoFull: null })
     const r = gw.ok('admin.brand.set', { logo: png('a.png'), favicon: png('f.png') }, SUAK.id)
     expect(r.version).toBe('1')
     expect(r.logo?.mimeType).toBe('image/png')

@@ -77,7 +77,7 @@ describe('workspace module screens render and load their data', () => {
   })
 
   it('the dashboard shows real counts, not invented ones', async () => {
-    renderRoute('/workspace', signedInAs('suak'))
+    renderRoute('/workspace/panel', signedInAs('suak'))
     await waitFor(() => expect(screen.getByRole('region', { name: 'Penunjuk utama' })).toHaveTextContent('2'))
     expect(calls).toContain('dashboard.summary')
   })

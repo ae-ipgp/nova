@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccessState } from '@/features/auth/access-state'
 import type { RoleKey } from '@shared/domain'
+import { isJpp } from '@/lib/access'
 import { hasAnyRole, useAuth } from './auth-context'
 import { t } from '@/i18n'
 
@@ -68,6 +69,16 @@ export function RequireWorkspace() {
 export function RequireRoles({ roles: allowed }: { roles: readonly RoleKey[] }) {
   const { roles } = useAuth()
   if (!hasAnyRole(roles, allowed)) return <Forbidden />
+  return <Outlet />
+}
+
+/** A public-site page that only JPP may open (e.g. Kehadiran): signed-out visitors are sent to sign in. */
+export function RequireJpp() {
+  const { state, roles } = useAuth()
+  const location = useLocation()
+  if (state.status === 'loading') return <div className="container-content py-16" aria-busy="true"><Skeleton className="h-10 w-64" /><Skeleton className="mt-6 h-40 w-full" /></div>
+  if (state.status === 'signed_out') return <Navigate to={`/log-masuk?next=${encodeURIComponent(location.pathname)}`} replace />
+  if (!isJpp(roles)) return <div className="container-content py-12"><Forbidden /></div>
   return <Outlet />
 }
 

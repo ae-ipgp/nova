@@ -2,7 +2,7 @@ import type { PublicAnnouncement, PublicAttendance, PublicDocument, PublicLeader
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from '@shared/domain'
 import { getSheetDef } from '@shared/schema'
 import { notFound } from '../errors'
-import { allSettings, getSetting } from '../settings'
+import { allSettings } from '../settings'
 import { asPayload, str } from '../validate'
 import { pick } from './common'
 import { isLive } from './announcements'
@@ -50,11 +50,13 @@ export const publicHandlers: {
         .slice(0, 100),
   },
 
+  // Attendance is for JPP members only (not the general public): signed-in members, secretariat and SUAK see named rows.
+  // Private reasons are never read here.
   'public.attendance': {
-    access: PUBLIC,
+    access: { kind: 'roles', roles: ['member', 'secretariat', 'suak'] },
     write: false,
     run: (_p, { store }): PublicAttendance => {
-      const mode = getSetting(store, 'public_attendance_mode') === 'named' ? 'named' : 'aggregate'
+      const mode = 'named' as const
       const meetings = store
         .all('meetings')
         .filter((m) => m.published_at && m.status !== 'cancelled')
@@ -71,7 +73,6 @@ export const publicHandlers: {
             startsAt: m.starts_at,
             counts: { present: n('present'), late: n('late'), excused: n('excused'), absent: n('absent_without_reason') },
           }
-          if (mode === 'aggregate') return base
           const named = rows
             .filter((r) => (ATTENDANCE_STATUSES as readonly string[]).includes(r.status) && r.status !== 'exempted')
             .map((r) => {

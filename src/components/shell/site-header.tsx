@@ -1,12 +1,13 @@
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
 import { Logo } from '@/components/brand/logo'
 import { SearchTrigger } from '@/components/search-palette'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { PUBLIC_NAV, SITE } from '@/config/site'
 import { t } from '@/i18n'
+import { isJpp } from '@/lib/access'
 import { cn } from '@/lib/cn'
 import { EditModeButton } from '@/lib/content'
 import { PUBLIC_PAGE_OF_PATH, useVisibility } from '@/lib/visibility'
@@ -21,20 +22,13 @@ import { ProfileMenu } from './profile-menu'
 export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'workspace' }) {
   const { isListed } = useVisibility()
   const { state, roles } = useAuth()
-  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const nav = PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? ''))
-  const solid = variant === 'workspace' || pathname !== '/' || scrolled || open
+  const jpp = isJpp(roles)
+  // Kehadiran is shown to JPP only; everything else follows the visibility settings.
+  const nav = PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? '') && (n.to !== '/kehadiran' || jpp))
+  const solid = true
   const signedIn = state.status === 'signed_in'
   const session = state.status === 'signed_in' ? state.me.activeSession : null
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   const ink = solid ? '' : 'text-white hover:bg-white/10 hover:text-white'
   return (
@@ -49,6 +43,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.to === '/'}
               className={({ isActive }) =>
                 cn('whitespace-nowrap rounded-full px-3 py-2 text-caption font-medium transition-colors', solid ? (isActive ? 'bg-soft text-link' : 'text-ink hover:bg-soft hover:text-link') : isActive ? 'bg-white/10 text-white' : 'text-sky/80 hover:text-white')
               }
@@ -61,7 +56,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
         <div className="flex items-center gap-1 sm:gap-2">
           <SearchTrigger compact className={cn('2xl:hidden', ink)} />
           <SearchTrigger className={cn('hidden 2xl:inline-flex', ink)} />
-          <EditModeButton className={solid ? '' : 'border-white/30 text-white hover:border-white hover:text-white'} />
+          {variant === 'public' && <EditModeButton />}
           {variant === 'workspace' && session && (
             <span className="mr-1 hidden max-w-[16rem] items-center gap-2 truncate rounded-full border border-line bg-ice px-3 py-1 text-micro font-medium text-slate xl:inline-flex" title={t('Sesi JPP aktif')}>
               <span className="size-1.5 shrink-0 rounded-full bg-teal" aria-hidden />
@@ -104,7 +99,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
           <ul className="container-content flex flex-col py-3">
             {nav.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} onClick={() => setOpen(false)} className={({ isActive }) => cn('block rounded-input px-3 py-3 text-body font-medium', isActive ? 'bg-soft text-link' : 'text-ink')}>
+                <NavLink to={item.to} end={item.to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => cn('block rounded-input px-3 py-3 text-body font-medium', isActive ? 'bg-soft text-link' : 'text-ink')}>
                   {t(item.label)}
                 </NavLink>
               </li>

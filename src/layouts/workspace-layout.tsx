@@ -1,4 +1,4 @@
-import { Hourglass, LayoutGrid, Lock, X, type LucideIcon } from 'lucide-react'
+import { Hourglass, Home, LayoutGrid, Lock, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
@@ -7,6 +7,7 @@ import { Logo } from '@/components/brand/logo'
 import { PageGate } from '@/components/page-gate'
 import { SearchProvider } from '@/components/search-palette'
 import { OutageNotice } from '@/components/shell/outage-notice'
+import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
@@ -35,11 +36,13 @@ function useItems(): Item[] {
       to: workspacePath(m),
       label: m.name,
       icon: m.icon,
-      end: m.slug === '',
       vis: m.slug && m.slug !== 'pengurusan' ? wsKey(m.slug) : undefined,
     }))
     const board = boardPage()
-    const all: Item[] = [...mods.slice(0, 1), { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...mods.slice(1)]
+    const home: Item = { to: '/workspace', label: t('Ruang Kerja'), icon: Home, end: true }
+    const panel = mods.filter((m) => m.to === '/workspace/panel')
+    const rest = mods.filter((m) => m.to !== '/workspace/panel')
+    const all: Item[] = [home, ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return all.filter((i) => !i.vis || isListed('ws', i.vis))
   }, [roles, isListed])
 }
@@ -67,7 +70,7 @@ export function WorkspaceLayout() {
         </a>
         <SiteHeader variant="workspace" />
         <Rail items={items} />
-        <div className="flex min-h-[calc(100dvh-var(--spacing-header))] flex-col lg:pl-[5.25rem]">
+        <div className="flex min-h-[calc(100dvh-var(--spacing-header))] flex-col lg:pl-24">
           <UpdateBanner />
           <OutageNotice />
           <MaintenanceBanner />
@@ -82,6 +85,7 @@ export function WorkspaceLayout() {
             )}
           </main>
         </div>
+        <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
         <HelpBubble raised />
@@ -94,7 +98,7 @@ export function WorkspaceLayout() {
 function Rail({ items }: { items: Item[] }) {
   const { stateOf } = useVisibility()
   return (
-    <nav aria-label={t('Modul ruang kerja')} className="fixed top-[var(--spacing-header)] bottom-0 left-0 z-30 hidden w-[5.25rem] flex-col items-center gap-2 overflow-y-auto rounded-r-[2.25rem] bg-navy py-6 shadow-float lg:flex print:hidden">
+    <nav aria-label={t('Modul ruang kerja')} className="fixed top-1/2 left-4 z-30 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-[2rem] bg-navy p-2 shadow-float lg:flex print:hidden">
       {items.map((i) => {
         const Icon = i.icon
         const st = i.vis ? stateOf('ws', i.vis) : 'published'
