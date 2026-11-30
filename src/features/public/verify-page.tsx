@@ -1,6 +1,6 @@
 import { BadgeCheck, SearchX, ShieldAlert } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import type { VerifyResult } from '@shared/api-contract'
+import { useEffect, useState, type FormEvent } from 'react'
+import type { VerifyMinutesResult, VerifyResult } from '@shared/api-contract'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody } from '@/components/ui/card'
 import { FormField, Notice } from '@/components/ui/form-field'
@@ -13,6 +13,55 @@ import { t } from '@/i18n'
 
 /** Public "Semak keaslian": confirms only that a reference number exists and its status — never who or what it was for. */
 export function VerifyPage() {
+  const minutesId = new URLSearchParams(window.location.search).get('minit') ?? ''
+  if (minutesId) return <VerifyMinutes id={minutesId} />
+  return <VerifyReference />
+}
+
+/** The QR code on printed minutes lands here: it confirms that approved minutes exist for the meeting, nothing more. */
+function VerifyMinutes({ id }: { id: string }) {
+  const [state, setState] = useState<{ status: 'loading' } | { status: 'done'; r: VerifyMinutesResult } | { status: 'error'; message: string }>({ status: 'loading' })
+  useEffect(() => {
+    let live = true
+    callApi('public.verify.minutes', { id })
+      .then((r) => live && setState({ status: 'done', r }))
+      .catch((e: unknown) => live && setState({ status: 'error', message: e instanceof Error ? e.message : t('Semakan gagal.') }))
+    return () => {
+      live = false
+    }
+  }, [id])
+  return (
+    <PublicPage id="verify" eyebrowMs="Semak keaslian" titleMs="Semak nombor rujukan" descriptionMs="Masukkan nombor rujukan pada surat atau sijil untuk mengesahkan sama ada ia dikeluarkan oleh sistem ini.">
+      <div className="mx-auto max-w-2xl space-y-4">
+        {state.status === 'loading' && <p role="status" className="text-slate">{t('Menyemak…')}</p>}
+        {state.status === 'error' && <Notice>{state.message}</Notice>}
+        {state.status === 'done' && (
+          <Card className={state.r.found ? 'border-green/40' : 'border-amber/40'}>
+            <CardBody className="flex gap-3" role="status">
+              {state.r.found ? <BadgeCheck className="size-6 shrink-0 text-green" aria-hidden /> : <SearchX className="size-6 shrink-0 text-amber" aria-hidden />}
+              <div>
+                {state.r.found ? (
+                  <>
+                    <p className="font-bold text-heading">{t('Minit ini sah dan telah diluluskan.')}</p>
+                    <p className="text-caption text-slate">{state.r.meetingType} · {formatDate(state.r.meetingDate ?? '')} · {t('diluluskan')} {formatDate(state.r.approvedAt ?? '')}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-bold text-heading">{t('Minit tidak ditemui.')}</p>
+                    <p className="text-caption text-slate">{t('Kod ini tidak sepadan dengan minit yang diluluskan. Hubungi Sekretariat.')}</p>
+                  </>
+                )}
+              </div>
+            </CardBody>
+          </Card>
+        )}
+        <p className="text-micro text-slate">{t('Semakan hanya mengesahkan bahawa minit diluluskan wujud. Tajuk dan kandungan tidak dipaparkan.')}</p>
+      </div>
+    </PublicPage>
+  )
+}
+
+function VerifyReference() {
   const [ref, setRef] = useState(() => new URLSearchParams(window.location.search).get('no') ?? '')
   const [result, setResult] = useState<VerifyResult | null>(null)
   const [error, setError] = useState<string | null>(null)

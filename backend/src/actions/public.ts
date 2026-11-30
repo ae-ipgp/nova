@@ -28,6 +28,7 @@ export const publicHandlers: {
   'public.archive.download': Handler<'public.archive.download'>
   'public.leaders': Handler<'public.leaders'>
   'public.verify': Handler<'public.verify'>
+  'public.verify.minutes': Handler<'public.verify.minutes'>
 } = {
   'site.config': {
     access: PUBLIC,
@@ -172,6 +173,23 @@ export const publicHandlers: {
         .filter((l) => l.name)
         .sort((a, b) => a.bureau.localeCompare(b.bureau, 'ms') || a.name.localeCompare(b.name, 'ms'))
       return { session: toPublicSession(session), leaders }
+    },
+  },
+
+  // The QR code on printed minutes. Confirms only that approved minutes exist for this meeting; never the title or content.
+  'public.verify.minutes': {
+    access: PUBLIC,
+    write: false,
+    run: (raw, { store }) => {
+      const id = str(asPayload(raw), 'id', { max: 64, label: 'ID' })
+      const meeting = store.get('meetings', id)
+      if (!meeting) return { found: false }
+      const approved = store
+        .all('meeting_minutes')
+        .filter((m) => m.meeting_id === id && m.approval_status === 'approved')
+        .sort((a, b) => Number(b.version) - Number(a.version))[0]
+      if (!approved) return { found: false }
+      return { found: true, meetingType: meeting.meeting_type, meetingDate: meeting.starts_at.slice(0, 10), approvedAt: approved.approved_at.slice(0, 10) }
     },
   },
 

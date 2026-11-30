@@ -1,8 +1,11 @@
-import { CalendarDays, FileText, FileStack, Megaphone, ListChecks, Mail } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowRight, CalendarDays, Check, FileText, FileStack, Megaphone, ListChecks, Mail, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
 import { Mascot } from '@/components/brand/mascot'
 import { useDisplayName } from '@/components/shell/profile-menu'
+import { Button } from '@/components/ui/button'
+import { useTileOrder } from '@/hooks/use-tile-order'
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,6 +38,9 @@ export function MemberHome() {
     { to: '/workspace/e-opr', icon: FileText, title: t('e-OPR'), text: t('Bina atau muat naik laporan program anda') },
   ]
   const mine = d?.myReferenceByStatus ?? {}
+  const [arranging, setArranging] = useState(false)
+  const { order, move, reset, customised } = useTileOrder(me?.email ?? '', tiles.map((x) => x.to))
+  const sorted = order.map((id) => tiles.find((x) => x.to === id)!).filter(Boolean)
 
   return (
     <div className="space-y-6">
@@ -42,7 +48,7 @@ export function MemberHome() {
         <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
           <div>
             <p className="font-mono text-micro uppercase tracking-[0.14em] text-link">{[position, me?.activeSession?.name].filter(Boolean).join(' · ') || t('Ahli JPP')}</p>
-            <h1 className="mt-2 max-w-2xl text-h1 font-extrabold tracking-[-0.02em] text-heading">
+            <h1 className="mt-2 max-w-2xl text-h1 font-semibold tracking-[-0.02em] text-heading">
               <Cms id="member.hero.title" ms="Ruang Kerja anda." />
             </h1>
             <p className="mt-3 max-w-xl text-body-lg text-slate">
@@ -54,18 +60,35 @@ export function MemberHome() {
         </div>
       </section>
 
-      <section aria-label={t('Tindakan pantas')} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {tiles.map((x) => (
-          <Link key={x.to} to={x.to} className="group flex flex-col gap-3 lift rounded-card border border-line/70 bg-paper p-5 shadow-soft hover:border-blue">
-            <span className="grid size-12 place-items-center rounded-2xl bg-soft text-link transition-colors group-hover:bg-blue group-hover:text-white">
-              <x.icon className="size-6" aria-hidden />
-            </span>
-            <span>
-              <span className="block font-display text-body-lg font-bold text-heading">{x.title}</span>
-              <span className="mt-0.5 block text-caption text-slate">{x.text}</span>
-            </span>
-          </Link>
-        ))}
+      <section aria-label={t('Tindakan pantas')} className="space-y-3">
+        <div className="flex items-center justify-end gap-2">
+          {arranging && customised && <Button size="sm" variant="tertiary" onClick={reset}><RotateCcw />{t('Set semula susunan')}</Button>}
+          <Button size="sm" variant="secondary" aria-pressed={arranging} onClick={() => setArranging((v) => !v)}>
+            {arranging ? <Check /> : <ArrowLeftRight />}
+            {arranging ? t('Selesai menyusun') : t('Susun ikon')}
+          </Button>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          {sorted.map((x, i) => (
+            <div key={x.to} className="relative">
+              <Link to={x.to} className="group card-lift flex h-full flex-col gap-3 rounded-card border border-line/70 bg-paper p-5 shadow-soft" aria-disabled={arranging} onClick={(e) => arranging && e.preventDefault()}>
+                <span className="grid size-12 place-items-center rounded-2xl bg-soft text-link transition-colors group-hover:bg-blue group-hover:text-white">
+                  <x.icon className="size-6" aria-hidden />
+                </span>
+                <span>
+                  <span className="block font-display text-body-lg font-semibold text-heading">{x.title}</span>
+                  <span className="mt-0.5 block text-caption text-slate">{x.text}</span>
+                </span>
+              </Link>
+              {arranging && (
+                <span className="absolute top-2 right-2 flex gap-1">
+                  <button type="button" disabled={i === 0} onClick={() => move(x.to, -1)} aria-label={t('Alihkan {title} ke depan', { title: x.title })} className="grid size-9 place-items-center rounded-full border border-line bg-paper text-heading shadow-soft disabled:opacity-40"><ArrowLeft className="size-4" aria-hidden /></button>
+                  <button type="button" disabled={i === sorted.length - 1} onClick={() => move(x.to, 1)} aria-label={t('Alihkan {title} ke belakang', { title: x.title })} className="grid size-9 place-items-center rounded-full border border-line bg-paper text-heading shadow-soft disabled:opacity-40"><ArrowRight className="size-4" aria-hidden /></button>
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
       </section>
 
       {q.isError && <p role="alert" className="rounded-input border border-red/30 bg-red-100 p-3 text-caption text-red">{q.error.message}</p>}

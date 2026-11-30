@@ -1,7 +1,7 @@
 import type { AnnouncementView } from '@shared/api-contract'
 import { ANNOUNCEMENT_CATEGORIES } from '@shared/domain'
 import { badRequest, forbidden } from '../errors'
-import type { HandlerContext } from '../context'
+import { activeRolesOf, type HandlerContext } from '../context'
 import type { Row, TableStore } from '../store'
 import { asPayload, oneOf, str } from '../validate'
 import { readFile } from './uploads'
@@ -58,7 +58,43 @@ export function boardFor(ctx: HandlerContext): AnnouncementView[] {
   )
 }
 
-export const announcementHandlers: { 'ann.list': Handler<'ann.list'>; 'ann.save': Handler<'ann.save'>; 'ann.file': Handler<'ann.file'> } = {
+export const announcementHandlers: {
+  'ann.list': Handler<'ann.list'>
+  'ann.save': Handler<'ann.save'>
+  'ann.file': Handler<'ann.file'>
+  'ann.read': Handler<'ann.read'>
+  'ann.reads': Handler<'ann.reads'>
+} = {
+  // A JPP member opened the announcement. Idempotent: one row per announcement and person.
+  'ann.read': {
+    access: ANY,
+    write: true,
+    run: (raw, ctx) => {
+      const actor = requireActor(ctx)
+      if (!actor.roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')) return { counted: false }
+      const a = mustGet(ctx.store, 'announcements', str(asPayload(raw), 'id', { max: 60, label: 'ID' }), 'Pengumuman tidak ditemui.')
+      if (!isLive(a, ctx.now) || (a.visibility !== 'internal' && a.visibility !== 'public')) return { counted: false }
+      if (!ctx.store.find('announcement_reads', (r) => r.announcement_id === a.id && r.profile_id === actor.profile.id)) {
+        ctx.store.insert('announcement_reads', { id: ctx.uuid(), announcement_id: a.id, profile_id: actor.profile.id, read_at: ctx.now.toISOString() })
+      }
+      return { counted: true }
+    },
+  },
+
+  // Who has seen it, and who has not (SUAK and the secretariat).
+  'ann.reads': {
+    access: STAFF,
+    write: false,
+    run: (raw, ctx) => {
+      const a = mustGet(ctx.store, 'announcements', str(asPayload(raw), 'id', { max: 60, label: 'ID' }), 'Pengumuman tidak ditemui.')
+      const audience = ctx.store.all('profiles').filter((p) => p.account_status === 'active' && activeRolesOf(ctx.store, p.id).some((r) => r === 'member' || r === 'secretariat' || r === 'suak'))
+      const reads = new Map(ctx.store.all('announcement_reads').filter((r) => r.announcement_id === a.id).map((r) => [r.profile_id, r.read_at] as const))
+      const readers = audience.filter((p) => reads.has(p.id)).map((p) => ({ name: p.full_name, readAt: reads.get(p.id)! })).sort((x, y) => y.readAt.localeCompare(x.readAt))
+      const unread = audience.filter((p) => !reads.has(p.id)).map((p) => p.full_name).sort((x, y) => x.localeCompare(y, 'ms'))
+      return { count: readers.length, total: audience.length, readers, unread }
+    },
+  },
+
   'ann.file': {
     access: ANY,
     write: false,

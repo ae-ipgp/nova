@@ -9,6 +9,8 @@
 import { DRIVE_FOLDERS, SCHEMA_VERSION, SHEETS, type Workbook } from '@shared/schema'
 import { createSupabaseVerifier, type TokenVerifier } from './auth'
 import { bootstrap as runBootstrap } from './bootstrap'
+import { seedLaunchDemo } from './demo-seed'
+import { sendWeeklyDigest } from './digest'
 import { getProp, PROP, setProp, type PropKey } from './config'
 import { pingSupabase } from './keep-alive'
 import { liveServices } from './live-services'
@@ -161,6 +163,15 @@ export function keepAlive(): void {
   if (code >= 400) console.error(`Supabase health check returned HTTP ${code}`)
 }
 
+/**
+ * Launch content: clearly labelled DEMO records (announcements, templates, archive, meetings, NoMe drafts, e-OPR…) so no page
+ * opens blank. Run once from the editor after bootstrap(). Sends nothing and issues no reference number; safe to run twice.
+ */
+export function seedLaunchContent(): void {
+  const result = withLock(LockService.getScriptLock(), () => seedLaunchDemo(new TableStore(createSheetsIO()), liveServices, { now: new Date(), uuid: () => Utilities.getUuid() }), 60_000)
+  console.log(JSON.stringify(result))
+}
+
 /** Sends notices whose scheduled time has arrived. Runs from a time-driven trigger. */
 export function sendScheduledNotices(): void {
   dispatchAnnouncements()
@@ -181,6 +192,12 @@ export function dispatchAnnouncements(): void {
   let emailed = 0
   for (const a of claimed ?? []) emailed += deliverAnnouncement(e, a)
   if (claimed?.length) console.log(`Announcements delivered: ${claimed.length} (${emailed} e-mails)`)
+}
+
+/** Monday 08:00 (script time zone): the weekly digest of open actions and coming meetings. */
+export function sendWeeklyDigestMail(): void {
+  const n = withLock(LockService.getScriptLock(), () => sendWeeklyDigest({ store: new TableStore(createSheetsIO()), services: liveServices, now: new Date(), uuid: () => Utilities.getUuid() }), 30_000)
+  if (n) console.log(`Digest e-mails sent: ${n}`)
 }
 
 /** Daily 09:00 (script time zone Asia/Kuala_Lumpur): action due-date reminders. */
@@ -212,10 +229,11 @@ export function backupToDrive(): void {
 /** Installs the time-driven triggers (daily Supabase keep-alive, 15-minute notice scheduler). Idempotent. */
 export function installTriggers(): void {
   for (const t of ScriptApp.getProjectTriggers()) {
-    if (['keepAlive', 'sendScheduledNotices', 'sendReminders', 'backupToDrive', 'dispatchAnnouncements'].includes(t.getHandlerFunction())) ScriptApp.deleteTrigger(t)
+    if (['keepAlive', 'sendScheduledNotices', 'sendReminders', 'backupToDrive', 'dispatchAnnouncements', 'sendWeeklyDigestMail'].includes(t.getHandlerFunction())) ScriptApp.deleteTrigger(t)
   }
   ScriptApp.newTrigger('keepAlive').timeBased().everyDays(1).atHour(3).create()
   ScriptApp.newTrigger('sendScheduledNotices').timeBased().everyMinutes(15).create()
   ScriptApp.newTrigger('sendReminders').timeBased().everyDays(1).atHour(9).create()
   ScriptApp.newTrigger('backupToDrive').timeBased().onMonthDay(1).atHour(2).create()
+  ScriptApp.newTrigger('sendWeeklyDigestMail').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8).create()
 }

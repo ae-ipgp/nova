@@ -7,7 +7,7 @@ import { renderReady, renderRoute } from './render-route'
 describe('public portal', () => {
   it('renders the landing hero and all eight modules', () => {
     renderRoute('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Inovasi Maya, untuk Legasi')
+    expect(screen.getByRole('heading', { level: 1, name: 'Inovasi Maya, untuk Legasi' })).toBeInTheDocument()
     for (const m of MODULES) expect(screen.getAllByText(m.name).length).toBeGreaterThan(0)
   })
 

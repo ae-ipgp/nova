@@ -133,8 +133,8 @@ function Palette({ scope, pages, onClose }: { scope: 'workspace' | 'public'; pag
   let lastGroup = ''
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[12vh] print:hidden" onKeyDown={onKey}>
-      <button type="button" aria-label={t('Tutup carian')} tabIndex={-1} className="absolute inset-0 bg-navy-900/60 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={t('Carian')} className="glass relative w-full max-w-xl overflow-hidden rounded-hero border border-line shadow-float">
+      <button type="button" aria-label={t('Tutup carian')} tabIndex={-1} className="search-backdrop absolute inset-0" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={t('Carian')} className="glass search-panel relative w-full max-w-xl overflow-hidden rounded-hero border border-line shadow-float">
         <div className="flex items-center gap-3 border-b border-line px-4">
           <SearchIcon className="size-5 shrink-0 text-slate" aria-hidden />
           <input
@@ -180,6 +180,13 @@ function Palette({ scope, pages, onClose }: { scope: 'workspace' | 'public'; pag
           {ready && remote.isFetching && <li className="px-3 py-2 text-caption text-slate" aria-live="polite">{t('Mencari…')}</li>}
           {ready && !remote.isFetching && !remote.isError && groups.length === 0 && <li className="px-3 py-3 text-caption text-slate">{t('Tiada rekod ditemui untuk “')}{dq}”.</li>}
           {remote.isError && <li className="px-3 py-3 text-caption text-red">{t('Carian tidak dapat dibuat buat masa ini.')}</li>}
+          {ready && (
+            <li className="px-3 py-2">
+              <button type="button" onClick={() => { onClose(); navigate(`${scope === 'workspace' ? '/workspace' : ''}/carian?q=${encodeURIComponent(dq)}`) }} className="text-caption font-semibold text-link hover:underline">
+                {t('Lihat semua hasil')} →
+              </button>
+            </li>
+          )}
           {!ready && q.trim().length > 0 && <li className="px-3 py-2 text-caption text-slate">{t('Taip sekurang-kurangnya 2 aksara untuk mencari rekod.')}</li>}
         </ul>
       </div>

@@ -51,10 +51,11 @@ export function SiteFooter() {
   const [firstLine, ...restLines] = (s.contact_address ?? '').split('\n')
 
   return (
-    <footer className="border-t border-line bg-ice text-slate print:hidden">
-      <div className="container-content grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.4fr]">
+    <footer className="relative isolate overflow-hidden border-t border-line bg-ice/80 text-slate backdrop-blur-sm print:hidden">
+      <div className="halo" aria-hidden />
+      <div className="container-content relative z-10 grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1.4fr]">
         <div>
-          <FullLogo />
+          <FullLogo className="tilt rounded-card" />
           <p className="mt-5 max-w-sm font-display text-body-lg italic text-heading">
             <Cms id="footer.tagline" ms="Berwibawa, berintegriti" />
           </p>

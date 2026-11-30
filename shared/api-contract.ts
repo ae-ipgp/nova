@@ -65,6 +65,24 @@ export interface PublicSession {
   endDate: string
 }
 
+/** Yearly session handover: the old session is archived, the new one becomes active, series and members roll over. */
+export interface HandoverPayload {
+  name: string
+  startDate: string
+  endDate: string
+  /** none: nobody is carried over; people: names only (positions left blank for SUAK to fill); positions: names and positions. */
+  members: 'none' | 'people' | 'positions'
+  /** Start a new numbering series (serial 1) for the new year, with the same pattern, category and file number. */
+  rollSeries: boolean
+}
+export interface HandoverResult {
+  session: PublicSession
+  archived: string
+  membersCarried: number
+  seriesRolled: number
+  seriesSkipped: number
+}
+
 export interface SessionInfo extends PublicSession {
   status: SessionStatus
 }
@@ -196,6 +214,14 @@ export interface PublicLeader {
   position: string
   bureau: string
 }
+/** Result of checking approved minutes by their QR code. Existence only: no title, content or names. */
+export interface VerifyMinutesResult {
+  found: boolean
+  meetingType?: string
+  meetingDate?: string
+  approvedAt?: string
+}
+
 export interface VerifyResult {
   found: boolean
   status?: 'issued' | 'voided'
@@ -740,6 +766,14 @@ export interface AnnouncementView {
   notifyPending: boolean
   notifiedAt: string
 }
+export interface AnnouncementReads {
+  /** Members who have opened it. */
+  count: number
+  /** Everyone who should see it (active JPP members, secretariat and SUAK). */
+  total: number
+  readers: { name: string; readAt: string }[]
+  unread: string[]
+}
 export interface AnnouncementPayload {
   id?: string
   title: string
@@ -805,6 +839,7 @@ export interface ActionMap {
   'public.archive.download': { payload: { id: string }; result: DownloadResult }
   'public.leaders': { payload: Empty; result: { session: PublicSession | null; leaders: PublicLeader[] } }
   'public.verify': { payload: { reference: string }; result: VerifyResult }
+  'public.verify.minutes': { payload: { id: string }; result: VerifyMinutesResult }
   'public.brand': { payload: Empty; result: BrandResult }
   'text.translate': { payload: { text: string; to?: 'ms' | 'en' }; result: { text: string } }
   'public.content': { payload: Empty; result: ContentItem[] }
@@ -834,6 +869,7 @@ export interface ActionMap {
   'admin.sessions.list': { payload: Empty; result: SessionInfo[] }
   'admin.sessions.create': { payload: { name: string; startDate: string; endDate: string }; result: SessionInfo }
   'admin.sessions.activate': { payload: { sessionId: string }; result: SessionInfo[] }
+  'admin.sessions.handover': { payload: HandoverPayload; result: HandoverResult }
   'admin.brand.set': { payload: BrandSetPayload; result: BrandResult }
   'admin.content.set': { payload: ContentSetPayload; result: ContentItem }
   'admin.content.reset': { payload: { id: string }; result: { id: string } }
@@ -921,6 +957,8 @@ export interface ActionMap {
   'ann.list': { payload: { scope: 'board' | 'manage' }; result: AnnouncementView[] }
   'ann.save': { payload: AnnouncementPayload; result: AnnouncementView }
   'ann.file': { payload: { id: string }; result: DownloadResult }
+  'ann.read': { payload: { id: string }; result: { counted: boolean } }
+  'ann.reads': { payload: { id: string }; result: AnnouncementReads }
   'me.push.status': { payload: Empty; result: PushStatus }
   'me.push.register': { payload: { token: string; label?: string }; result: PushStatus }
   'me.push.unregister': { payload: { token: string }; result: PushStatus }

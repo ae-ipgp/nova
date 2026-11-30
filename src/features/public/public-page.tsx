@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Crumbs } from '@/components/ui/crumbs'
 import { Eyebrow } from '@/components/ui/eyebrow'
 import { Cms } from '@/lib/content'
 
@@ -23,12 +24,13 @@ export function PublicPage({
 }) {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-soft/60">
-        <div className="container-content py-14 md:py-20">
+      <section className="page-head border-b border-line/70 bg-soft/40 backdrop-blur-[2px]">
+        <div className="container-content py-12 md:py-16">
+          <Crumbs current={typeof title === 'string' ? title : undefined} />
           <Eyebrow>
             <Cms id={`${id}.eyebrow`} ms={eyebrowMs} />
           </Eyebrow>
-          <h1 className="mt-3 text-h1 font-extrabold">{title ?? <Cms id={`${id}.title`} ms={titleMs} />}</h1>
+          <h1 className="mt-3 text-h1 font-semibold">{title ?? <Cms id={`${id}.title`} ms={titleMs} />}</h1>
           <p className="mt-3 max-w-2xl text-body-lg text-slate">
             <Cms id={`${id}.description`} ms={descriptionMs} multiline />
           </p>

@@ -4,9 +4,11 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
 import { HelpBubble } from '@/components/brand/help-bubble'
 import { Logo } from '@/components/brand/logo'
+import { NoticePopup } from '@/components/notice-popup'
 import { PageGate } from '@/components/page-gate'
 import { SearchProvider } from '@/components/search-palette'
 import { OutageNotice } from '@/components/shell/outage-notice'
+import { SoundEffects } from '@/components/shell/sound-effects'
 import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
@@ -65,13 +67,14 @@ export function WorkspaceLayout() {
 
   return (
     <SearchProvider scope="workspace" pages={searchPages}>
-      <div className="min-h-dvh bg-ice">
+      <div className="min-h-dvh">
         <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-input focus:bg-paper focus:px-4 focus:py-2 focus:text-heading">
           {t('Langkau ke kandungan')}
         </a>
         <SiteHeader variant="workspace" />
         <Rail items={items} />
         <div className="flex min-h-[calc(100dvh-var(--spacing-header))] flex-col lg:pl-24">
+        <SoundEffects />
           <UpdateBanner />
           <OutageNotice />
           <MaintenanceBanner />
@@ -89,6 +92,7 @@ export function WorkspaceLayout() {
         <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
+        <NoticePopup />
         <HelpBubble raised />
       </div>
     </SearchProvider>

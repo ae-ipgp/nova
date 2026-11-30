@@ -8,6 +8,7 @@ import { ROLE_LABELS } from '@/types/domain'
 import { Avatar } from './avatar'
 import { EmailPrefsDialog } from './email-prefs-dialog'
 import { Popover } from './popover'
+import { WhatsNewItem } from './whats-new'
 
 /** The signed-in person's name used for greetings: the Google account's full name, else the registered name. */
 // oxlint-disable-next-line react/only-export-components
@@ -69,6 +70,7 @@ export function ProfileMenu() {
                 {t('Panel Pentadbir')}
               </Link>
             )}
+            <WhatsNewItem onOpen={close} />
             <button
               type="button"
               disabled={mode !== 'live'}

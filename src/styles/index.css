@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './themes.css';
+@import './premium.css';
 
 @layer base {
   :root {

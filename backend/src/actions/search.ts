@@ -123,8 +123,8 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           terms,
           store
             .all('announcements')
-            .filter((a) => isLive(a, ctx.now) && (a.visibility === 'internal' || a.visibility === 'public') && matches(terms, a.title, a.body))
-            .map((a) => ({ id: a.id, title: a.title, subtitle: SHORT(a.body, 70), href: '/workspace/papan-notis' })),
+            .filter((a) => isLive(a, ctx.now) && (a.visibility === 'internal' || a.visibility === 'public') && matches(terms, a.title, a.body, a.file_name))
+            .map((a) => ({ id: a.id, title: a.title, subtitle: [SHORT(a.body, 70), a.file_name].filter(Boolean).join(' · '), href: '/workspace/papan-notis' })),
         ),
       )
 
@@ -158,8 +158,8 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           terms,
           store
             .all('announcements')
-            .filter((a) => a.visibility === 'public' && isLive(a, ctx.now) && matches(terms, a.title, a.body, a.title_en, a.body_en))
-            .map((a) => ({ id: a.id, title: a.title, subtitle: SHORT(a.body, 70), href: '/pengumuman' })),
+            .filter((a) => a.visibility === 'public' && isLive(a, ctx.now) && matches(terms, a.title, a.body, a.title_en, a.body_en, a.file_name))
+            .map((a) => ({ id: a.id, title: a.title, subtitle: [SHORT(a.body, 70), a.file_name].filter(Boolean).join(' · '), href: '/pengumuman' })),
         ),
         ...group(
           'templat',

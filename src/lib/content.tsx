@@ -10,6 +10,7 @@ import { callApi } from '@/lib/api'
 import { isApiConfigured } from '@/lib/env'
 import { dataUri, saveFile } from '@/lib/files'
 import { useLangPref } from '@/lib/prefs'
+import { Zoomable } from '@/components/ui/image-viewer'
 
 /**
  * Admin-editable page content. Put `<Cms id="home.hero.title" ms="Teks Melayu" />` where a text should be editable:
@@ -70,6 +71,16 @@ function pick(item: ContentItem | undefined, lang: 'ms' | 'en'): string {
   return lang === 'en' ? item.en || item.ms : item.ms || item.en
 }
 
+/** The text of an editable piece (for places that need a string, e.g. the animated headline). */
+// oxlint-disable-next-line react/only-export-components
+export function useCmsText(id: string, ms: string): string {
+  const { items } = useCms()
+  const lang = useLangPref()
+  const item = items.get(id)
+  if (item?.hidden) return ''
+  return (item?.kind === 'text' && pick(item, lang)) || t(ms)
+}
+
 /** An editable piece of text. `ms` is the built-in Malay wording (English comes from the dictionary). Edited in Panel Pentadbir → page tabs. */
 export function Cms({ id, ms }: { id: string; ms: string; multiline?: boolean; hasLink?: boolean }) {
   const { items } = useCms()
@@ -113,13 +124,14 @@ function useContentFile(item: ContentItem | undefined) {
 }
 
 /** A photo SUAK can replace. `src` is the built-in image (may be empty: nothing is shown until a photo is uploaded). */
-export function CmsImage({ id, src, alt, className }: { id: string; src?: string; alt: string; className?: string }) {
+export function CmsImage({ id, src, alt, className, zoom = true }: { id: string; src?: string; alt: string; className?: string; zoom?: boolean }) {
   const { items } = useCms()
   const item = items.get(id)
   const file = useContentFile(item?.kind === 'image' ? item : undefined)
   const shown = file.data ? dataUri(file.data) : src
   if (item?.hidden || !shown) return null
-  return <img src={shown} alt={alt} className={className} loading="lazy" draggable={false} />
+  const img = <img src={shown} alt={alt} className={className} loading="lazy" draggable={false} />
+  return zoom ? <Zoomable src={shown} title={alt}>{img}</Zoomable> : img
 }
 
 /** A downloadable file (PDF, DOCX, …) with an editable label. Nothing shows until SUAK uploads a file. */

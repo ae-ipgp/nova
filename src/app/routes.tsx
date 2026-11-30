@@ -5,6 +5,7 @@ import { HomePage } from '@/features/public/home-page'
 import { AnnouncementsPage, AttendancePage, PublicArchivePage, PublicTemplatesPage } from '@/features/public/pages'
 import { OrganisationPage } from '@/features/public/organisation-page'
 import { PrivacyPage } from '@/features/public/privacy-page'
+import { SearchPage } from '@/features/search/search-page'
 import { VerifyPage } from '@/features/public/verify-page'
 import { NotFoundPage } from '@/features/shared/not-found-page'
 import { AuthLayout } from '@/layouts/auth-layout'
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
       { path: 'arkib', element: <PublicArchivePage /> },
       { path: 'semak', element: <VerifyPage /> },
       { path: 'privasi', element: <PrivacyPage /> },
+      { path: 'carian', element: <SearchPage standalone /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
@@ -72,6 +74,7 @@ export const routes: RouteObject[] = [
               },
             ],
           },
+          { path: 'carian', element: <SearchPage /> },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {
             path: 'e-surat',
@@ -97,6 +100,7 @@ export const routes: RouteObject[] = [
                   { index: true, ...page(() => import('@/features/meetings/meetings-page'), 'MeetingsPage') },
                   { path: 'kehadiran', ...page(() => import('@/features/meetings/attendance-summary-page'), 'AttendanceSummaryPage') },
                   { path: ':id', ...page(() => import('@/features/meetings/meeting-detail-page'), 'MeetingDetailPage') },
+                  { path: ':id/minit', ...page(() => import('@/features/meetings/minutes-print-page'), 'MinutesPrintPage') },
                 ],
               },
             ],

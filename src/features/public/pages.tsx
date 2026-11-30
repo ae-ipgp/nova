@@ -1,7 +1,12 @@
-import { Archive, CalendarCheck2, Download, FileStack, Megaphone, Paperclip, Pin } from 'lucide-react'
+import { Archive, CalendarCheck2, Download, FileStack, Megaphone, Paperclip } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { ATTENDANCE_LABELS } from '@shared/domain'
+import type { PublicAnnouncement } from '@shared/api-contract'
 import { Button } from '@/components/ui/button'
+import { Dialog } from '@/components/ui/dialog'
+import { PosterCard, isRecent } from '@/components/ui/poster-card'
+import { PosterMaker } from '@/components/ui/poster-maker'
+import { SnapRow } from '@/components/ui/snap-row'
 import { Card, CardBody } from '@/components/ui/card'
 import { FilterChips, TableShell, Td, Th } from '@/components/ui/misc'
 import { StatusBadge } from '@/components/ui/status-badge'
@@ -51,35 +56,59 @@ export function AnnouncementsPage() {
   const q = usePublic('public.announcements')
   const en = useLangPref() === 'en'
   const [cat, setCat] = useState('all')
+  const [open, setOpen] = useState<PublicAnnouncement | null>(null)
   const cats = useMemo(() => ['all', ...new Set((q.data ?? []).map((a) => a.category))], [q.data])
   return (
     <PublicPage id="announcements" eyebrowMs="Pengumuman" titleMs="Notis awam & makluman rasmi" descriptionMs="Hebahan dan makluman yang telah diluluskan untuk paparan awam.">
       <PublicState query={q} isEmpty={(d) => d.length === 0} empty={{ icon: Megaphone, pose: 'sleeping', title: t('Belum ada pengumuman'), description: t('Pengumuman akan dipaparkan di sini selepas diterbitkan.') }}>
-        {(rows) => (
-          <div className="space-y-5">
-            {cats.length > 2 && <FilterChips label={t('Kategori')} value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c === 'all' ? t('Semua') : c }))} />}
-            <ul className="grid gap-4 lg:grid-cols-2">
-              {rows.filter((a) => cat === 'all' || a.category === cat).map((a) => (
-                <li key={a.id}>
-                  <Card className={a.pinned ? 'border-champagne' : undefined}><CardBody className="space-y-2">
-                    <div className="flex items-center gap-2">{a.pinned && <span className="inline-flex items-center gap-1 text-micro font-bold uppercase text-heading"><Pin className="size-3.5" aria-hidden />{t('Penting')}</span>}<span className="text-micro font-semibold uppercase tracking-wide text-link">{a.category}</span></div>
-                    <h2 className="text-body font-bold">{en && a.titleEn ? a.titleEn : a.title}</h2>
-                    <p className="whitespace-pre-line text-body">{en && a.bodyEn ? a.bodyEn : a.body}</p>
-                    <p className="text-micro text-slate">{formatDate(a.publishAt)}</p>
-                    {a.fileName && (
-                      <Button size="sm" variant="secondary" onClick={() => void callApi('public.announcements.file', { id: a.id }).then(saveFile)} aria-label={t('Muat turun lampiran: {name}', { name: a.fileName })}>
-                        <Paperclip />
-                        {a.fileName}
-                      </Button>
-                    )}
-                  </CardBody></Card>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {(rows) => {
+          const shown = rows.filter((a) => cat === 'all' || a.category === cat)
+          return (
+            <div className="space-y-5">
+              {cats.length > 2 && <FilterChips label={t('Kategori')} value={cat} onChange={setCat} options={cats.map((c) => ({ value: c, label: c === 'all' ? t('Semua') : c }))} />}
+              <SnapRow label={t('Pengumuman')} count={shown.length} gridClassName="md:grid-cols-2 lg:grid-cols-3">
+                {shown.map((a, i) => (
+                  <li key={a.id} className={a.pinned ? 'md:col-span-2' : undefined}>
+                    <PosterCard
+                      large={a.pinned}
+                      title={en && a.titleEn ? a.titleEn : a.title}
+                      category={a.category}
+                      date={a.publishAt}
+                      tone={(['a', 'b', 'c'] as const)[i % 3]}
+                      tags={{ pinned: a.pinned, recent: isRecent(a.publishAt), highlight: a.category.toLowerCase() === 'sorotan' }}
+                      onOpen={() => setOpen(a)}
+                    />
+                  </li>
+                ))}
+              </SnapRow>
+              <AnnouncementDetail a={open} onClose={() => setOpen(null)} />
+            </div>
+          )
+        }}
       </PublicState>
     </PublicPage>
+  )
+}
+
+/** Detail view of one public announcement with its attachment and the poster maker. */
+function AnnouncementDetail({ a, onClose }: { a: PublicAnnouncement | null; onClose: () => void }) {
+  const en = useLangPref() === 'en'
+  if (!a) return null
+  const title = en && a.titleEn ? a.titleEn : a.title
+  const body = en && a.bodyEn ? a.bodyEn : a.body
+  return (
+    <Dialog open onClose={onClose} title={title} description={`${a.category} · ${formatDate(a.publishAt)}`} size="lg" footer={<Button variant="secondary" onClick={onClose}>{t('Tutup')}</Button>}>
+      <div className="space-y-4">
+        <p className="whitespace-pre-line text-body">{body}</p>
+        {a.fileName && (
+          <Button size="sm" variant="secondary" onClick={() => void callApi('public.announcements.file', { id: a.id }).then(saveFile)} aria-label={t('Muat turun lampiran: {name}', { name: a.fileName })}>
+            <Paperclip />
+            {a.fileName}
+          </Button>
+        )}
+        <PosterMaker title={title} body={body} category={a.category} date={formatDate(a.publishAt)} />
+      </div>
+    </Dialog>
   )
 }
 

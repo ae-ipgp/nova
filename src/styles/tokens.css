@@ -46,8 +46,9 @@
   --color-teal-100: #e1f0ef;
 
   /* Typography */
-  --font-display: 'Manrope Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Display: Fraunces (open licence, soft serif). Text: Nunito (open licence, rounded). Stand-ins for HiPER's Zodiak/Quicksand. */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Nunito Variable', ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale (desktop) — §04 "Skala tipografi desktop" */
@@ -74,8 +75,16 @@
   --radius-hero: 28px;
 
   /* Shadow — very soft and rare; prefer borders and tonal surfaces */
-  --shadow-soft: 0 1px 2px rgb(16 45 79 / 0.04), 0 8px 28px rgb(16 45 79 / 0.07);
-  --shadow-float: 0 12px 40px rgb(11 33 64 / 0.18);
+  --shadow-soft: 0 1px 2px rgb(16 45 79 / 0.05), 0 8px 24px rgb(16 45 79 / 0.07);
+  --shadow-float: 0 2px 8px rgb(16 45 79 / 0.07), 0 28px 70px rgb(11 33 64 / 0.16);
+  --shadow-lift: 0 4px 12px rgb(23 105 170 / 0.12), 0 22px 48px rgb(23 105 170 / 0.18);
+
+  /* Radius scale 10/16/24/32/pill (the named ones above stay for existing screens) */
+  --radius-pill: 999px;
+  --radius-r1: 10px;
+  --radius-r2: 16px;
+  --radius-r3: 24px;
+  --radius-r4: 32px;
 
   /* Layout */
   --container-content: 1280px;
@@ -86,4 +95,31 @@
   /* Motion — 150–220 ms, no heavy animation */
   --default-transition-duration: 180ms;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/*
+ * Scales that are not Tailwind theme keys. Every colour here is mixed from the theme tokens above,
+ * so a theme only needs to change the tokens and the atmosphere follows.
+ */
+:root {
+  /* Spacing 4 8 12 16 20 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 48px; --s9: 64px; --s10: 96px;
+  /* Fluid type */
+  --fs-2xl: clamp(1.6rem, 1.25rem + 1.3vw, 2.25rem);
+  --fs-3xl: clamp(2.2rem, 1.5rem + 2.8vw, 3.5rem);
+  --fs-hero: clamp(2.5rem, 1rem + 4.4vw, 5.4rem);
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-press: 160ms;
+  --dur-hover: 280ms;
+  --dur-reveal: 520ms;
+  /* Atmosphere: three ambient colours, band, rings */
+  --amb-1: color-mix(in oklab, var(--color-electric) 24%, transparent);
+  --amb-2: color-mix(in oklab, var(--color-blue) 15%, transparent);
+  --amb-3: color-mix(in oklab, var(--color-champagne) 20%, transparent);
+  --band-from: var(--color-navy);
+  --band-to: var(--color-navy-900);
+  --ring: color-mix(in oklab, var(--color-blue) 22%, transparent);
+  --glass-edge: color-mix(in oklab, var(--color-paper) 70%, transparent);
+  --content-width: 1240px;
 }

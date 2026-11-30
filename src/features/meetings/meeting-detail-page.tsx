@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, ExternalLink, MapPin, Send } from 'lucide-react'
+import { ArrowLeft, Download, ExternalLink, MapPin, Printer, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
@@ -6,6 +6,7 @@ import type { AgendaItem, MeetingDetail } from '@shared/api-contract'
 import { toCsv } from '@shared/csv'
 import { ATTENDANCE_LABELS, type AttendanceStatus } from '@shared/domain'
 import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/card'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { FormField, Notice, SelectField, TextAreaField } from '@/components/ui/form-field'
@@ -339,7 +340,7 @@ function MinutesTab({ d }: { d: MeetingDetail }) {
   const m = d.minutes
 
   if (!d.canManage) {
-    return <Card><CardBody>{m ? <div><StatusBadge tone="approved">{t('Versi')} {m.version} {t('· diluluskan')}</StatusBadge><p className="mt-3 whitespace-pre-line text-body">{m.content}</p></div> : <p className="text-caption text-slate">{t('Minit belum diluluskan.')}</p>}</CardBody></Card>
+    return <Card><CardBody>{m ? <div><div className="flex flex-wrap items-center justify-between gap-2"><StatusBadge tone="approved">{t('Versi')} {m.version} {t('· diluluskan')}</StatusBadge><Link to={`/workspace/e-mesyuarat/${d.meeting.id}/minit`} className={buttonVariants({ variant: 'secondary', size: 'sm' })}><Printer />{t('Cetak minit (QR)')}</Link></div><p className="mt-3 whitespace-pre-line text-body">{m.content}</p></div> : <p className="text-caption text-slate">{t('Minit belum diluluskan.')}</p>}</CardBody></Card>
   }
   return (
     <Card>
@@ -347,6 +348,7 @@ function MinutesTab({ d }: { d: MeetingDetail }) {
         {m && <StatusBadge tone={m.approvalStatus === 'approved' ? 'approved' : m.approvalStatus === 'submitted' ? 'pending' : 'draft'}>{t('Versi')} {m.version} · {{ draft: 'draf', submitted: 'menunggu kelulusan SUAK', approved: 'diluluskan' }[m.approvalStatus]}</StatusBadge>}
         <TextAreaField label={t('Kandungan minit')} rows={14} value={content} onChange={(e) => setContent(e.target.value)} maxLength={40000} hint={m?.approvalStatus === 'approved' ? t('Menyimpan akan mencipta versi baharu; versi lulus kekal dilihat ahli sehingga versi baharu diluluskan.') : undefined} />
         <div className="flex flex-wrap gap-2">
+          {m?.approvalStatus === 'approved' && <Link to={`/workspace/e-mesyuarat/${d.meeting.id}/minit`} className={buttonVariants({ variant: 'secondary' })}><Printer />{t('Cetak minit (QR)')}</Link>}
           <Button variant="secondary" loading={save.isPending && !save.variables?.submit} disabled={!content.trim()} onClick={() => save.mutate({ meetingId: d.meeting.id, content, submit: false }, { onSuccess: () => toast.success(t('Draf minit disimpan.')) })}>
             {t('Simpan draf')}
           </Button>

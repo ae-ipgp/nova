@@ -28,7 +28,7 @@ export interface SheetDef {
 }
 
 /** Bump when columns or tabs change; setup records it in system_settings. */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 const ROW = ['id', 'created_at', 'updated_at', 'created_by'] as const
 
@@ -217,6 +217,13 @@ export const SHEETS = [
     columns: [...ROW, 'title', 'body', 'visibility', 'status', 'publish_at', 'category', 'pinned', 'expires_at', 'title_en', 'body_en', 'file_id', 'file_name', 'notify', 'notified_at'],
     publicColumns: ['id', 'title', 'body', 'publish_at', 'category', 'pinned', 'title_en', 'body_en', 'file_name'],
     restricted: ['file_id'],
+  },
+  {
+    name: 'announcement_reads',
+    workbook: 'data',
+    // v7: who has opened an announcement (read receipts). One row per announcement and member; never public.
+    columns: ['id', 'announcement_id', 'profile_id', 'read_at'],
+    unique: [['announcement_id', 'profile_id']],
   },
   {
     name: 'site_content',

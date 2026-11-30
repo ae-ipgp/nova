@@ -1,9 +1,12 @@
 import { readSound } from './prefs'
 
 /** Optional tiny feedback tones (off by default). Synthesised, so there are no audio files to load. */
-type Tone = 'click' | 'success' | 'error'
+type Tone = 'click' | 'tab' | 'page' | 'theme' | 'success' | 'error'
 const PATTERNS: Record<Tone, [number, number][]> = {
   click: [[880, 0.04]],
+  tab: [[740, 0.035], [988, 0.045]],
+  page: [[523, 0.05], [659, 0.07]],
+  theme: [[440, 0.06], [587, 0.06], [880, 0.1]],
   success: [[660, 0.08], [990, 0.12]],
   error: [[330, 0.14], [247, 0.18]],
 }

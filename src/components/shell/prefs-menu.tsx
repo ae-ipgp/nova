@@ -12,18 +12,10 @@ import {
   useSoundPref,
   useThemePref,
   type Lang,
-  type ThemePref,
 } from '@/lib/prefs'
+import { Crystal } from '@/components/ui/crystal'
 import { Popover } from './popover'
 import { t } from '@/i18n'
-
-/** Swatches for the picker; the real colours live in themes.css — these only hint at them. */
-const SWATCH: Record<ThemePref, string> = {
-  auto: 'bg-gradient-to-br from-paper to-navy-900',
-  mutiara: 'bg-paper ring-1 ring-line',
-  lazuardi: 'bg-navy-900',
-  zamrud: 'bg-teal',
-}
 
 const LANGS: { value: Lang; label: string }[] = [
   { value: 'ms', label: 'Bahasa Melayu' },
@@ -38,7 +30,7 @@ export function PrefsMenu({ className }: { className?: string }) {
   return (
     <Popover
       label={t('Paparan dan bahasa')}
-      panelClassName="w-72"
+      panelClassName="w-80"
       trigger={({ open, toggle }) => (
         <button
           type="button"
@@ -63,10 +55,13 @@ export function PrefsMenu({ className }: { className?: string }) {
                   type="button"
                   role="radio"
                   aria-checked={theme === tt}
-                  onClick={() => setThemePref(tt)}
-                  className={cn('flex items-center gap-2 rounded-input border px-2.5 py-2 text-left transition-colors', theme === tt ? 'border-blue bg-soft' : 'border-line hover:bg-soft')}
+                  onClick={() => {
+                    setThemePref(tt)
+                    playSound('theme')
+                  }}
+                  className={cn('theme-option flex items-center gap-2 rounded-input border px-2.5 py-2 text-left', theme === tt ? 'border-blue bg-soft' : 'border-line hover:bg-soft')}
                 >
-                  <span className={cn('size-5 shrink-0 rounded-full', SWATCH[tt])} aria-hidden />
+                  <Crystal theme={tt} />
                   <span className="min-w-0">
                     <span className="block text-caption font-semibold text-heading">{t(THEME_LABEL[tt])}</span>
                     <span className="block truncate text-micro text-slate">{t(THEME_HINT[tt])}</span>

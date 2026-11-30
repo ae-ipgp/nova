@@ -36,7 +36,7 @@ export const AREA_LABELS: Record<Area, string> = {
 }
 
 /** System emails a person can switch off. Security notices (access changed) cannot be switched off. */
-export const NOTIFY_KINDS = ['request_submitted', 'request_decision', 'opr_submitted', 'opr_decision', 'action_assigned', 'action_reminder', 'announcement'] as const
+export const NOTIFY_KINDS = ['request_submitted', 'request_decision', 'opr_submitted', 'opr_decision', 'action_assigned', 'action_reminder', 'announcement', 'weekly_digest'] as const
 export type NotifyKind = (typeof NOTIFY_KINDS)[number]
 export const NOTIFY_LABELS: Record<NotifyKind, string> = {
   request_submitted: 'Permohonan nombor rujukan baharu (untuk SUAK)',
@@ -46,6 +46,7 @@ export const NOTIFY_LABELS: Record<NotifyKind, string> = {
   action_assigned: 'Tindakan susulan diberikan kepada saya',
   action_reminder: 'Peringatan tarikh akhir tindakan',
   announcement: 'Pengumuman dan notis baharu (e-mel dan notifikasi peranti)',
+  weekly_digest: 'Ringkasan mingguan (tindakan terbuka dan mesyuarat akan datang)',
 }
 
 export const VISIBILITY_STATES = ['published', 'soon', 'locked', 'hidden'] as const

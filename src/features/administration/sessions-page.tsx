@@ -1,4 +1,4 @@
-import { CalendarRange, Plus } from 'lucide-react'
+import { CalendarRange, Handshake, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import type { SessionInfo } from '@shared/api-contract'
 import { useAuth } from '@/app/auth-context'
@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/ui/status-badge'
 import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
 import { FormField } from '@/components/ui/form-field'
+import { HandoverWizard } from './handover-wizard'
 import { formatDate, SESSION_STATUS_UI } from './labels'
 import { t } from '@/i18n'
 
@@ -19,6 +20,7 @@ export function SessionsPage() {
   const canManage = roles.includes('suak')
   const sessions = useGatewayQuery('admin.sessions.list', {})
   const [creating, setCreating] = useState(false)
+  const [handover, setHandover] = useState(false)
   const [activating, setActivating] = useState<SessionInfo | null>(null)
 
   return (
@@ -31,10 +33,16 @@ export function SessionsPage() {
           <p className="mt-1 text-caption text-slate">{t('Rekod organisasi diikat kepada sesi. Hanya satu sesi aktif pada satu masa.')}</p>
         </div>
         {canManage && (
-          <Button onClick={() => setCreating(true)}>
-            <Plus />
-            {t('Sesi baharu')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setCreating(true)}>
+              <Plus />
+              {t('Sesi baharu')}
+            </Button>
+            <Button onClick={() => setHandover(true)}>
+              <Handshake />
+              {t('Serah tugas sesi')}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -80,9 +88,9 @@ export function SessionsPage() {
           </ul>
         )}
       </Card>
-      <p className="text-micro text-slate">{t('Keperluan: ADM-03, DASH-07 · Penguncian arkib sesi dan serah tugas penuh dalam Fasa 5.')}</p>
 
       {canManage && <CreateSessionDialog open={creating} onClose={() => setCreating(false)} />}
+      {canManage && handover && <HandoverWizard open onClose={() => setHandover(false)} currentName={sessions.data?.find((s) => s.status === 'active')?.name ?? null} />}
       {canManage && (
         <ActivateSessionDialog
           session={activating}

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import type { AnnouncementView, FilePayload } from '@shared/api-contract'
 import { ANNOUNCEMENT_CATEGORIES } from '@shared/domain'
 import { useAuth } from '@/app/auth-context'
+import { ReadsButton, useMarkRead } from './read-receipts'
 import { AutoText } from '@/components/auto-text'
 import { TranslateButton } from '@/components/translate-button'
 import { useDraft } from '@/hooks/use-draft'
@@ -40,6 +41,7 @@ export function AnnouncementCard({ a, onEdit }: { a: AnnouncementView; onEdit?: 
         <div className="flex flex-wrap items-center gap-2">
           {a.fileName && <Button size="sm" variant="secondary" onClick={() => void download('ann.file', { id: a.id })} aria-label={t('Muat turun lampiran: {name}', { name: a.fileName })}><Paperclip />{a.fileName}</Button>}
           {onEdit && <Button size="sm" variant="secondary" onClick={onEdit}>{t('Sunting')}</Button>}
+          {onEdit && <ReadsButton id={a.id} />}
           {a.notifyPending && <StatusBadge tone="pending">{t('Notifikasi akan dihantar')}</StatusBadge>}
         </div>
       </CardBody>
@@ -54,6 +56,7 @@ export function BoardPage() {
   const [scope, setScope] = useState<'board' | 'manage'>('board')
   const [editing, setEditing] = useState<AnnouncementView | 'new' | null>(null)
   const q = useGatewayQuery('ann.list', { scope })
+  useMarkRead(scope === 'board' ? (q.data ?? []).map((a) => a.id) : [])
   return (
     <div className="space-y-6">
       <PageHeader eyebrow={t('M01 · Papan Notis')} title={t('Papan Notis')} description={t('Notis dan pengumuman untuk ahli. Pengumuman bertanda Awam turut dipaparkan di laman awam.')} actions={staff && <Button onClick={() => setEditing('new')}><Plus />{t('Tulis notis')}</Button>} />

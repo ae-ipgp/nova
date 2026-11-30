@@ -129,7 +129,7 @@ function RolePreviewSelect() {
       <span className="hidden text-micro font-semibold uppercase tracking-wide text-amber sm:inline" aria-hidden>
         {t('Pratonton')}
       </span>
-      <select aria-label={t('Pratonton navigasi sebagai peranan')} value={roles[0]} onChange={(e) => setPreviewRole?.(e.target.value as RoleKey)} className="h-8 rounded-[6px] border border-line bg-paper px-2 text-caption text-heading">
+      <select aria-label={t('Pratonton navigasi sebagai peranan')} value={roles[0]} onChange={(e) => setPreviewRole?.(e.target.value as RoleKey)} className="h-8 max-w-[8.5rem] rounded-[6px] border border-line bg-paper px-2 text-caption text-heading">
         {ROLE_KEYS.filter((r) => r !== 'public').map((r) => (
           <option key={r} value={r}>
             {t(ROLE_LABELS[r])}
