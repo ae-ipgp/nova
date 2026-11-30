@@ -41,6 +41,8 @@ describe('theme contrast (WCAG AA, every theme)', () => {
         ['white', 'blue', 'paper'], ['white', 'danger', 'paper'], ['ink', 'soft', 'paper'], ['link', 'soft', 'paper'],
         ['amber', 'amber-100', 'paper'], ['green', 'green-100', 'paper'], ['red', 'red-100', 'paper'], ['teal', 'teal-100', 'paper'], ['link', 'blue-100', 'paper'],
         ['white', 'navy', 'paper'], ['sky', 'navy', 'paper'],
+        // launch design pass: dark bands, poster artwork and the loading screen
+        ['white', 'navy-900', 'paper'], ['sky', 'navy-900', 'paper'], ['white', 'navy-700', 'paper'],
       ]
       it.each(pairs)('%s on %s ≥ 4.5', (fg, bg, under) => {
         expect(contrast(t[fg], t[bg], t[under]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)

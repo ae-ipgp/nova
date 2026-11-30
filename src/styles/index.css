@@ -107,7 +107,8 @@
   50% { opacity: 0.9; transform: scale(1.08); }
 }
 
-.animate-rise { animation: nova-rise 0.55s var(--ease-out-soft) both; }
+/* backwards (not both): a finished animation must not leave a transform behind, or it traps fixed dialogs inside the page. */
+.animate-rise { animation: nova-rise 0.55s var(--ease-out-soft) backwards; }
 .animate-pop { animation: nova-pop 0.2s var(--ease-out-soft) both; }
 .animate-float { animation: nova-float 7s ease-in-out infinite; }
 .animate-slide-in { animation: nova-slide-in 0.3s var(--ease-out-soft) both; }

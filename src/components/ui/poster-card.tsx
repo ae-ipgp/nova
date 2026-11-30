@@ -33,7 +33,7 @@ export function PosterTagRow({ tags }: { tags: PosterTags }) {
  */
 export function PosterCard({ title, category, date, tags, tone = 'a', image, large, onOpen, children }: { title: string; category: string; date: string; tags: PosterTags; tone?: 'a' | 'b' | 'c'; image?: string; large?: boolean; onOpen: () => void; children?: ReactNode }) {
   return (
-    <button type="button" onClick={onOpen} className={cn('poster card-lift w-full text-left', large && 'md:col-span-2 md:aspect-[8/5]')} aria-label={title}>
+    <button type="button" onClick={onOpen} className={cn('poster card-lift w-full text-left', large && 'poster-lg md:col-span-2')} aria-label={title}>
       {image ? <img src={image} alt="" loading="lazy" /> : <span className="poster-art" data-tone={tone} aria-hidden>{title}</span>}
       <span className="absolute left-3 top-3 z-10"><PosterTagRow tags={tags} /></span>
       <span className="poster-foot flex flex-col gap-1">

@@ -85,7 +85,7 @@ export function ArchivePage() {
           )}
         </QueryState>
       </Card>
-      <p className="text-micro text-slate">{t('Keperluan: ARC-01 – ARC-08 · Fail disimpan secara peribadi dan hanya boleh dimuat turun selepas semakan kebenaran. Rekod rasmi tidak dipadam; ia diarkibkan.')}</p>
+      <p className="text-micro text-slate">{t('Fail disimpan secara peribadi dan hanya boleh dimuat turun selepas semakan kebenaran. Rekod rasmi tidak dipadam; ia diarkibkan.')}</p>
       {opened && <DocDialog d={opened} onClose={() => setOpenId(null)} />}
       {uploading && <UploadDialog onClose={() => setUploading(false)} />}
     </div>

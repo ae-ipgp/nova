@@ -35,7 +35,7 @@ export function MinutesPrintPage() {
           const url = `${window.location.origin}/semak?minit=${encodeURIComponent(m.id)}`
           const present = d.invitees.filter((i) => i.verified && (i.status === 'present' || i.status === 'late'))
           return (
-            <article className="mx-auto max-w-[210mm] space-y-6 rounded-card border border-line bg-paper p-8 shadow-soft print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
+            <article className="print-doc mx-auto max-w-[210mm] space-y-6 rounded-card border border-line bg-paper p-8 shadow-soft print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
               <header className="space-y-1 border-b border-line pb-4">
                 <p className="text-micro font-semibold uppercase tracking-[0.14em] text-slate">{m.meetingType}</p>
                 <h1 className="text-h2 font-semibold">{m.title}</h1>

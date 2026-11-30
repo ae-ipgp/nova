@@ -1,6 +1,7 @@
 import { CheckCircle2, Network, Users } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardBody } from '@/components/ui/card'
+import { OrgChart } from '@/components/ui/org-chart'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useSite } from '@/hooks/use-site'
 import { usePublic } from '@/hooks/use-public'
@@ -52,6 +53,8 @@ export function OrganisationPage() {
                 <CmsImage id="org.chart" alt={t('Carta organisasi')} className="mx-auto max-h-[40rem] w-full object-contain" />
               </CardBody>
             </Card>
+          ) : leaders.data && leaders.data.leaders.length > 0 ? (
+            <Card><CardBody><OrgChart people={leaders.data.leaders} /></CardBody></Card>
           ) : (
             <p className="rounded-card border border-line bg-ice p-6 text-body text-slate">{t('Carta organisasi belum diterbitkan.')}</p>
           )}

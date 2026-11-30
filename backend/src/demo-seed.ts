@@ -238,6 +238,21 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   store.insert('correspondence', { ...base, id: input.uuid(), session_id: session.id, direction: 'outgoing', reference_id: '', subject: `Surat keluar contoh ${DEMO}`, sender: 'JPP IPGKKB', recipient: 'Pihak contoh', letter_date: ymd(input.now, -2), drive_file_id: '', file_name: '', mime_type: '', note: 'Entri contoh.' })
   result.register += 2
 
+  // 8b. Organisasi page texts (editable in Panel Pentadbir → Organisasi) -----------------------------------------
+  const cms = (id: string, kind: string, ms: string, json = ''): void => {
+    if (store.get('site_content', id)) return
+    store.insert('site_content', { id, kind, ms, en: '', url: '', file_id: '', json, version: '1', updated_at: now, updated_by: suakId, hidden: '' })
+  }
+  cms('org.profile.text', 'text', `JPP IPGKKB ialah badan perwakilan pelajar yang menyuarakan kepentingan siswa guru dan menganjurkan program kepimpinan, kebajikan dan akademik. Ini teks contoh ${DEMO}; gantikan dengan profil sebenar di Panel Pentadbir.`)
+  cms('org.progress', 'list', '', JSON.stringify([
+    { title: `Pendigitalan kesetiausahaan ${DEMO}`, status: 'Sedang berjalan', text: 'Contoh kemajuan kerja. Kemas kini di Panel Pentadbir → Organisasi.' },
+    { title: `Program kepimpinan siswa ${DEMO}`, status: 'Dirancang', text: 'Contoh kemajuan kerja kedua.' },
+    { title: `Kempen kebajikan ${DEMO}`, status: 'Selesai', text: 'Contoh kemajuan kerja yang telah selesai.' },
+  ]))
+  cms('org.legacy', 'list', '', JSON.stringify([
+    { title: `Legasi terdahulu ${DEMO}`, period: 'Sesi contoh', text: 'Contoh legasi kepimpinan terdahulu. Gantikan dengan sejarah sebenar.' },
+  ]))
+
   // 9. Reference series: the JPP pattern from the owner's example (file no. 2, running serial 65). SUAK confirms the
   // category name and volume in Pengurusan → Nombor rujukan before the first real approval.
   const year = input.now.getUTCFullYear()

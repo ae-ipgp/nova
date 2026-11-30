@@ -170,6 +170,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .crystal-gem { position: absolute; inset: 0; clip-path: polygon(50% 3%, 87.5% 28.5%, 79% 71.5%, 50% 96.5%, 21% 71.5%, 12.5% 28.5%); overflow: hidden; }
 .crystal-gem::after { content: ''; position: absolute; inset: -30%; background: linear-gradient(115deg, transparent 38%, color-mix(in oklab, var(--color-white) 90%, transparent) 50%, transparent 62%); transform: translateX(-110%); transition: transform 0.9s var(--ease); }
 .crystal.mutiara { --g1: var(--color-white); --g2: var(--color-ice); --g3: var(--color-soft); --g4: var(--color-line); --gem-glow: color-mix(in oklab, var(--color-electric) 40%, transparent); }
+.crystal.mutiara .edge { stroke: color-mix(in oklab, var(--color-slate) 55%, transparent); }
 .crystal.lazuardi { --g1: var(--color-electric); --g2: var(--color-blue); --g3: var(--color-navy-700); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-electric) 55%, transparent); }
 .crystal.zamrud { --g1: var(--color-sky); --g2: var(--color-teal); --g3: var(--color-green); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-teal) 50%, transparent); }
 .crystal.auto { --g1: var(--color-white); --g2: var(--color-soft); --g3: var(--color-blue); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-electric) 40%, transparent); }
@@ -219,8 +220,10 @@ input, select, textarea { font-size: max(16px, 1em); }
    10. Poster cards (4:5), tags, picture viewer
    --------------------------------------------------------------------------------------------------------------- */
 .poster { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: var(--color-soft); isolation: isolate; box-shadow: var(--shadow-soft); }
+.poster-lg { aspect-ratio: 8 / 5; }
+@media (width < 48rem) { .poster-lg { aspect-ratio: 4 / 5; } }
 .poster-art { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; padding: 1.4rem; text-align: center; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; line-height: 1.15; color: var(--color-white); background: linear-gradient(160deg, var(--color-blue), var(--color-navy)); }
-.poster-art[data-tone='b'] { background: linear-gradient(160deg, var(--color-teal), var(--color-navy-900)); }
+.poster-art[data-tone='b'] { background: linear-gradient(200deg, var(--color-blue), var(--color-navy-900)); }
 .poster-art[data-tone='c'] { background: linear-gradient(160deg, var(--color-navy-700), var(--color-navy-900)); }
 .poster img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 .poster-foot { position: absolute; inset: auto 0 0; z-index: 1; isolation: isolate; padding: 3rem 1rem 1rem; color: var(--color-white); }
@@ -328,6 +331,7 @@ input, select, textarea { font-size: max(16px, 1em); }
   .band h2, .band h3 { color: var(--color-heading) !important; }
   .reveal, .animate-rise, .words .w { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }
   main { padding: 0 !important; overflow: visible !important; }
+  body:has(.print-doc) .page-head { display: none !important; }
   .lg\:pl-24 { padding-left: 0 !important; }
   .container-content { max-width: none !important; padding-inline: 0 !important; }
   article, section, table, figure, li, .poster, .card-lift { break-inside: avoid; }

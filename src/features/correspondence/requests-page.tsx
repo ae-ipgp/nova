@@ -105,7 +105,7 @@ export function RequestsPage() {
           )}
         </QueryState>
       </Card>
-      <p className="text-micro text-slate">{t('Keperluan: LTR-01 – LTR-09 · Nombor rasmi dijana oleh pelayan dan tidak boleh digunakan semula atau dipadam.')}</p>
+      <p className="text-micro text-slate">{t('Nombor rasmi dijana oleh pelayan dan tidak boleh digunakan semula atau dipadam.')}</p>
 
       {formOpen && <RequestFormDialog open onClose={() => setFormOpen(false)} draft={draft} />}
       {openId && (

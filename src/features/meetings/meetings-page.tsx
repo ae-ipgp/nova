@@ -72,7 +72,7 @@ export function MeetingsPage() {
           )}
         </QueryState>
       </Card>
-      <p className="text-micro text-slate">{t('Jenis:')} {MEETING_TYPES.join(' · ')} {t('· Keperluan: MTG-01 – MTG-10')}</p>
+      <p className="text-micro text-slate">{t('Jenis:')} {MEETING_TYPES.join(' · ')}</p>
       {creating && <MeetingFormDialog onClose={() => setCreating(false)} />}
     </section>
   )

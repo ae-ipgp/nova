@@ -54,7 +54,7 @@ export function NoMePage() {
           </QueryState>
         </Card>
       )}
-      <p className="text-micro text-slate">{t('Keperluan: NME-01 – NME-09 · E-mel dihantar dari akaun pemilik melalui pelayan; tiada kunci rahsia di pelayar.')}</p>
+      <p className="text-micro text-slate">{t('E-mel dihantar dari akaun pemilik melalui pelayan; tiada kunci rahsia di pelayar.')}</p>
     </div>
   )
 }

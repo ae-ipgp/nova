@@ -73,7 +73,7 @@ export function HomePage() {
         <div className="container-content">
           <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-end">
             <div className="blob-head">
-              <p className="font-mono text-micro font-medium uppercase tracking-[0.14em] text-electric"><Cms id="home.modules.eyebrow" ms="Lapan modul · satu rekod" /></p>
+              <p className="font-mono text-micro font-medium uppercase tracking-[0.14em] text-sky"><Cms id="home.modules.eyebrow" ms="Lapan modul · satu rekod" /></p>
               <h2 id="modul-heading" className="mt-3 text-h1 font-semibold"><Cms id="home.modules.title" ms="Pusat pendigitalan kesetiausahaan" /></h2>
             </div>
             <p className="text-body-lg text-sky/85 md:pb-1"><Cms id="home.modules.text" ms="Persuratan, mesyuarat, notis, templat, laporan dan arkib berkongsi identiti pengguna, navigasi dan standard data yang sama." multiline /></p>

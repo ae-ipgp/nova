@@ -76,7 +76,7 @@ export function RegisterPage() {
           )}
         </QueryState>
       </Card>
-      <p className="text-micro text-slate">{t('Keperluan: LTR-05 – LTR-07, LTR-09, LTR-10 · Daftar tidak boleh disunting; pembatalan hanya menambah status dan sebab.')}</p>
+      <p className="text-micro text-slate">{t('Daftar tidak boleh disunting; pembatalan hanya menambah status dan sebab.')}</p>
     </section>
   )
 }

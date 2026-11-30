@@ -72,7 +72,7 @@ export function SessionsPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-heading">{s.name}</p>
                   <p className="text-caption text-slate">
-                    {formatDate(s.startDate)} — {formatDate(s.endDate)}
+                    {s.startDate || s.endDate ? `${formatDate(s.startDate)} — ${formatDate(s.endDate)}` : t('Tarikh belum ditetapkan')}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

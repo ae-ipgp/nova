@@ -1,6 +1,8 @@
 import { ExternalLink, Eye, MessageCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '@/app/auth-context'
+import { isJpp } from '@/lib/access'
 import { FullLogo } from '@/components/brand/logo'
 import { PUBLIC_NAV, SITE } from '@/config/site'
 import { useSite } from '@/hooks/use-site'
@@ -36,6 +38,8 @@ function useVisitorCount(initial: number): number {
 
 export function SiteFooter() {
   const { site } = useSite()
+  const { roles } = useAuth()
+  const jpp = isJpp(roles)
   const { isListed } = useVisibility()
   const s = site.settings
   const visitors = useVisitorCount(Number(s.visitor_count) || 0)
@@ -68,7 +72,7 @@ export function SiteFooter() {
         <div>
           <p className="mb-3 text-micro font-semibold uppercase tracking-[0.14em] text-heading">{t('Portal Awam')}</p>
           <ul className="space-y-2 text-caption">
-            {PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? '')).map((item) => (
+            {PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? '') && (n.to !== '/kehadiran' || jpp)).map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className="hover:text-link">
                   {t(item.label)}

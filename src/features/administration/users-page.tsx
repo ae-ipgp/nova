@@ -126,7 +126,7 @@ export function UsersPage() {
           </div>
         )}
       </Card>
-      <p className="text-micro text-slate">{t('Keperluan: ADM-01, ADM-02, ADM-06 · Setiap perubahan direkodkan dalam log audit.')}</p>
+      <p className="text-micro text-slate">{t('Setiap perubahan direkodkan dalam log audit.')}</p>
 
       <RegisterDialog open={registering} onClose={() => setRegistering(false)} />
       <ManageUserDialog user={managing} onClose={() => setManagingId(null)} />
