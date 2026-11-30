@@ -107,6 +107,8 @@ export function toRequestView(store: TableStore, r: Row): RefRequestView {
     hasPdf: Boolean(r.pdf_file_id),
     fileName: r.attachment_name,
     letterTypeLabel: typeLabel(store, r),
+    feedbackRating: Number(r.feedback_rating) || 0,
+    feedbackNote: r.feedback_note ?? '',
   }
 }
 
@@ -138,6 +140,7 @@ export const referenceHandlers: {
   'ref.request.get': Handler<'ref.request.get'>
   'ref.request.save': Handler<'ref.request.save'>
   'ref.request.cancel': Handler<'ref.request.cancel'>
+  'ref.feedback': Handler<'ref.feedback'>
   'ref.request.file': Handler<'ref.request.file'>
   'ref.approve': Handler<'ref.approve'>
   'ref.reject': Handler<'ref.reject'>
@@ -267,6 +270,26 @@ export const referenceHandlers: {
       const f = r.attachment_file_id ? ctx.services.files.read(r.attachment_file_id) : null
       if (!f) throw notFound('Tiada surat dimuat naik.')
       return { name: f.name, mimeType: f.mimeType, base64: f.base64 }
+    },
+  },
+
+  // The requester rates a completed (approved) request once: stars and an optional reason.
+  'ref.feedback': {
+    access: REQUESTERS,
+    write: true,
+    run: (raw, ctx) => {
+      const actor = requireActor(ctx)
+      const p = asPayload(raw)
+      const id = str(p, 'id', { max: 64 })
+      const r = mustGet(ctx.store, 'reference_requests', id, 'Permohonan tidak ditemui.')
+      if (r.applicant_id !== actor.profile.id) throw notFound('Permohonan tidak ditemui.')
+      if (r.status !== 'approved') throw conflict('Anda hanya boleh menilai permohonan yang telah selesai.')
+      const rating = typeof p.rating === 'number' ? Math.round(p.rating) : 0
+      if (rating < 1 || rating > 5) throw badRequest('Pilih penilaian 1 hingga 5 bintang.')
+      const note = str(p, 'note', { max: 300, required: false, label: 'Sebab' })
+      const row = ctx.store.update('reference_requests', id, { feedback_rating: String(rating), feedback_note: note, updated_at: ctx.now.toISOString() })
+      ctx.audit('ref.feedback', 'ref_request', id, null, { rating })
+      return toRequestView(ctx.store, row)
     },
   },
 

@@ -113,6 +113,14 @@ product scope, roles, module names, approval rules or design direction.
   (`sendWeeklyDigestMail`, opt-out kind `weekly_digest`) and session handover (`admin.sessions.handover`, SUAK only, one locked step) are gateway actions with tests in `tests/backend/launch-features.test.ts` and `digest.test.ts`.
 - Per-user tile order and the notice/what's-new/Nuri positions are device-local (`localStorage`); nothing about them goes to the server.
 
+## Rules added with the ChatGPT-ZIP integration
+- The two ChatGPT prototypes were mined for design and features only; the real gateway, schema and tests stay. Blend: floating glass pill header,
+  bento module grid, orbit-ring hero, and a lime highlight (`--color-lime`, tags / active nav / play buttons / bento icons only; text on it is `navy-900`;
+  never lime text on a light surface). Add new lime uses to `tests/themes.test.ts`.
+- Schema v8: `reference_requests.feedback_rating/feedback_note`, sheet `gallery_items`. Portal Saya (`/workspace/portal-saya`, members and up),
+  `admin.stats`, `admin.year.export` (metadata only), `admin.anonymise` (SUAK only, dry run first, cut-off >= 1 year), gallery (`gallery.*`, YouTube only via
+  `youtube-nocookie.com`, loaded on tap; CSP `frame-src` allows only that host), editable Nuri FAQ (`faq.items` list, empty = built-ins).
+
 ## Working method
 1. Inspect before changing. 2. Propose the smallest safe step. 3. Implement only the agreed phase.
 4. Run `npm run check`. 5. Report files changed, schema changes, test results, open issues.

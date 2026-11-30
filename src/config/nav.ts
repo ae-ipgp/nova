@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, Users, type LucideIcon } from 'lucide-react'
 import type { RoleKey } from '@shared/domain'
 import { MODULES, workspacePath } from './modules'
 import { PUBLIC_NAV } from './site'
@@ -23,6 +23,10 @@ export function boardPage(): NavPage {
   return { to: '/workspace/papan-notis', label: t('Papan Notis'), icon: Megaphone, keywords: 'pengumuman notis announcements board' }
 }
 
+export function portalPage(): NavPage {
+  return { to: '/workspace/portal-saya', label: t('Portal Saya'), icon: UserRound, keywords: 'my portal permohonan timeline penilaian feedback' }
+}
+
 /** Every place search can jump to, including Pengurusan sections. */
 export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
   const admin: NavPage[] = []
@@ -37,7 +41,7 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
     )
   }
   if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/pengurusan/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
-  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
+  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage()] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
 }
 
 export const publicSearchPages = (): { to: string; label: string; keywords?: string }[] => [

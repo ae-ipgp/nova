@@ -13,7 +13,7 @@ import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
-import { allWorkspacePages, boardPage } from '@/config/nav'
+import { allWorkspacePages, boardPage, portalPage } from '@/config/nav'
 import { useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -45,7 +45,9 @@ function useItems(): Item[] {
     const home: Item = { to: '/workspace', label: t('Ruang Kerja'), icon: Home, end: true }
     const panel = mods.filter((m) => m.to === '/workspace/panel')
     const rest = mods.filter((m) => m.to !== '/workspace/panel')
-    const all: Item[] = [home, ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
+    const portal = portalPage()
+    const jpp = roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')
+    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return all.filter((i) => !i.vis || isListed('ws', i.vis))
   }, [roles, isListed, seriesArea])
 }
@@ -114,7 +116,7 @@ function Rail({ items }: { items: Item[] }) {
             to={i.to}
             end={i.end}
             aria-label={t(i.label)}
-            className={({ isActive }) => cn('group relative grid size-12 shrink-0 place-items-center rounded-2xl transition-all', isActive ? 'bg-white text-navy shadow-soft' : 'text-sky/75 hover:bg-white/10 hover:text-white')}
+            className={({ isActive }) => cn('group relative grid size-12 shrink-0 place-items-center rounded-2xl transition-all', isActive ? 'bg-lime text-navy-900 shadow-soft' : 'text-sky/75 hover:bg-white/10 hover:text-white')}
           >
             <Icon className="size-5" aria-hidden />
             {Badge && <Badge className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-amber-100 p-0.5 text-amber" aria-hidden />}
@@ -138,7 +140,7 @@ function Dock({ items, onMenu }: { items: Item[]; onMenu: () => void }) {
             key={i.to}
             to={i.to}
             end={i.end}
-            className={({ isActive }) => cn('flex min-w-14 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-medium', isActive ? 'bg-blue text-white' : 'text-slate')}
+            className={({ isActive }) => cn('flex min-w-14 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-medium', isActive ? 'bg-lime text-navy-900' : 'text-slate')}
           >
             <Icon className="size-5" aria-hidden />
             <span className="max-w-16 truncate">{t(i.label)}</span>

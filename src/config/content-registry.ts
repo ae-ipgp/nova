@@ -46,6 +46,11 @@ export const LEGACY_FIELDS: ListField[] = [
   { key: 'text', label: 'Huraian', multiline: true },
 ]
 
+export const FAQ_FIELDS: ListField[] = [
+  { key: 'q', label: 'Soalan' },
+  { key: 'a', label: 'Jawapan', multiline: true },
+]
+
 export const REGISTRY: RegistryPage[] = [
   {
     key: 'home',
@@ -107,6 +112,12 @@ export const REGISTRY: RegistryPage[] = [
       { id: 'dashboard.hero.title', kind: 'text', label: 'Panel Pentadbir: tajuk', ms: 'Panel Pentadbir' },
       { id: 'dashboard.hero.text', kind: 'text', label: 'Panel Pentadbir: keterangan', ms: 'Ringkasan operasi, tindakan tertunggak dan aktiviti terkini mengikut peranan anda.', multiline: true },
     ],
+  },
+  {
+    key: 'faq',
+    label: 'Soalan lazim (Nuri)',
+    path: '/',
+    items: [{ id: 'faq.items', kind: 'list', label: 'Soalan dan jawapan untuk pembantu Nuri (kosong = soalan asal)', fields: FAQ_FIELDS }],
   },
   {
     key: 'footer',

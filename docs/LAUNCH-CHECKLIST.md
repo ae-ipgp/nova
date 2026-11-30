@@ -4,7 +4,7 @@ Everything below is done by the owner (SUAK or the person who owns the Google ac
 
 ## 1. Gateway (Apps Script)
 1. `npm run backend:build`, then `npm run backend:push` (or paste `backend/dist/Code.js`).
-2. Run **`setupSpreadsheet`** once. The schema is now **v7** (adds the `announcement_reads` tab). Safe to run again.
+2. Run **`setupSpreadsheet`** once. The schema is now **v8** (adds `announcement_reads` and `gallery_items`, and two feedback columns on requests). Safe to run again.
 3. Run **`bootstrap`** once (needs Script Property `BOOTSTRAP_SUAK_EMAIL`).
 4. Run **`seedLaunchContent`** once to fill every page with clearly labelled `(DEMO)` records (announcements, templates, archive, meetings, NoMe drafts,
    e-OPR draft, leadership, reference series 100 / file 2 / serial 65). It sends nothing and issues no reference number. Edit or delete the demo
@@ -24,3 +24,7 @@ Merge the branch and let Vercel build. Check `/` loads with the aurora screen, s
 ## 4. Yearly
 Pengurusan → Sesi JPP → **Serah tugas sesi** archives the old session, starts the new one, carries members over (names or names and positions)
 and starts a new reference series for the new year, in one confirmed step.
+
+## 5. New in the ZIP integration
+- Portal Saya (my requests with timeline, cancel, star feedback), Panel → Statistik (+ year-end package), Galeri, Data (anonymise, SUAK only), editable Nuri FAQ.
+- Run `setupSpreadsheet` again after pushing `Code.js` so the new tab and columns exist before anyone opens these pages.

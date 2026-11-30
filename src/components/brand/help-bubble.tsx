@@ -2,7 +2,9 @@ import { HelpCircle, Mail, Phone, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Mascot } from '@/components/brand/mascot'
-import { FAQ } from '@/config/faq'
+import { FAQ, type FaqItem } from '@/config/faq'
+import { listText, useCmsList } from '@/lib/content'
+import { useLangPref } from '@/lib/prefs'
 import { MASCOT_NAME } from '@/config/mascot'
 import { cn } from '@/lib/cn'
 import { telHref } from '@/lib/phone'
@@ -50,6 +52,10 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
   const moved = useRef(false)
   const start = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
   const titleId = useId()
+  // Staff can replace the questions in Panel Pentadbir → Soalan lazim; with none saved the built-in ones show.
+  const custom = useCmsList('faq.items')
+  const lang = useLangPref()
+  const faq: readonly FaqItem[] = custom.length ? custom.map((it) => ({ q: listText(it, 'q', lang), a: listText(it, 'a', lang) })).filter((f) => f.q && f.a) : FAQ
 
   useEffect(() => {
     if (!open) return
@@ -155,7 +161,7 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
             </header>
             <p className="mx-4 mt-3 rounded-2xl rounded-bl-md bg-soft px-3 py-2 text-caption text-heading">{t('Hai! Saya {MASCOT_NAME}. Pilih soalan di bawah, atau hubungi kami.', { MASCOT_NAME })}</p>
             <ul className="overflow-y-auto p-2">
-              {FAQ.map((f, i) => (
+              {faq.map((f, i) => (
                 <li key={f.q}>
                   <button
                     type="button"
@@ -163,11 +169,11 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
                     onClick={() => setActive(active === i ? null : i)}
                     className={cn('min-h-11 w-full rounded-input px-3 py-2.5 text-left text-caption font-semibold text-heading hover:bg-ice', active === i && 'bg-blue-100')}
                   >
-                    {t(f.q)}
+                    {custom.length ? f.q : t(f.q)}
                   </button>
                   {active === i && (
                     <div className="px-3 pb-3 text-caption text-slate">
-                      <p>{t(f.a)}</p>
+                      <p>{custom.length ? f.a : t(f.a)}</p>
                       {f.to && (
                         <Link to={f.to.href} onClick={() => setOpen(false)} className="mt-2 inline-block font-semibold text-link hover:underline">
                           {t(f.to.label)} →

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowLeftRight, ArrowRight, CalendarDays, Check, FileText, FileStack, Megaphone, ListChecks, Mail, RotateCcw } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ArrowRight, CalendarDays, Check, FileText, FileStack, Megaphone, ListChecks, Mail, RotateCcw, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
@@ -31,6 +31,7 @@ export function MemberHome() {
   const d = q.data
   const position = [me?.membership?.position, me?.membership?.bureau].filter(Boolean).join(' · ')
   const tiles = [
+    { to: '/workspace/portal-saya', icon: UserRound, title: t('Portal Saya'), text: t('Permohonan, penilaian dan tindakan anda') },
     { to: '/workspace/papan-notis', icon: Megaphone, title: t('Notis & Pengumuman'), text: t('Baca notis dan makluman terkini JPP') },
     { to: '/workspace/e-mesyuarat', icon: CalendarDays, title: t('Mesyuarat'), text: t('Jadual mesyuarat dan tindakan susulan anda') },
     { to: '/workspace/e-surat', icon: Mail, title: t('Mohon nombor rujukan'), text: t('Muat naik surat untuk kelulusan SUAK') },
@@ -68,7 +69,7 @@ export function MemberHome() {
             {arranging ? t('Selesai menyusun') : t('Susun ikon')}
           </Button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {sorted.map((x, i) => (
             <div key={x.to} className="relative">
               <Link to={x.to} className="group card-lift flex h-full flex-col gap-3 rounded-card border border-line/70 bg-paper p-5 shadow-soft" aria-disabled={arranging} onClick={(e) => arranging && e.preventDefault()}>

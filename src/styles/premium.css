@@ -8,7 +8,7 @@
 /* ---------------------------------------------------------------------------------------------------------------
    Page rhythm and quality rules
    --------------------------------------------------------------------------------------------------------------- */
-html { scroll-padding-top: calc(var(--spacing-header) + 16px); }
+html { scroll-padding-top: calc(var(--spacing-header) + 32px); }
 main { overflow-x: clip; }
 body { overflow-x: clip; }
 h1, h2, h3 { text-wrap: balance; }
@@ -221,6 +221,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    --------------------------------------------------------------------------------------------------------------- */
 .poster { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-card); background: var(--color-soft); isolation: isolate; box-shadow: var(--shadow-soft); }
 .poster-lg { aspect-ratio: 8 / 5; }
+.poster-wide { aspect-ratio: 4 / 3; }
 @media (width < 48rem) { .poster-lg { aspect-ratio: 4 / 5; } }
 .poster-art { position: absolute; inset: 0; z-index: -1; display: grid; place-items: center; padding: 1.4rem; text-align: center; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; line-height: 1.15; color: var(--color-white); background: linear-gradient(160deg, var(--color-blue), var(--color-navy)); }
 .poster-art[data-tone='b'] { background: linear-gradient(200deg, var(--color-blue), var(--color-navy-900)); }
@@ -229,7 +230,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .poster-foot { position: absolute; inset: auto 0 0; z-index: 1; isolation: isolate; padding: 3rem 1rem 1rem; color: var(--color-white); }
 .poster-foot::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-navy-900) 85%, transparent)); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(180deg, transparent, black 40%); mask-image: linear-gradient(180deg, transparent, black 40%); }
 .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: var(--text-micro); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.tag-new { background: var(--color-green-100); color: var(--color-green); }
+.tag-new { background: var(--color-lime); color: var(--color-navy-900); }
 .tag-pin { background: var(--color-amber-100); color: var(--color-amber); }
 .tag-hot { background: var(--color-blue-100); color: var(--color-link); }
 .viewer { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 1rem; background: color-mix(in oklab, var(--color-navy-900) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: nova-fade 0.2s ease; }

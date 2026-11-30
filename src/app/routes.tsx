@@ -69,12 +69,16 @@ export const routes: RouteObject[] = [
                 ...page(() => import('@/features/dashboard/panel-layout'), 'PanelLayout'),
                 children: [
                   { index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'PanelSummary') },
+                  { path: 'statistik', ...page(() => import('@/features/dashboard/stats-page'), 'StatsPage') },
+                  { path: 'galeri', ...page(() => import('@/features/dashboard/gallery-admin'), 'GalleryAdmin') },
+                  { path: 'data', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/dashboard/data-page'), 'DataPage') }] },
                   { path: ':page', ...page(() => import('@/features/dashboard/page-editor'), 'PageEditor') },
                 ],
               },
             ],
           },
           { path: 'carian', element: <SearchPage /> },
+          { path: 'portal-saya', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/portal/portal-page'), 'PortalPage') }] },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {
             path: 'e-surat',

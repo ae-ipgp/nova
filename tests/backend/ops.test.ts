@@ -180,7 +180,7 @@ describe('backup export', () => {
     expect(files).toEqual(expect.arrayContaining(['data/profiles.csv', 'data/reference_register.csv', 'audit/audit_logs.csv', 'manifest.json', 'BACA-SAYA.txt']))
     const profiles = gw.services.zips[0].find((f) => f.name === 'data/profiles.csv')!.content
     expect(profiles).toContain('suak@moe-dl.edu.my')
-    expect(JSON.parse(gw.services.zips[0].find((f) => f.name === 'manifest.json')!.content).schemaVersion).toBe(7)
+    expect(JSON.parse(gw.services.zips[0].find((f) => f.name === 'manifest.json')!.content).schemaVersion).toBe(8)
     expect(gw.rows('audit_logs').some((a) => a.action === 'backup.export')).toBe(true)
   })
 

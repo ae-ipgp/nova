@@ -28,7 +28,7 @@ export interface SheetDef {
 }
 
 /** Bump when columns or tabs change; setup records it in system_settings. */
-export const SCHEMA_VERSION = 7
+export const SCHEMA_VERSION = 8
 
 const ROW = ['id', 'created_at', 'updated_at', 'created_by'] as const
 
@@ -87,6 +87,8 @@ export const SHEETS = [
       'document_type_id', 'fields_json', 'pdf_file_id',
       // v6: the letter itself, uploaded by the requester for SUAK to review
       'attachment_name',
+      // v8: the requester's rating of a completed (approved) request
+      'feedback_rating', 'feedback_note',
     ],
   },
   {
@@ -216,6 +218,14 @@ export const SHEETS = [
     workbook: 'data',
     columns: [...ROW, 'title', 'body', 'visibility', 'status', 'publish_at', 'category', 'pinned', 'expires_at', 'title_en', 'body_en', 'file_id', 'file_name', 'notify', 'notified_at'],
     publicColumns: ['id', 'title', 'body', 'publish_at', 'category', 'pinned', 'title_en', 'body_en', 'file_name'],
+    restricted: ['file_id'],
+  },
+  {
+    name: 'gallery_items',
+    workbook: 'data',
+    // v8: homepage gallery. kind = photo (file in Drive, served by the gateway) or youtube (video id, loaded only when played).
+    columns: [...ROW, 'kind', 'title', 'title_en', 'url', 'file_id', 'file_name', 'sort', 'status'],
+    publicColumns: ['id', 'kind', 'title', 'title_en', 'url', 'file_name', 'sort'],
     restricted: ['file_id'],
   },
   {

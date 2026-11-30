@@ -33,8 +33,9 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
 
   const ink = solid ? '' : 'text-white hover:bg-white/10 hover:text-white'
   return (
-    <header className={cn('sticky top-0 z-40 transition-colors print:hidden', solid ? 'border-b border-line bg-paper/95 shadow-soft backdrop-blur' : 'bg-navy')}>
-      <div className="container-content flex h-header items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3 print:hidden">
+     <div className="glass relative mx-auto max-w-[var(--container-content)] rounded-[1.75rem] border border-line shadow-float">
+      <div className="flex h-header items-center justify-between gap-4 px-3 sm:px-5">
         <Link to={variant === 'workspace' ? '/workspace' : '/'} aria-label={`${SITE.name} — ${t('laman utama')}`} className="shrink-0">
           <Logo inverse={!solid} />
         </Link>
@@ -46,7 +47,7 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                cn('whitespace-nowrap rounded-full px-2.5 py-2 text-caption font-medium transition-colors', solid ? (isActive ? 'bg-soft text-link' : 'text-ink hover:bg-soft hover:text-link') : isActive ? 'bg-white/10 text-white' : 'text-sky/80 hover:text-white')
+                cn('whitespace-nowrap rounded-full px-2.5 py-2 text-caption font-medium transition-colors', solid ? (isActive ? 'bg-lime text-navy-900' : 'text-ink hover:bg-soft hover:text-link') : isActive ? 'bg-white/10 text-white' : 'text-sky/80 hover:text-white')
               }
             >
               {t(item.label)}
@@ -96,8 +97,9 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
       </div>
 
       <ScrollProgress />
+     </div>
       {variant === 'public' && open && (
-        <nav id="public-mobile-nav" aria-label={t('Navigasi mudah alih')} className="border-t border-line bg-paper lg:hidden">
+        <nav id="public-mobile-nav" aria-label={t('Navigasi mudah alih')} className="glass mt-2 rounded-[1.75rem] border border-line shadow-float lg:hidden">
           <ul className="container-content flex flex-col py-3">
             {nav.map((item) => (
               <li key={item.to}>

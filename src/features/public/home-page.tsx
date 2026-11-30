@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck2, FileCheck2, History, Megaphone, ShieldCheck, Stamp } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { GallerySection } from '@/components/gallery'
 import { HeroRing } from '@/components/brand/hero-ring'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -34,7 +35,7 @@ export function HomePage() {
         <div className="container-content relative grid items-center gap-12 pt-10 pb-20 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:pb-28">
           <div>
             <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-paper/70 px-3 py-1 font-mono text-micro uppercase tracking-[0.16em] text-link backdrop-blur">
-              <span className="size-1.5 rounded-full bg-electric" aria-hidden />
+              <span className="size-2 rounded-full bg-lime ring-2 ring-navy/20" aria-hidden />
               {SITE.organisation}
             </p>
             <h1 className="hero-title mt-6 mb-6">
@@ -78,14 +79,16 @@ export function HomePage() {
             </div>
             <p className="text-body-lg text-sky/85 md:pb-1"><Cms id="home.modules.text" ms="Persuratan, mesyuarat, notis, templat, laporan dan arkib berkongsi identiti pengguna, navigasi dan standard data yang sama." multiline /></p>
           </div>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MODULES.map((m) => {
+          <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-fr">
+            {MODULES.map((m, i) => {
               const Icon = m.icon
+              const big = i === 0
+              const wide = i === 5
               return (
-                <Reveal as="li" key={m.code} delay={(MODULES.indexOf(m) % 4) * 80} className="group flex flex-col rounded-card border border-white/15 bg-white/[0.06] p-6 transition-[transform,background-color,border-color] duration-[var(--dur-hover)] ease-[var(--ease)] hover:-translate-y-1 hover:border-electric hover:bg-white/10">
-                  <div className="flex items-center justify-between"><span className="font-mono text-micro text-sky/70">{m.code}</span><Icon className="size-5 text-electric transition-transform group-hover:-translate-y-0.5" aria-hidden /></div>
-                  <p className="mt-8 font-display text-h3 font-semibold text-white">{t(m.name)}</p>
-                  <p className="mt-2 text-caption text-sky/80">{t(m.summary)}</p>
+                <Reveal as="li" key={m.code} delay={(i % 4) * 80} className={cn('group flex flex-col rounded-card border border-white/15 bg-white/[0.06] p-6 transition-[transform,background-color,border-color] duration-[var(--dur-hover)] ease-[var(--ease)] hover:-translate-y-1 hover:border-lime hover:bg-white/10', big && 'lg:col-span-2 lg:row-span-2 lg:p-8', wide && 'lg:col-span-2')}>
+                  <div className="flex items-center justify-between"><span className="font-mono text-micro text-sky/70">{m.code}</span><span className={cn('grid place-items-center rounded-2xl bg-lime text-navy-900', big ? 'size-14' : 'size-10')}><Icon className={big ? 'size-7' : 'size-5'} aria-hidden /></span></div>
+                  <p className={cn('mt-auto pt-8 font-display font-semibold text-white', big ? 'text-h2' : 'text-h3')}>{t(m.name)}</p>
+                  <p className={cn('mt-2 text-sky/80', big ? 'text-body-lg' : 'text-caption')}>{t(m.summary)}</p>
                 </Reveal>
               )
             })}
@@ -94,6 +97,8 @@ export function HomePage() {
       </section>
 
       <Transparency />
+
+      <GallerySection />
 
       <section className="border-t border-line bg-soft/50 py-16" aria-labelledby="semak-h">
         <div className="container-content flex flex-col items-center gap-4 text-center">

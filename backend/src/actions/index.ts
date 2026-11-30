@@ -8,6 +8,7 @@ import { backupHandlers } from './backup'
 import { brandHandlers } from './brand'
 import { contentHandlers } from './content'
 import { dashboardHandlers } from './dashboard'
+import { extrasHandlers } from './extras'
 import { archiveHandlers, templateHandlers } from './documents-store'
 import { meetingHandlers } from './meetings'
 import { noticeHandlers } from './notices'
@@ -44,5 +45,6 @@ export function allHandlers(info: SystemInfo): HandlerMap {
     ...oprHandlers,
     ...archiveHandlers,
     ...announcementHandlers,
+    ...extrasHandlers,
   }
 }

@@ -407,6 +407,9 @@ export interface RefRequestView {
   fileName: string
   /** Category shown as "100 — Name" when the type is a series category code. */
   letterTypeLabel: string
+  /** The requester's rating (1–5) of a completed request; 0 = none yet. */
+  feedbackRating: number
+  feedbackNote: string
 }
 export interface RefRequestDetail extends RefRequestView {
   history: { at: string; actor: string; action: string }[]
@@ -766,6 +769,45 @@ export interface AnnouncementView {
   notifyPending: boolean
   notifiedAt: string
 }
+export interface PublicGalleryItem {
+  id: string
+  kind: 'photo' | 'youtube'
+  title: string
+  titleEn: string
+  /** YouTube video id (kind youtube). */
+  url: string
+  fileName: string
+}
+export interface GalleryItemView extends PublicGalleryItem {
+  status: 'published' | 'archived'
+  sort: number
+}
+export interface GalleryPayload {
+  id?: string
+  kind: 'photo' | 'youtube'
+  title: string
+  titleEn: string
+  /** A YouTube link or video id (kind youtube). */
+  video?: string
+  file?: FilePayload
+  status: 'published' | 'archived'
+}
+export interface StatsResult {
+  generatedAt: string
+  requests: { total: number; byStatus: Record<string, number>; approvalRate: number | null; avgReviewHours: number | null; byMonth: { month: string; submitted: number; approved: number }[] }
+  meetings: { total: number; upcoming: number; completed: number; avgAttendancePercent: number | null }
+  announcements: { published: number }
+  feedback: { count: number; average: number | null }
+  members: number
+}
+export interface AnonymiseResult {
+  cutoff: string
+  dryRun: boolean
+  requests: number
+  files: number
+  recipients: number
+  reasons: number
+}
 export interface AnnouncementReads {
   /** Members who have opened it. */
   count: number
@@ -958,6 +1000,16 @@ export interface ActionMap {
   'ann.save': { payload: AnnouncementPayload; result: AnnouncementView }
   'ann.file': { payload: { id: string }; result: DownloadResult }
   'ann.read': { payload: { id: string }; result: { counted: boolean } }
+  'ref.feedback': { payload: { id: string; rating: number; note?: string }; result: RefRequestView }
+  'gallery.list': { payload: Empty; result: PublicGalleryItem[] }
+  'gallery.image': { payload: { id: string }; result: DownloadResult }
+  'gallery.admin': { payload: Empty; result: GalleryItemView[] }
+  'gallery.save': { payload: GalleryPayload; result: GalleryItemView[] }
+  'gallery.move': { payload: { id: string; direction: 'up' | 'down' }; result: GalleryItemView[] }
+  'gallery.delete': { payload: { id: string }; result: GalleryItemView[] }
+  'admin.stats': { payload: Empty; result: StatsResult }
+  'admin.year.export': { payload: { year: number }; result: DownloadResult }
+  'admin.anonymise': { payload: { cutoff: string; dryRun: boolean }; result: AnonymiseResult }
   'ann.reads': { payload: { id: string }; result: AnnouncementReads }
   'me.push.status': { payload: Empty; result: PushStatus }
   'me.push.register': { payload: { token: string; label?: string }; result: PushStatus }
