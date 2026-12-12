@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck2, FileCheck2, History, Megaphone, ShieldCheck, Stamp } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Launcher } from '@/components/launcher'
 import { GallerySection } from '@/components/gallery'
 import { HeroRing } from '@/components/brand/hero-ring'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -55,6 +56,8 @@ export function HomePage() {
           <HeroRing />
         </div>
       </section>
+
+      <Launcher />
 
       <section aria-labelledby="prinsip" className="relative z-10">
         <h2 id="prinsip" className="sr-only">{t('Prinsip NoVA')}</h2>

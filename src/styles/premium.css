@@ -140,6 +140,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .btn-lift:active:not(:disabled) { transform: translateY(0) scale(0.985); transition-duration: var(--dur-press); }
 .btn-lift:hover svg:last-child:not(:first-child) { transform: translateX(3px); }
 .btn-lift svg { transition: transform var(--dur-hover) var(--ease); }
+.launch:hover .launch-icon { animation: nova-wiggle 0.6s ease; }
 .card-lift { transition: transform var(--dur-hover) var(--ease), box-shadow var(--dur-hover), border-color var(--dur-hover); }
 .card-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: color-mix(in oklab, var(--color-blue) 45%, var(--color-line)); }
 .glass-edge { border: 1px solid var(--glass-edge); }
