@@ -69,6 +69,7 @@ export const routes: RouteObject[] = [
                 ...page(() => import('@/features/dashboard/panel-layout'), 'PanelLayout'),
                 children: [
                   { index: true, ...page(() => import('@/features/dashboard/dashboard-page'), 'PanelSummary') },
+                  { path: 'peti-masuk', ...page(() => import('@/features/dashboard/inbox-page'), 'InboxPage') },
                   { path: 'statistik', ...page(() => import('@/features/dashboard/stats-page'), 'StatsPage') },
                   { path: 'galeri', ...page(() => import('@/features/dashboard/gallery-admin'), 'GalleryAdmin') },
                   { path: 'data', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/dashboard/data-page'), 'DataPage') }] },

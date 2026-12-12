@@ -800,6 +800,18 @@ export interface StatsResult {
   feedback: { count: number; average: number | null }
   members: number
 }
+/** One thing waiting for a decision, from any module. */
+export interface InboxItem {
+  kind: 'request' | 'minutes' | 'opr' | 'notice'
+  id: string
+  title: string
+  subtitle: string
+  /** When it started waiting (oldest first). */
+  at: string
+  href: string
+  /** Waiting more than 3 days. */
+  overdue: boolean
+}
 export interface AnonymiseResult {
   cutoff: string
   dryRun: boolean
@@ -1008,6 +1020,7 @@ export interface ActionMap {
   'gallery.move': { payload: { id: string; direction: 'up' | 'down' }; result: GalleryItemView[] }
   'gallery.delete': { payload: { id: string }; result: GalleryItemView[] }
   'admin.stats': { payload: Empty; result: StatsResult }
+  'staff.inbox': { payload: Empty; result: InboxItem[] }
   'admin.year.export': { payload: { year: number }; result: DownloadResult }
   'admin.anonymise': { payload: { cutoff: string; dryRun: boolean }; result: AnonymiseResult }
   'ann.reads': { payload: { id: string }; result: AnnouncementReads }

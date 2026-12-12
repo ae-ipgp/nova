@@ -179,4 +179,10 @@ export default {
   '{n} penilaian': '{n} ratings',
   'https://youtu.be/ID': 'https://youtu.be/ID',
   '{n} permohonan dianonimkan.': '{n} requests anonymised.',
+  'Lama menunggu': 'Waiting long',
+  'Peti masuk': 'Inbox',
+  'Peti masuk kerja': 'Work inbox',
+  'Peti masuk kosong': 'The inbox is empty',
+  'Semua yang menunggu keputusan anda. Tekan j / k untuk bergerak dan Enter untuk membuka.': 'Everything waiting for your decision. Press j / k to move and Enter to open.',
+  'Tiada apa-apa menunggu keputusan anda. Kerja yang bagus!': 'Nothing is waiting for your decision. Great work!',
 } as Record<string, string>

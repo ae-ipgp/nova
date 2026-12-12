@@ -24,6 +24,7 @@ export function PanelLayout() {
   const eyebrow = [roles.map((r) => t(ROLE_LABELS[r])).join(' · '), me?.activeSession?.name ?? t('Tiada sesi aktif')].filter(Boolean).join(' · ')
   const items = [
     { to: '/workspace/panel', label: t('Ringkasan'), end: true },
+    { to: '/workspace/panel/peti-masuk', label: t('Peti masuk') },
     { to: '/workspace/panel/statistik', label: t('Statistik') },
     { to: '/workspace/panel/galeri', label: t('Galeri') },
     ...(roles.includes('suak') ? [{ to: '/workspace/panel/data', label: t('Data') }] : []),

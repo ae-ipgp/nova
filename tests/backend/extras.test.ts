@@ -116,3 +116,20 @@ describe('anonymising old records', () => {
     expect(gw.ok('admin.anonymise', { cutoff: '2025-01-01', dryRun: false }, SUAK.id).requests).toBe(0)
   })
 })
+
+describe('staff inbox', () => {
+  it('lists waiting requests, oldest first, only to those who may decide them', () => {
+    const { gw, m } = setup()
+    const sek = gw.member('sek', ['secretariat'])
+    gw.ok('auth.me', {}, sek)
+    gw.ok('ref.request.save', request({ subject: 'Pertama' }), m)
+    gw.clock = new Date(gw.clock.getTime() + 5 * 864e5)
+    gw.ok('ref.request.save', request({ subject: 'Kedua' }), m)
+    const inbox = gw.ok('staff.inbox', {}, SUAK.id)
+    expect(inbox.map((i) => i.title)).toEqual(['Pertama', 'Kedua'])
+    expect(inbox[0]).toMatchObject({ kind: 'request', overdue: true })
+    expect(inbox[1]!.overdue).toBe(false)
+    expect(gw.ok('staff.inbox', {}, sek)).toEqual([])
+    expect(gw.errorCode('staff.inbox', {}, m)).toBe('FORBIDDEN')
+  })
+})

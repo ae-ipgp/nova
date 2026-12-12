@@ -1,9 +1,10 @@
-import type { AnonymiseResult, GalleryItemView, PublicGalleryItem, StatsResult } from '@shared/api-contract'
+import type { InboxItem, AnonymiseResult, GalleryItemView, PublicGalleryItem, StatsResult } from '@shared/api-contract'
 import { toCsv } from '@shared/csv'
 import { badRequest, conflict, notFound } from '../errors'
 import type { HandlerContext } from '../context'
 import type { Row } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
+import { areasOf } from '../context'
 import { mustGet, requireActor } from './common'
 import type { Handler } from './types'
 import { readFile } from './uploads'
@@ -68,6 +69,7 @@ export const extrasHandlers: {
   'gallery.move': Handler<'gallery.move'>
   'gallery.delete': Handler<'gallery.delete'>
   'admin.stats': Handler<'admin.stats'>
+  'staff.inbox': Handler<'staff.inbox'>
   'admin.year.export': Handler<'admin.year.export'>
   'admin.anonymise': Handler<'admin.anonymise'>
 } = {
@@ -158,6 +160,31 @@ export const extrasHandlers: {
       ctx.store.update('gallery_items', id, { status: 'archived', file_id: '', title: g.title, updated_at: ctx.now.toISOString() })
       ctx.audit('gallery.delete', 'gallery', id, { title: g.title }, null)
       return allAdmin(ctx)
+    },
+  },
+
+  // ---- Staff inbox: everything waiting for a decision, in one queue, oldest first ----------------------------------
+  // Each kind is shown only to people who may decide it: reference requests and minutes to SUAK, e-OPR to SUAK or the
+  // opr.approve area, notices ready to send to SUAK and the secretariat.
+  'staff.inbox': {
+    access: STAFF,
+    write: false,
+    run: (_p, ctx): InboxItem[] => {
+      const actor = requireActor(ctx)
+      const suak = actor.roles.includes('suak')
+      const oprOk = suak || areasOf(ctx.store, actor.profile.id).includes('opr.approve')
+      const late = (iso: string): boolean => Boolean(iso) && ctx.now.getTime() - Date.parse(iso) > 3 * 864e5
+      const out: InboxItem[] = []
+      if (suak) {
+        for (const r of ctx.store.all('reference_requests').filter((x) => x.status === 'submitted')) out.push({ kind: 'request', id: r.id, title: r.subject, subtitle: r.recipient, at: r.created_at, href: '/workspace/e-surat', overdue: late(r.created_at) })
+        for (const m of ctx.store.all('meeting_minutes').filter((x) => x.approval_status === 'submitted')) {
+          const mt = ctx.store.get('meetings', m.meeting_id)
+          out.push({ kind: 'minutes', id: m.id, title: mt?.title ?? '', subtitle: mt?.meeting_type ?? '', at: m.updated_at || m.created_at, href: `/workspace/e-mesyuarat/${m.meeting_id}`, overdue: late(m.updated_at || m.created_at) })
+        }
+      }
+      if (oprOk) for (const o of ctx.store.all('opr_reports').filter((x) => x.status === 'submitted')) out.push({ kind: 'opr', id: o.id, title: o.title, subtitle: o.program_date, at: o.submitted_at || o.updated_at, href: `/workspace/e-opr/${o.id}`, overdue: late(o.submitted_at || o.updated_at) })
+      for (const n of ctx.store.all('notices').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/nome/${n.id}`, overdue: late(n.updated_at) })
+      return out.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 100)
     },
   },
 
