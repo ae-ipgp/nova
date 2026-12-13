@@ -6,6 +6,7 @@ import type { Row } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
 import { areasOf } from '../context'
 import { mustGet, requireActor } from './common'
+import { canApproveReferences } from './delegation'
 import type { Handler } from './types'
 import { readFile } from './uploads'
 
@@ -175,8 +176,10 @@ export const extrasHandlers: {
       const oprOk = suak || areasOf(ctx.store, actor.profile.id).includes('opr.approve')
       const late = (iso: string): boolean => Boolean(iso) && ctx.now.getTime() - Date.parse(iso) > 3 * 864e5
       const out: InboxItem[] = []
-      if (suak) {
+      if (canApproveReferences(ctx)) {
         for (const r of ctx.store.all('reference_requests').filter((x) => x.status === 'submitted')) out.push({ kind: 'request', id: r.id, title: r.subject, subtitle: r.recipient, at: r.created_at, href: '/workspace/e-surat', overdue: late(r.created_at) })
+      }
+      if (suak) {
         for (const m of ctx.store.all('meeting_minutes').filter((x) => x.approval_status === 'submitted')) {
           const mt = ctx.store.get('meetings', m.meeting_id)
           out.push({ kind: 'minutes', id: m.id, title: mt?.title ?? '', subtitle: mt?.meeting_type ?? '', at: m.updated_at || m.created_at, href: `/workspace/e-mesyuarat/${m.meeting_id}`, overdue: late(m.updated_at || m.created_at) })

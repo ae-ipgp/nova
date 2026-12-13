@@ -2,6 +2,7 @@ import type { AccountStatus } from '@shared/domain'
 import { isActiveProfile } from '../context'
 import { parseKinds, offKinds } from '../notify'
 import { asPayload } from '../validate'
+import { canApproveReferences } from './delegation'
 import type { Handler } from './types'
 import { findActiveSession, toPublicSession } from './sessions'
 
@@ -25,7 +26,7 @@ export const authHandlers: { 'auth.me': Handler<'auth.me'>; 'me.prefs.set': Hand
       const actor = ctx.actor
       const session = findActiveSession(ctx.store)
       if (!actor) {
-        return { email, status: 'unregistered', profile: null, roles: [], areas: [], notifyOff: [], activeSession: session ? toPublicSession(session) : null, membership: null }
+        return { email, status: 'unregistered', profile: null, roles: [], areas: [], canApproveReferences: false, notifyOff: [], activeSession: session ? toPublicSession(session) : null, membership: null }
       }
       const active = isActiveProfile(actor.profile)
       const member =
@@ -38,6 +39,7 @@ export const authHandlers: { 'auth.me': Handler<'auth.me'>; 'me.prefs.set': Hand
         profile: { id: actor.profile.id, fullName: actor.profile.full_name, accountStatus: actor.profile.account_status as AccountStatus },
         roles: active ? actor.roles : [],
         areas: active ? actor.areas : [],
+        canApproveReferences: active && canApproveReferences(ctx),
         notifyOff: parseKinds(offKinds(actor.profile)),
         activeSession: session ? toPublicSession(session) : null,
         membership: member ? { position: member.position, bureau: member.bureau } : null,

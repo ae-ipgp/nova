@@ -7,6 +7,7 @@ import { t } from '@/i18n'
 
 const TABS: { to: string; label: string; roles: readonly RoleKey[]; area?: Area }[] = [
   { to: '/workspace/tetapan-akses/pengguna', label: 'Pengguna', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/wakil', label: 'Wakil kelulusan', roles: ['suak'] },
   { to: '/workspace/tetapan-akses/sesi', label: 'Sesi JPP', roles: ['suak', 'system_admin'] },
   { to: '/workspace/tetapan-akses/nombor', label: 'Nombor rujukan', roles: ['suak'], area: 'series.manage' },
   { to: '/workspace/tetapan-akses/dokumen', label: 'Jenis dokumen', roles: ['suak'] },

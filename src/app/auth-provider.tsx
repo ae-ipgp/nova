@@ -161,6 +161,7 @@ function previewMe(role: RoleKey): MeResult {
     activeSession: { id: 'preview', name: SITE.demoSessionLabel, startDate: '', endDate: '' },
     membership: null,
     areas: [],
+    canApproveReferences: role === 'suak',
     notifyOff: [],
   }
 }

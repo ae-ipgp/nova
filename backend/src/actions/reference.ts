@@ -9,6 +9,7 @@ import type { HandlerContext } from '../context'
 import type { Row, TableStore } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
 import { isStaff, mustGet, nameOf, newest, person, requireActor, requireReason } from './common'
+import { canApproveReferences } from './delegation'
 import { findActiveSession } from './sessions'
 import type { Handler } from './types'
 import { readFile } from './uploads'
@@ -309,10 +310,11 @@ export const referenceHandlers: {
   },
 
   'ref.approve': {
-    access: SUAK_ONLY,
+    access: STAFF,
     write: true,
     run: (raw, ctx) => {
       const actor = requireActor(ctx)
+      if (!canApproveReferences(ctx)) throw forbidden('Anda tidak mempunyai kuasa meluluskan atau menolak permohonan ini.')
       const p = asPayload(raw)
       const id = str(p, 'id', { max: 64 })
       const note = str(p, 'note', { max: 500, required: false, label: 'Catatan' })
@@ -438,10 +440,11 @@ export const referenceHandlers: {
   },
 
   'ref.reject': {
-    access: SUAK_ONLY,
+    access: STAFF,
     write: true,
     run: (raw, ctx) => {
       const actor = requireActor(ctx)
+      if (!canApproveReferences(ctx)) throw forbidden('Anda tidak mempunyai kuasa meluluskan atau menolak permohonan ini.')
       const p = asPayload(raw)
       const id = str(p, 'id', { max: 64 })
       const reason = requireReason(str(p, 'reason', { max: 500, label: 'Sebab' }))

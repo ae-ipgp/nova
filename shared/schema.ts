@@ -28,7 +28,7 @@ export interface SheetDef {
 }
 
 /** Bump when columns or tabs change; setup records it in system_settings. */
-export const SCHEMA_VERSION = 9
+export const SCHEMA_VERSION = 10
 
 const ROW = ['id', 'created_at', 'updated_at', 'created_by'] as const
 
@@ -234,6 +234,12 @@ export const SHEETS = [
     columns: [...ROW, 'title', 'body', 'visibility', 'status', 'publish_at', 'category', 'pinned', 'expires_at', 'title_en', 'body_en', 'file_id', 'file_name', 'notify', 'notified_at'],
     publicColumns: ['id', 'title', 'body', 'publish_at', 'category', 'pinned', 'title_en', 'body_en', 'file_name'],
     restricted: ['file_id'],
+  },
+  {
+    name: 'approval_delegations',
+    workbook: 'data',
+    // v10: SUAK lends reference-number approval to one secretariat member (NSUAK) for a limited time. Never public.
+    columns: [...ROW, 'delegate_id', 'starts_at', 'ends_at', 'note', 'revoked_at', 'revoked_by'],
   },
   {
     name: 'gallery_items',

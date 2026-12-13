@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { Mascot } from '@/components/brand/mascot'
+import { Art, ART_OF_POSE } from '@/components/brand/art'
 import type { MascotPose } from '@/config/mascot'
 import { cn } from '@/lib/cn'
 
@@ -22,17 +22,14 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center px-6 py-10 text-center', className)}>
-      {(Icon || pose) && (
-        <div className="mb-4">
-          {(() => {
-            const iconNode = Icon && (
-              <div className="grid size-11 place-items-center rounded-full bg-soft text-link">
-                <Icon className="size-5" aria-hidden />
-              </div>
-            )
-            return pose ? <Mascot pose={pose} size={112} fallback={iconNode} /> : iconNode
-          })()}
-        </div>
+      {pose && ART_OF_POSE[pose] ? (
+        <Art name={ART_OF_POSE[pose]!} className="mb-2" />
+      ) : (
+        Icon && (
+          <div className="mb-4 grid size-11 place-items-center rounded-full bg-soft text-link">
+            <Icon className="size-5" aria-hidden />
+          </div>
+        )
       )}
       <p className="font-display text-body-lg font-semibold text-heading">{title}</p>
       {description && <p className="mt-1 max-w-md text-caption text-slate">{description}</p>}

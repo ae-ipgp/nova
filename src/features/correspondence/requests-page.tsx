@@ -137,6 +137,7 @@ function RequestDrawer({ id, onClose, onEditDraft }: { id: string; onClose: () =
   const [dialog, setDialog] = useState<'approve' | 'reject' | 'void' | 'cancel' | null>(null)
   const r = q.data
   const suak = roles.includes('suak')
+  const approver = state.status === 'signed_in' && state.me.canApproveReferences
   const mine = r?.applicant.profileId === meId
   const close = () => {
     approve.reset()
@@ -190,7 +191,7 @@ function RequestDrawer({ id, onClose, onEditDraft }: { id: string; onClose: () =
                     {t('Batalkan permohonan')}
                   </Button>
                 )}
-                {suak && d.status === 'submitted' && (
+                {approver && d.status === 'submitted' && (
                   <>
                     <Button onClick={() => setDialog('approve')}>{t('Lulus & janakan nombor')}</Button>
                     <Button variant="destructive" onClick={() => setDialog('reject')}>

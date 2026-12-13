@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import type { RoleKey } from '@shared/domain'
 import { MODULES, workspacePath } from './modules'
 import { PUBLIC_NAV } from './site'
@@ -59,6 +59,7 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
   if (has(roles, ['suak'])) {
     admin.push(
       { to: '/workspace/tetapan-akses/pengguna', label: t('Pengguna'), icon: Users, keywords: 'users peranan roles akaun' },
+      { to: '/workspace/tetapan-akses/wakil', label: t('Wakil kelulusan'), icon: ShieldCheck, keywords: 'delegation deputy nsuak approve wakil' },
       { to: '/workspace/tetapan-akses/sesi', label: t('Sesi JPP'), icon: Building2, keywords: 'session legasi' },
       { to: '/workspace/tetapan-akses/nombor', label: t('Nombor rujukan'), icon: Hash, keywords: 'reference series format' },
       { to: '/workspace/tetapan-akses/dokumen', label: t('Jenis dokumen'), icon: FileClock, keywords: 'surat sijil templat jana letter certificate' },

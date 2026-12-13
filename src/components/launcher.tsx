@@ -40,7 +40,7 @@ export function Launcher() {
             return (
               <Reveal as="li" key={x.title} delay={i * 50}>
                 <Link to={x.member && !jpp ? '/log-masuk' : x.to} className="launch group flex h-full items-start gap-4 rounded-[1.75rem] border border-line bg-paper p-5 shadow-soft transition-[transform,box-shadow] duration-[var(--dur-hover)] ease-[var(--ease)] hover:-translate-y-1 hover:shadow-lift">
-                  <span className="launch-icon grid size-12 shrink-0 place-items-center rounded-[1.1rem] bg-lime text-navy-900"><Icon className="size-6" aria-hidden /></span>
+                  <span className="launch-icon sticker grid size-12 shrink-0 place-items-center rounded-[1.1rem] bg-lime text-navy-900"><Icon className="size-6" aria-hidden /></span>
                   <span>
                     <span className="block font-display text-body-lg font-semibold text-heading">{t(x.title)}</span>
                     <span className="mt-0.5 block text-caption text-slate">{t(x.text)}</span>

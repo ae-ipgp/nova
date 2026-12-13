@@ -36,7 +36,7 @@ product scope, roles, module names, approval rules or design direction.
 
 ## Rules added in the release-candidate work
 - Delegated capabilities ("Jika diberi") are `profile_areas` (`shared/domain.ts` AREAS). Reference-number
-  approval is never an area: SUAK only. UI checks use `useCan()`; the gateway is authoritative.
+  approval is never an area: SUAK only, except the owner-approved **deputy delegation** (`approval_delegations`, schema v10): SUAK alone lends approve/reject of reference requests to one active secretariat member for at most 90 days, one at a time, audited, revocable; voiding numbers stays SUAK-only. UI checks use `useCan()` / `me.canApproveReferences`; the gateway is authoritative.
 - Letter/certificate wording lives only in `document_types` templates approved by SUAK. The code adds no
   salutation, closing, motto or format; sample types are `is_demo` and print a CONTOH banner.
 - Reference numbers are issued only inside `ref.approve` under the lock: pick number → render PDF →

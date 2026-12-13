@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SCHEMA_VERSION } from '@shared/schema'
 import { backupsToDelete } from '../../backend/src/backup'
 import { sendDailyReminders } from '../../backend/src/notify'
 import { TableStore } from '../../backend/src/store'
@@ -180,7 +181,7 @@ describe('backup export', () => {
     expect(files).toEqual(expect.arrayContaining(['data/profiles.csv', 'data/reference_register.csv', 'audit/audit_logs.csv', 'manifest.json', 'BACA-SAYA.txt']))
     const profiles = gw.services.zips[0].find((f) => f.name === 'data/profiles.csv')!.content
     expect(profiles).toContain('suak@moe-dl.edu.my')
-    expect(JSON.parse(gw.services.zips[0].find((f) => f.name === 'manifest.json')!.content).schemaVersion).toBe(9)
+    expect(JSON.parse(gw.services.zips[0].find((f) => f.name === 'manifest.json')!.content).schemaVersion).toBe(SCHEMA_VERSION)
     expect(gw.rows('audit_logs').some((a) => a.action === 'backup.export')).toBe(true)
   })
 

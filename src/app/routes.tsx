@@ -146,6 +146,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { index: true, ...page(() => import('@/features/administration/admin-layout'), 'AdminIndex') },
                   { path: 'pengguna', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/users-page'), 'UsersPage') }] },
+                  { path: 'wakil', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/delegation-page'), 'DelegationPage') }] },
                   { path: 'sesi', element: <RequireRoles roles={['suak', 'system_admin']} />, children: [{ index: true, ...page(() => import('@/features/administration/sessions-page'), 'SessionsPage') }] },
                   { path: 'nombor', element: <RequireArea area="series.manage" />, children: [{ index: true, ...page(() => import('@/features/administration/series-page'), 'SeriesPage') }] },
                   { path: 'dokumen', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/doctypes-page'), 'DocTypesPage') }] },

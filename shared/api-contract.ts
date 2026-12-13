@@ -105,6 +105,8 @@ export interface MeResult {
   notifyOff: NotifyKind[]
   /** Delegated areas ("Jika diberi"); SUAK implicitly holds all. */
   areas: Area[]
+  /** SUAK, or someone SUAK has lent approval to right now (a time-limited, audited delegation). */
+  canApproveReferences: boolean
 }
 
 export interface UserSummary {
@@ -769,6 +771,15 @@ export interface AnnouncementView {
   notifyPending: boolean
   notifiedAt: string
 }
+export interface DelegationView {
+  id: string
+  delegate: { profileId: string; name: string; position: string }
+  startsAt: string
+  endsAt: string
+  note: string
+  grantedBy: string
+  status: 'active' | 'expired' | 'revoked'
+}
 export interface PublicGalleryItem {
   id: string
   kind: 'photo' | 'youtube'
@@ -1012,6 +1023,9 @@ export interface ActionMap {
   'ann.save': { payload: AnnouncementPayload; result: AnnouncementView }
   'ann.file': { payload: { id: string }; result: DownloadResult }
   'ann.read': { payload: { id: string }; result: { counted: boolean } }
+  'delegation.list': { payload: Empty; result: DelegationView[] }
+  'delegation.grant': { payload: { profileId: string; endsAt: string; note?: string }; result: DelegationView[] }
+  'delegation.revoke': { payload: { id: string }; result: DelegationView[] }
   'ref.feedback': { payload: { id: string; rating: number; note?: string }; result: RefRequestView }
   'gallery.list': { payload: Empty; result: PublicGalleryItem[] }
   'gallery.image': { payload: { id: string }; result: DownloadResult }

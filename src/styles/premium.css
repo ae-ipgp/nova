@@ -141,6 +141,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .btn-lift:hover svg:last-child:not(:first-child) { transform: translateX(3px); }
 .btn-lift svg { transition: transform var(--dur-hover) var(--ease); }
 .launch:hover .launch-icon { animation: nova-wiggle 0.6s ease; }
+.art { display: block; margin-inline: auto; overflow: visible; }
+.art-spark { transform-origin: 170px 38px; animation: nova-twinkle 3.2s ease-in-out infinite; }
+@keyframes nova-twinkle { 50% { opacity: 0.45; transform: scale(0.85) rotate(12deg); } }
+/* Playful touches: stickers sit a little crooked and straighten when touched. */
+.sticker { transform: rotate(-4deg); transition: transform var(--dur-hover) var(--ease); }
+.launch:hover .sticker, .card-lift:hover .sticker, .sticker:hover { transform: rotate(3deg) scale(1.08); }
 .card-lift { transition: transform var(--dur-hover) var(--ease), box-shadow var(--dur-hover), border-color var(--dur-hover); }
 .card-lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: color-mix(in oklab, var(--color-blue) 45%, var(--color-line)); }
 .glass-edge { border: 1px solid var(--glass-edge); }
@@ -310,7 +316,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    --------------------------------------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .ambience i, .ambience::after, .page-head::before, .blob-head::before, .halo::after, .ring-art .r-spin, .ring-art .r-spin2, .ring-art .chip,
-  .hero-title .w, .nuri-btn img, .nuri-btn::after, .bell-swing, .theme-option[aria-checked='true'] .crystal, .media-shimmer { animation: none !important; }
+  .art-spark, .hero-title .w, .nuri-btn img, .nuri-btn::after, .bell-swing, .theme-option[aria-checked='true'] .crystal, .media-shimmer { animation: none !important; }
   .words .w { animation: none !important; opacity: 1; transform: none; filter: none; }
   .aurora-boot *, .aurora-boot::before, .aurora-boot::after { animation: none !important; }
   .aurora-boot .ab-aurora, .aurora-boot .ab-halo, .aurora-boot .ab-ring, .aurora-boot .ab-orbit, .aurora-boot .ab-text { opacity: 1; }
