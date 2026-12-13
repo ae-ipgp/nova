@@ -60,7 +60,7 @@ export function TemplateFillPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/workspace/templat" className="inline-flex items-center gap-1.5 text-caption font-semibold text-link hover:underline">
+      <Link to="/workspace/hab-templat" className="inline-flex items-center gap-1.5 text-caption font-semibold text-link hover:underline">
         <ArrowLeft className="size-4" aria-hidden />
         {t('Kembali ke Templat')}
       </Link>

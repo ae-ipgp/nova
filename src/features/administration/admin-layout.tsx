@@ -6,13 +6,13 @@ import type { Area, RoleKey } from '@shared/domain'
 import { t } from '@/i18n'
 
 const TABS: { to: string; label: string; roles: readonly RoleKey[]; area?: Area }[] = [
-  { to: '/workspace/pengurusan/pengguna', label: 'Pengguna', roles: ['suak'] },
-  { to: '/workspace/pengurusan/sesi', label: 'Sesi JPP', roles: ['suak', 'system_admin'] },
-  { to: '/workspace/pengurusan/nombor', label: 'Nombor rujukan', roles: ['suak'], area: 'series.manage' },
-  { to: '/workspace/pengurusan/dokumen', label: 'Jenis dokumen', roles: ['suak'] },
-  { to: '/workspace/pengurusan/kumpulan', label: 'Kumpulan', roles: ['suak'] },
-  { to: '/workspace/pengurusan/tetapan', label: 'Tetapan', roles: ['suak'] },
-  { to: '/workspace/pengurusan/audit', label: 'Log audit', roles: ['suak', 'system_admin'] },
+  { to: '/workspace/tetapan-akses/pengguna', label: 'Pengguna', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/sesi', label: 'Sesi JPP', roles: ['suak', 'system_admin'] },
+  { to: '/workspace/tetapan-akses/nombor', label: 'Nombor rujukan', roles: ['suak'], area: 'series.manage' },
+  { to: '/workspace/tetapan-akses/dokumen', label: 'Jenis dokumen', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/kumpulan', label: 'Kumpulan', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/tetapan', label: 'Tetapan', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/audit', label: 'Log audit', roles: ['suak', 'system_admin'] },
 ]
 
 export function AdminLayout() {
@@ -43,7 +43,7 @@ export function AdminLayout() {
   )
 }
 
-/** /workspace/pengurusan → the first section this role may open. */
+/** /workspace/tetapan-akses → the first section this role may open. */
 export function AdminIndex() {
   const { roles } = useAuth()
   return <Navigate to={roles.includes('suak') ? 'pengguna' : roles.includes('system_admin') ? 'sesi' : 'nombor'} replace />

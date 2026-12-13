@@ -40,15 +40,15 @@ beforeEach(() => {
 
 describe('official templates: download or fill in online', () => {
   it('offers the online form only for templates whose blanks were found', async () => {
-    renderRoute('/workspace/templat', signedInAs('member'))
-    expect(await screen.findByRole('link', { name: /Isi dalam talian/ })).toHaveAttribute('href', '/workspace/templat/t1/isi')
+    renderRoute('/workspace/hab-templat', signedInAs('member'))
+    expect(await screen.findByRole('link', { name: /Isi dalam talian/ })).toHaveAttribute('href', '/workspace/hab-templat/t1/isi')
     expect(screen.getAllByRole('link', { name: /Isi dalam talian/ })).toHaveLength(1)
     expect(screen.getAllByRole('button', { name: /Muat turun/ })).toHaveLength(2)
   })
 
   it('builds a form from the blanks and downloads the template with the answers filled in', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/templat/t1/isi', signedInAs('member'))
+    renderRoute('/workspace/hab-templat/t1/isi', signedInAs('member'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Surat Jemputan' })).toBeInTheDocument()
     const button = screen.getByRole('button', { name: 'Muat turun fail yang diisi' })
     expect(button).toBeDisabled()
@@ -66,11 +66,11 @@ describe('official templates: download or fill in online', () => {
 
   it('keeps the typed answers if the page is reloaded', async () => {
     const user = userEvent.setup()
-    const first = renderRoute('/workspace/templat/t1/isi', signedInAs('member'))
+    const first = renderRoute('/workspace/hab-templat/t1/isi', signedInAs('member'))
     await user.type(await screen.findByLabelText('Nama'), 'Ali')
     await new Promise((r) => setTimeout(r, 500))
     first.unmount()
-    renderRoute('/workspace/templat/t1/isi', signedInAs('member'))
+    renderRoute('/workspace/hab-templat/t1/isi', signedInAs('member'))
     expect(await screen.findByLabelText('Nama')).toHaveValue('Ali')
     expect(screen.getByText(/dipulihkan/)).toBeInTheDocument()
   })

@@ -155,7 +155,7 @@ export default {
   'PDF draf': 'Draft PDF',
   'Padding tidak sah (0–8).': 'The padding is not valid (0–8).',
   'NoVA': 'NoVA',
-  'NoMe': 'NoMe',
+  'NoMe': 'Announcements',
   'One Secretariat.': 'One Secretariat.',
   'One official record.': 'One official record.',
   'One platform.': 'One platform.',

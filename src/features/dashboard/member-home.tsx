@@ -35,7 +35,7 @@ export function MemberHome() {
     { to: '/workspace/papan-notis', icon: Megaphone, title: t('Notis & Pengumuman'), text: t('Baca notis dan makluman terkini JPP') },
     { to: '/workspace/e-mesyuarat', icon: CalendarDays, title: t('Mesyuarat'), text: t('Jadual mesyuarat dan tindakan susulan anda') },
     { to: '/workspace/e-surat', icon: Mail, title: t('Mohon nombor rujukan'), text: t('Muat naik surat untuk kelulusan SUAK') },
-    { to: '/workspace/templat', icon: FileStack, title: t('Templat'), text: t('Muat turun atau isi templat rasmi') },
+    { to: '/workspace/hab-templat', icon: FileStack, title: t('Templat'), text: t('Muat turun atau isi templat rasmi') },
     { to: '/workspace/e-opr', icon: FileText, title: t('e-OPR'), text: t('Bina atau muat naik laporan program anda') },
   ]
   const mine = d?.myReferenceByStatus ?? {}

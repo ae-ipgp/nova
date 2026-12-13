@@ -10,7 +10,7 @@ export function MeetingsLayout() {
   const onSummary = pathname.endsWith('/kehadiran')
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M03 · e-Mesyuarat')} title={t('e-Mesyuarat')} description={t('Jadual, jemputan, kehadiran, minit dan tindakan susulan.')} />
+      <PageHeader eyebrow={t('M02 · e-Mesyuarat')} title={t('e-Mesyuarat')} description={t('Jadual, jemputan, kehadiran, minit dan tindakan susulan.')} />
       <SubNav
         label={t('Seksyen e-Mesyuarat')}
         items={[

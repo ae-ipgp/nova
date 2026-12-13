@@ -97,7 +97,7 @@ export const REGISTRY: RegistryPage[] = [
   },
   { key: 'attendance', label: 'Kehadiran', path: '/kehadiran', items: band('attendance', 'Kehadiran', 'Rekod kehadiran mesyuarat', 'Hanya rekod yang telah disahkan dan diterbitkan oleh SUAK dipaparkan.') },
   { key: 'announcements', label: 'Pengumuman', path: '/pengumuman', items: band('announcements', 'Pengumuman', 'Notis awam & makluman rasmi', 'Hebahan dan makluman yang telah diluluskan untuk paparan awam.') },
-  { key: 'templates', label: 'Templat', path: '/templat', items: band('templates', 'Pusat Templat', 'Templat dokumen awam', 'Templat yang boleh dimuat turun. Semak setiap templat sebelum menggunakannya.') },
+  { key: 'templates', label: 'Hab Templat', path: '/hab-templat', items: band('templates', 'Hab Templat', 'Templat dokumen awam', 'Templat yang boleh dimuat turun. Semak setiap templat sebelum menggunakannya.') },
   { key: 'archive', label: 'Arkib Awam', path: '/arkib', items: band('archive', 'Arkib Awam', 'Dokumen yang diluluskan untuk penerbitan', 'Dokumen dalaman yang diterbitkan melalui kelulusan SUAK.') },
   { key: 'verify', label: 'Semak Keaslian', path: '/semak', items: band('verify', 'Semak keaslian', 'Semak nombor rujukan', 'Masukkan nombor rujukan pada surat atau sijil untuk mengesahkan sama ada ia dikeluarkan oleh sistem ini.') },
   { key: 'privacy', label: 'Dasar Privasi', path: '/privasi', items: band('privacy', 'Privasi', 'Dasar privasi', 'Bagaimana NoVA mengendalikan data organisasi dan peribadi.') },

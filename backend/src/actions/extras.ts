@@ -183,7 +183,7 @@ export const extrasHandlers: {
         }
       }
       if (oprOk) for (const o of ctx.store.all('opr_reports').filter((x) => x.status === 'submitted')) out.push({ kind: 'opr', id: o.id, title: o.title, subtitle: o.program_date, at: o.submitted_at || o.updated_at, href: `/workspace/e-opr/${o.id}`, overdue: late(o.submitted_at || o.updated_at) })
-      for (const n of ctx.store.all('notices').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/nome/${n.id}`, overdue: late(n.updated_at) })
+      for (const n of ctx.store.all('notices').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/hebahan/${n.id}`, overdue: late(n.updated_at) })
       return out.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 100)
     },
   },

@@ -28,3 +28,7 @@ and starts a new reference series for the new year, in one confirmed step.
 ## 5. New in the ZIP integration
 - Portal Saya (my requests with timeline, cancel, star feedback), Panel → Statistik (+ year-end package), Galeri, Data (anonymise, SUAK only), editable Nuri FAQ.
 - Run `setupSpreadsheet` again after pushing `Code.js` so the new tab and columns exist before anyone opens these pages.
+
+## 6. Module renames (2026-12)
+- New addresses, codes and visibility keys are documented in CLAUDE.md; old addresses redirect and old visibility settings are still honoured.
+- Drive now uses folders "Arkib" and "Hab Templat". Run `setupSpreadsheet` once to create them; existing files stay in the old "e-Arkib" and "Templat" folders and keep working.

@@ -10,6 +10,7 @@ import { VerifyPage } from '@/features/public/verify-page'
 import { NotFoundPage } from '@/features/shared/not-found-page'
 import { AuthLayout } from '@/layouts/auth-layout'
 import { PublicLayout } from '@/layouts/public-layout'
+import { LegacyRedirect } from './legacy-redirect'
 import { RequireArea, RequireJpp, RequireRoles, RequireWorkspace } from './guards'
 
 /**
@@ -39,7 +40,8 @@ export const routes: RouteObject[] = [
       { path: 'log-masuk', element: <LoginPage /> },
       { path: 'kehadiran', element: <RequireJpp />, children: [{ index: true, element: <AttendancePage /> }] },
       { path: 'pengumuman', element: <AnnouncementsPage /> },
-      { path: 'templat', element: <PublicTemplatesPage /> },
+      { path: 'hab-templat', element: <PublicTemplatesPage /> },
+      { path: 'templat', element: <Navigate to="/hab-templat" replace /> },
       { path: 'arkib', element: <PublicArchivePage /> },
       { path: 'semak', element: <VerifyPage /> },
       { path: 'privasi', element: <PrivacyPage /> },
@@ -111,7 +113,7 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            path: 'nome',
+            path: 'hebahan',
             element: <RequireRoles roles={STAFF} />,
             children: [
               { index: true, ...page(() => import('@/features/nome/nome-page'), 'HebahanPage') },
@@ -119,7 +121,7 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            path: 'templat',
+            path: 'hab-templat',
             element: <RequireRoles roles={WORK} />,
             children: [
               { index: true, ...page(() => import('@/features/templates/templates-page'), 'TemplatesPage') },
@@ -134,9 +136,9 @@ export const routes: RouteObject[] = [
               { path: ':id', ...page(() => import('@/features/opr/opr-editor-page'), 'OprEditorPage') },
             ],
           },
-          { path: 'e-arkib', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/archive/archive-page'), 'ArchivePage') }] },
+          { path: 'arkib', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/archive/archive-page'), 'ArchivePage') }] },
           {
-            path: 'pengurusan',
+            path: 'tetapan-akses',
             element: <RequireRoles roles={['suak', 'system_admin', 'secretariat']} />,
             children: [
               {
@@ -154,6 +156,11 @@ export const routes: RouteObject[] = [
               },
             ],
           },
+          // Old addresses (before the module renames) keep working.
+          { path: 'nome/*', element: <LegacyRedirect from="nome" to="hebahan" /> },
+          { path: 'e-arkib', element: <LegacyRedirect from="e-arkib" to="arkib" /> },
+          { path: 'templat/*', element: <LegacyRedirect from="templat" to="hab-templat" /> },
+          { path: 'pengurusan/*', element: <LegacyRedirect from="pengurusan" to="tetapan-akses" /> },
           { path: '*', element: <NotFoundPage home="/workspace" /> },
         ],
       },

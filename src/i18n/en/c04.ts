@@ -43,7 +43,7 @@ export default {
   'Pengguna, peranan dan sesi kepimpinan JPP.': 'Users, roles and JPP leadership sessions.',
   'Pengguna, peranan, konfigurasi, kelulusan dan audit.': 'Users, roles, configuration, approvals and audit.',
   'Penghantaran dijadualkan.': 'Sending scheduled.',
-  'Penghantaran memerlukan kelulusan SUAK atau pemegang kuasa “Hantar NoMe”.': 'Sending requires SUAK approval or the "Send NoMe" authority.',
+  'Penghantaran memerlukan kelulusan SUAK atau pemegang kuasa “Hantar NoMe”.': 'Sending requires SUAK approval or the "Send Announcements" authority.',
   'Penghantaran notis': 'Notice delivery',
   'Pengirim': 'Sender',
   'Pengirim → Penerima': 'Sender → Recipient',
@@ -157,7 +157,7 @@ export default {
   'Saya': 'Me',
   'Saya log masuk tetapi tiada akses.': 'I signed in but have no access.',
   'Sebab (peribadi)': 'Reason (private)',
-  'Sebab akan direkodkan. Anda boleh menghantar notis pembatalan melalui NoMe.': 'The reason will be recorded. You can send a cancellation notice through NoMe.',
+  'Sebab akan direkodkan. Anda boleh menghantar notis pembatalan melalui NoMe.': 'The reason will be recorded. You can send a cancellation notice through Announcements.',
   'Sebab diperlukan (sekurang-kurangnya {min} aksara).': 'A reason is required (at least {min} characters).',
   'SUAK': 'SUAK',
 } as Record<string, string>

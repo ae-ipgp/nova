@@ -21,7 +21,7 @@ export function PanelSummary() {
   const actions = [
     { label: t('Mohon nombor rujukan'), description: t('Hantar permohonan untuk kelulusan SUAK'), icon: Plus, to: '/workspace/e-surat', show: roles.some((r) => r !== 'system_admin') },
     { label: t('Cipta mesyuarat'), description: t('Jadualkan mesyuarat dan jemput ahli'), icon: CalendarDays, to: '/workspace/e-mesyuarat', show: staff },
-    { label: t('Cipta Hebahan'), description: t('Sediakan dan hantar notis e-mel'), icon: Send, to: '/workspace/nome/baru', show: canSend },
+    { label: t('Cipta Hebahan'), description: t('Sediakan dan hantar notis e-mel'), icon: Send, to: '/workspace/hebahan/baru', show: canSend },
     { label: t('Cipta OPR'), description: t('Bina laporan program satu halaman'), icon: FileText, to: '/workspace/e-opr/baru', show: roles.some((r) => r !== 'system_admin') },
   ].filter((a) => a.show)
 

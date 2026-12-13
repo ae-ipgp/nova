@@ -6,7 +6,7 @@ import { Gateway, SUAK } from './harness'
 
 const OPR: OprContent = { ...EMPTY_OPR, programName: 'Program Ujian', organiser: 'Biro X', date: '2026-11-10', time: '8 pagi', venue: 'Dewan', background: 'Latar', objectives: 'Objektif', execution: 'Pelaksanaan', outcome: 'Hasil', participantCount: '120', preparedBy: 'Ali' }
 
-describe('Templat (M05)', () => {
+describe('Templat (M04)', () => {
   function setup() {
     const gw = Gateway.withSuak()
     const mgr = gw.member('mgr', ['secretariat'])
@@ -56,7 +56,7 @@ describe('Templat (M05)', () => {
   })
 })
 
-describe('e-Arkib (M07)', () => {
+describe('e-Arkib (M06)', () => {
   function setup() {
     const gw = Gateway.withSuak()
     const sec = gw.member('sek', ['secretariat'])
@@ -111,7 +111,7 @@ describe('e-Arkib (M07)', () => {
   })
 })
 
-describe('e-OPR (M06)', () => {
+describe('e-OPR (M05)', () => {
   function setup() {
     const gw = Gateway.withSuak()
     const owner = gw.member('ali', ['member'])

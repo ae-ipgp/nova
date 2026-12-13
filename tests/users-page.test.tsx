@@ -47,14 +47,14 @@ beforeEach(() => {
 
 describe('Pengurusan › Pengguna', () => {
   it('lists users from the gateway with the signed-in token', async () => {
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     expect(await screen.findByText('Nur SUAK')).toBeInTheDocument()
     expect(calls[0]).toEqual({ action: 'admin.users.list', payload: {}, token: 'token' })
   })
 
   it('validates DELIMa email before calling the gateway', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     await screen.findByText('Nur SUAK')
     await user.click(screen.getByRole('button', { name: /Daftar pengguna/ }))
     const dialog = screen.getByRole('dialog', { name: 'Daftar pengguna' })
@@ -67,7 +67,7 @@ describe('Pengurusan › Pengguna', () => {
 
   it('registers a user and refreshes the list', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     await screen.findByText('Nur SUAK')
     await user.click(screen.getByRole('button', { name: /Daftar pengguna/ }))
     const dialog = screen.getByRole('dialog', { name: 'Daftar pengguna' })
@@ -81,7 +81,7 @@ describe('Pengurusan › Pengguna', () => {
 
   it('keeps focus in the field being typed into (dialog regression)', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     await screen.findByText('Nur SUAK')
     await user.click(screen.getByRole('button', { name: /Daftar pengguna/ }))
     const name = within(screen.getByRole('dialog')).getByLabelText(/Nama penuh/)
@@ -92,7 +92,7 @@ describe('Pengurusan › Pengguna', () => {
 
   it('shows gateway conflicts inside the form', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     await screen.findByText('Nur SUAK')
     await user.click(screen.getByRole('button', { name: /Daftar pengguna/ }))
     const dialog = screen.getByRole('dialog', { name: 'Daftar pengguna' })
@@ -104,7 +104,7 @@ describe('Pengurusan › Pengguna', () => {
 
   it('asks for confirmation before suspending an account', async () => {
     const user = userEvent.setup()
-    renderRoute('/workspace/pengurusan/pengguna', signedInAs('suak'))
+    renderRoute('/workspace/tetapan-akses/pengguna', signedInAs('suak'))
     await user.click(await screen.findByRole('button', { name: 'Urus Nur SUAK' }))
     await user.click(screen.getByRole('button', { name: 'Gantung' }))
     expect(screen.getByRole('alertdialog')).toHaveTextContent('Gantung akaun Nur SUAK?')

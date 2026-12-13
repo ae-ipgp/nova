@@ -51,7 +51,7 @@ describe('global search is role-filtered', () => {
     gw.ok('arc.upload', { title: 'Dokumen Peribadi Penting', category: 'x', visibility: 'private', file: file('a.pdf', 'application/pdf', PDF_B64) }, sec)
     gw.ok('arc.upload', { title: 'Dokumen Dalaman Penting', category: 'x', visibility: 'internal', file: file('b.pdf', 'application/pdf', PDF_B64) }, sec)
     const found = gw.ok('search.global', { q: 'penting' }, ali)
-    expect(found.find((g) => g.kind === 'e-arkib')?.items.map((i) => i.title)).toEqual(['Dokumen Dalaman Penting'])
+    expect(found.find((g) => g.kind === 'arkib-dalaman')?.items.map((i) => i.title)).toEqual(['Dokumen Dalaman Penting'])
     expect(kinds(gw.ok('search.global', { q: 'nama bob' }, ali))).not.toContain('pengguna')
     expect(kinds(gw.ok('search.global', { q: 'nama bob' }, sec))).not.toContain('pengguna')
     expect(kinds(gw.ok('search.global', { q: 'nama bob' }, SUAK.id))).toContain('pengguna')

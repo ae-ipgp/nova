@@ -4,7 +4,7 @@
 product scope, roles, module names, approval rules or design direction.
 
 ## Binding product decisions
-- One modular app, eight modules (M01–M08), public portal + authenticated workspace. JPP IPGKKB only.
+- One modular app, eight modules (M07–M08), public portal + authenticated workspace. JPP IPGKKB only.
 - SUAK is the operational owner with full administrative authority inside NoVA.
 - System Administrator is technical only — never inherits content/reference approval powers.
 - NoVA is separate from HiPER; no HiPER integration in v1.0.
@@ -121,9 +121,21 @@ product scope, roles, module names, approval rules or design direction.
   `admin.stats`, `admin.year.export` (metadata only), `admin.anonymise` (SUAK only, dry run first, cut-off >= 1 year), gallery (`gallery.*`, YouTube only via
   `youtube-nocookie.com`, loaded on tap; CSP `frame-src` allows only that host), editable Nuri FAQ (`faq.items` list, empty = built-ins).
 
-## Module display names (owner-approved, 2026-12)
-e-Surat · Portal Saya · e-Mesyuarat · Hebahan (was NoMe) · Papan Notis · Hab Templat · e-OPR · Arkib (was e-Arkib) · Panel Pentadbir · Tetapan & Akses (was Pengurusan).
-Only display names changed; routes (`/workspace/nome`, `/e-arkib`, `/pengurusan`), sheet names and module codes M01–M08 are unchanged, so old links still work.
+## Module names, addresses and codes (owner-approved, 2026-12)
+| Code | Name | Address |
+|---|---|---|
+| M01 | e-Surat | `/workspace/e-surat` |
+| M02 | e-Mesyuarat | `/workspace/e-mesyuarat` |
+| M03 | Hebahan (was NoMe; English "Announcements") | `/workspace/hebahan` |
+| M04 | Hab Templat (was Templat; public page too, `/hab-templat`) | `/workspace/hab-templat` |
+| M05 | e-OPR | `/workspace/e-opr` |
+| M06 | Arkib (was e-Arkib) | `/workspace/arkib` |
+| M07 | Panel Pentadbir | `/workspace/panel` |
+| M08 | Tetapan & Akses (was Pengurusan) | `/workspace/tetapan-akses` |
+Portal Saya (`/workspace/portal-saya`) and Papan Notis are pages, not coded modules. Old addresses redirect (`LegacyRedirect`). Visibility settings are `vis_ws_hebahan`,
+`vis_ws_hab_templat`, `vis_ws_arkib`, `vis_pub_hab_templat`; the old keys are still read as a fallback (`LEGACY_KEY` in `backend/src/settings.ts`).
+Delegated area keys (`nome.prepare`, `nome.send`) and sheet tab names are unchanged on purpose: they are stored data. Drive folders are now "Arkib" and "Hab Templat"
+(existing files stay where they are; new files go to the new folders).
 
 ## Working method
 1. Inspect before changing. 2. Propose the smallest safe step. 3. Implement only the agreed phase.

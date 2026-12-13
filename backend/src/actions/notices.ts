@@ -93,12 +93,12 @@ const canSend = (a: Actor | null) => hasArea(a, 'nome.send')
 
 function requirePrepare(ctx: HandlerContext): Actor {
   const a = requireActor(ctx)
-  if (!canPrepare(a)) throw forbidden('Anda tidak diberi kuasa menyediakan NoMe.')
+  if (!canPrepare(a)) throw forbidden('Anda tidak diberi kuasa menyediakan Hebahan.')
   return a
 }
 function requireSend(ctx: HandlerContext): Actor {
   const a = requireActor(ctx)
-  if (!canSend(a)) throw forbidden('Anda tidak diberi kuasa menghantar NoMe.')
+  if (!canSend(a)) throw forbidden('Anda tidak diberi kuasa menghantar Hebahan.')
   return a
 }
 

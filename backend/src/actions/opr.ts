@@ -242,7 +242,7 @@ export const oprHandlers: {
         notify(envOf(ctx), 'opr_decision', ctx.store.get('profiles', r.created_by), { subject: `OPR perlu pembetulan: ${r.title}`, body: `Penyemak meminta pembetulan bagi OPR anda.\n\nCatatan: ${note}`, path: `/workspace/e-opr/${r.id}` })
         return toView(ctx, row)
       }
-      // Approve: render the final PDF first, then file it with metadata in e-Arkib (OPR-08).
+      // Approve: render the final PDF first, then file it with metadata in Arkib (OPR-08).
       const base64 = renderPdf(ctx, r, '')
       const fileName = `OPR-${(r.title || 'laporan').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40)}-v${r.version}.pdf`
       const fileId = ctx.services.files.save('opr', fileName, 'application/pdf', base64)
@@ -267,7 +267,7 @@ export const oprHandlers: {
       })
       const row = ctx.store.update('opr_reports', r.id, { status: 'approved', final_file_id: fileId, approved_by: actor.profile.id, approved_at: now, archive_id: archive.id, reviewed_by: actor.profile.id, review_note: note, updated_at: now })
       ctx.audit('opr.approve', 'opr', r.id, { status: 'submitted' }, { status: 'approved', archive: archive.id })
-      notify(envOf(ctx), 'opr_decision', ctx.store.get('profiles', r.created_by), { subject: `OPR disahkan: ${r.title}`, body: 'OPR anda telah disahkan dan disimpan dalam e-Arkib.', path: `/workspace/e-opr/${r.id}` })
+      notify(envOf(ctx), 'opr_decision', ctx.store.get('profiles', r.created_by), { subject: `OPR disahkan: ${r.title}`, body: 'OPR anda telah disahkan dan disimpan dalam Arkib.', path: `/workspace/e-opr/${r.id}` })
       return toView(ctx, row)
     },
   },

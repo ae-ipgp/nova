@@ -380,7 +380,7 @@ export interface GroupView {
 }
 
 // ---------------------------------------------------------------------------
-// M02 e-Surat
+// M01 e-Surat
 // ---------------------------------------------------------------------------
 
 export interface RefRequestView {
@@ -464,7 +464,7 @@ export interface CorrespondencePayload {
 }
 
 // ---------------------------------------------------------------------------
-// M03 e-Mesyuarat
+// M02 e-Mesyuarat
 // ---------------------------------------------------------------------------
 
 export interface MeetingView {
@@ -562,7 +562,7 @@ export interface MemberOption {
 }
 
 // ---------------------------------------------------------------------------
-// M04 NoMe
+// M03 Hebahan
 // ---------------------------------------------------------------------------
 
 export type NoticeStatus = 'draft' | 'ready' | 'scheduled' | 'sent' | 'partial' | 'failed' | 'cancelled'
@@ -625,7 +625,7 @@ export interface DeliveryRow {
 }
 
 // ---------------------------------------------------------------------------
-// M05 Templat / M06 e-OPR / M07 e-Arkib
+// M04 Hab Templat / M05 e-OPR / M06 Arkib
 // ---------------------------------------------------------------------------
 
 /** A blank in an official template that a person can fill in online (found automatically, reviewed by staff). */
@@ -938,7 +938,7 @@ export interface ActionMap {
   'admin.groups.list': { payload: Empty; result: GroupView[] }
   'admin.groups.save': { payload: { id?: string; name: string; profileIds: string[]; active: boolean }; result: GroupView[] }
 
-  // M02 e-Surat
+  // M01 e-Surat
   'ref.options': { payload: Empty; result: { types: DocumentTypeView[]; categories: string[]; seriesCategories: { code: string; name: string }[]; cannedReplies: string[] } }
   'ref.request.file': { payload: { id: string }; result: DownloadResult }
   'ref.request.list': { payload: { scope: 'mine' | 'all' }; result: RefRequestView[] }
@@ -954,7 +954,7 @@ export interface ActionMap {
   'corr.create': { payload: CorrespondencePayload; result: CorrespondenceEntry }
   'corr.file': { payload: { id: string }; result: DownloadResult }
 
-  // M03 e-Mesyuarat
+  // M02 e-Mesyuarat
   'mtg.members': { payload: Empty; result: MemberOption[] }
   'mtg.list': { payload: Empty; result: MeetingView[] }
   'mtg.get': { payload: { id: string }; result: MeetingDetail }
@@ -976,7 +976,7 @@ export interface ActionMap {
   }
   'mtg.summary': { payload: Empty; result: AttendanceSummaryRow[] }
 
-  // M04 NoMe
+  // M03 Hebahan
   'notice.list': { payload: Empty; result: NoticeView[] }
   'notice.get': { payload: { id: string }; result: NoticeView }
   'notice.save': { payload: NoticePayload; result: NoticeView }
@@ -988,7 +988,7 @@ export interface ActionMap {
   'notice.cancel': { payload: { id: string }; result: NoticeView }
   'notice.deliveries': { payload: { id: string }; result: DeliveryRow[] }
 
-  // M05 / M06 / M07
+  // M04 / M05 / M06
   'tpl.list': { payload: Empty; result: TemplateView[] }
   'tpl.save': { payload: TemplatePayload; result: TemplateView }
   'tpl.archive': { payload: { id: string; archived: boolean }; result: TemplateView }

@@ -22,7 +22,7 @@ export function HebahanPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t('M04 · Hebahan')}
+        eyebrow={t('M03 · Hebahan')}
         title={t('Hebahan')}
         description={t('Sediakan, semak dan hantar notis e-mel rasmi kepada ahli.')}
         actions={canPrepare && <Link to="baru" className={buttonVariants()}><Plus />{t('Notis baharu')}</Link>}

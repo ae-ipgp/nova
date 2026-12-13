@@ -20,7 +20,7 @@ export function OprListPage() {
   const q = useGatewayQuery('opr.list', { scope })
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M06 · e-OPR')} title={t('e-OPR')} description={t('Laporan program satu halaman: bina, pratonton A4, hantar untuk pengesahan dan eksport PDF.')} actions={<Link to="baru" className={buttonVariants()}><Plus />{t('OPR baharu')}</Link>} />
+      <PageHeader eyebrow={t('M05 · e-OPR')} title={t('e-OPR')} description={t('Laporan program satu halaman: bina, pratonton A4, hantar untuk pengesahan dan eksport PDF.')} actions={<Link to="baru" className={buttonVariants()}><Plus />{t('OPR baharu')}</Link>} />
       {staff && <FilterChips label={t('Skop')} value={scope} onChange={setScope} options={[{ value: 'mine', label: t('OPR saya') }, { value: 'all', label: t('Semua OPR') }]} />}
       <Card className="overflow-hidden">
         <QueryState query={q} empty={{ icon: FileText, pose: 'writing', title: t('Belum ada OPR'), description: t('Mulakan laporan program pertama anda. Draf disimpan secara automatik.') }}>

@@ -59,7 +59,7 @@ export function BoardPage() {
   useMarkRead(scope === 'board' ? (q.data ?? []).map((a) => a.id) : [])
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M01 · Papan Notis')} title={t('Papan Notis')} description={t('Notis dan pengumuman untuk ahli. Pengumuman bertanda Awam turut dipaparkan di laman awam.')} actions={staff && <Button onClick={() => setEditing('new')}><Plus />{t('Tulis notis')}</Button>} />
+      <PageHeader eyebrow={t('M07 · Papan Notis')} title={t('Papan Notis')} description={t('Notis dan pengumuman untuk ahli. Pengumuman bertanda Awam turut dipaparkan di laman awam.')} actions={staff && <Button onClick={() => setEditing('new')}><Plus />{t('Tulis notis')}</Button>} />
       {staff && <FilterChips label={t('Paparan')} value={scope} onChange={setScope} options={[{ value: 'board', label: t('Papan') }, { value: 'manage', label: t('Urus semua') }]} />}
       <QueryState query={q} empty={{ icon: Megaphone, pose: 'sleeping', title: t('Papan notis kosong'), description: t('Tiada notis aktif buat masa ini.') }}>
         {(rows) => <ul className="grid gap-4 lg:grid-cols-2">{rows.map((a) => <li key={a.id}><AnnouncementCard a={a} onEdit={scope === 'manage' ? () => setEditing(a) : undefined} /></li>)}</ul>}

@@ -27,8 +27,8 @@ export const AREAS = ['nome.prepare', 'nome.send', 'opr.approve', 'templates.man
 export type Area = (typeof AREAS)[number]
 
 export const AREA_LABELS: Record<Area, string> = {
-  'nome.prepare': 'Sediakan NoMe',
-  'nome.send': 'Hantar NoMe',
+  'nome.prepare': 'Sediakan Hebahan',
+  'nome.send': 'Hantar Hebahan',
   'opr.approve': 'Sahkan OPR',
   'templates.manage': 'Urus templat',
   'meetings.verify': 'Sahkan kehadiran',
@@ -53,8 +53,8 @@ export const VISIBILITY_STATES = ['published', 'soon', 'locked', 'hidden'] as co
 export type VisibilityState = (typeof VISIBILITY_STATES)[number]
 export const VISIBILITY_STATE_LABELS: Record<VisibilityState, string> = { published: 'Diterbitkan', soon: 'Akan datang', locked: 'Dikunci', hidden: 'Disembunyikan' }
 
-export const PUBLIC_PAGE_KEYS = ['organisasi', 'kehadiran', 'pengumuman', 'templat', 'arkib', 'semak'] as const
-export const WORKSPACE_PAGE_KEYS = ['e_surat', 'e_mesyuarat', 'nome', 'templat', 'e_opr', 'e_arkib', 'papan_notis'] as const
+export const PUBLIC_PAGE_KEYS = ['organisasi', 'kehadiran', 'pengumuman', 'hab_templat', 'arkib', 'semak'] as const
+export const WORKSPACE_PAGE_KEYS = ['e_surat', 'e_mesyuarat', 'hebahan', 'hab_templat', 'e_opr', 'arkib', 'papan_notis'] as const
 
 export const SESSION_STATUSES = ['planned', 'active', 'archived'] as const
 export type SessionStatus = (typeof SESSION_STATUSES)[number]

@@ -127,7 +127,7 @@ export function PublicTemplatesPage() {
   const q = usePublic('public.templates')
   const download = useDownload()
   return (
-    <PublicPage id="templates" eyebrowMs="Pusat Templat" titleMs="Templat dokumen awam" descriptionMs="Templat yang boleh dimuat turun. Semak setiap templat sebelum menggunakannya.">
+    <PublicPage id="templates" eyebrowMs="Hab Templat" titleMs="Templat dokumen awam" descriptionMs="Templat yang boleh dimuat turun. Semak setiap templat sebelum menggunakannya.">
       <PublicState query={q} isEmpty={(d) => d.length === 0} empty={{ icon: FileStack, pose: 'book', title: t('Belum ada templat awam'), description: t('Templat rasmi akan disenaraikan selepas diluluskan.') }}>
         {(rows) => (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

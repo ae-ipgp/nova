@@ -18,7 +18,7 @@ describe('module registry', () => {
 
   it('carries the blueprint §07 requirements plus the agreed extensions (NTB-01, LTR-11, LTR-12)', () => {
     const counts = Object.fromEntries(MODULES.map((m) => [m.code, m.requirements.length]))
-    expect(counts).toEqual({ M01: 8, M02: 12, M03: 10, M04: 9, M05: 7, M06: 8, M07: 8, M08: 9 })
+    expect(counts).toEqual({ M07: 8, M01: 12, M02: 10, M03: 9, M04: 7, M05: 8, M06: 8, M08: 9 })
   })
 
   it('never shows workspace modules to public visitors', () => {
@@ -31,7 +31,7 @@ describe('module registry', () => {
   })
 
   it('does not show content modules (e-Surat, NoMe) to System Administrator', () => {
-    for (const code of ['M02', 'M04'] as const) {
+    for (const code of ['M01', 'M03'] as const) {
       expect(MODULES.find((m) => m.code === code)!.navRoles).not.toContain('system_admin')
     }
   })

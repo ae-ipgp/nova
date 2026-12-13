@@ -164,7 +164,7 @@ export function keepAlive(): void {
 }
 
 /**
- * Launch content: clearly labelled DEMO records (announcements, templates, archive, meetings, NoMe drafts, e-OPR…) so no page
+ * Launch content: clearly labelled DEMO records (announcements, templates, archive, meetings, Hebahan drafts, e-OPR…) so no page
  * opens blank. Run once from the editor after bootstrap(). Sends nothing and issues no reference number; safe to run twice.
  */
 export function seedLaunchContent(): void {

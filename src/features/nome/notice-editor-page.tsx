@@ -27,7 +27,7 @@ export function NoticeEditorPage() {
   const q = useGatewayQuery('notice.get', { id }, { enabled: !isNew })
   return (
     <div className="space-y-4">
-      <Link to="/workspace/nome" className="inline-flex items-center gap-1 text-caption font-medium text-link hover:underline">
+      <Link to="/workspace/hebahan" className="inline-flex items-center gap-1 text-caption font-medium text-link hover:underline">
         <ArrowLeft className="size-4" aria-hidden />
         {t('Semua notis')}
       </Link>
@@ -70,7 +70,7 @@ function Editor({ notice }: { notice?: NoticeView }) {
     setError(null)
     save.mutate(
       { id: notice?.id, type, subject, body, eventAt: eventAt ? fromLocalInput(eventAt) : undefined, location, link, meetingId: meetingId || undefined, recipientSpec: spec, scheduledAt: scheduledAt ? fromLocalInput(scheduledAt) : undefined },
-      { onSuccess: (n) => (toast.success(t('Draf disimpan.')), navigate(`/workspace/nome/${n.id}`, { replace: true })) },
+      { onSuccess: (n) => (toast.success(t('Draf disimpan.')), navigate(`/workspace/hebahan/${n.id}`, { replace: true })) },
     )
   }
 

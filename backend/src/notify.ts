@@ -16,7 +16,7 @@ export interface NotifyEnv {
   uuid(): string
 }
 
-/** Keep some of the daily quota for NoMe notices. */
+/** Keep some of the daily quota for Hebahan notices. */
 const QUOTA_RESERVE = 25
 
 export const envOf = (ctx: HandlerContext): NotifyEnv => ({ store: ctx.store, services: ctx.services, now: ctx.now, uuid: ctx.uuid })

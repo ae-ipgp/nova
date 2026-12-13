@@ -20,7 +20,7 @@ export interface Requirement {
 }
 
 export interface ModuleDefinition {
-  /** Blueprint module code, e.g. M02. */
+  /** Blueprint module code, e.g. M01. */
   code: `M0${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`
   /** URL segment under /workspace (empty for the dashboard index). */
   slug: string
@@ -43,9 +43,9 @@ const INTERNAL: readonly RoleKey[] = ['member', 'secretariat', 'suak', 'system_a
  * The eight NoVA modules (Blueprint §02, requirements §07).
  * This list drives the sidebar, routes and Phase placeholders.
  */
-export const MODULES: readonly ModuleDefinition[] = [
+const MODULE_LIST: readonly ModuleDefinition[] = [
   {
-    code: 'M01',
+    code: 'M07',
     slug: 'panel',
     name: 'Panel Pentadbir',
     summary: 'Ringkasan operasi, kelulusan dan pengurusan kandungan laman.',
@@ -64,7 +64,7 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M02',
+    code: 'M01',
     slug: 'e-surat',
     name: 'e-Surat',
     summary: 'Permohonan nombor rujukan, daftar surat masuk/keluar dan status.',
@@ -87,7 +87,7 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M03',
+    code: 'M02',
     slug: 'e-mesyuarat',
     name: 'e-Mesyuarat',
     summary: 'Jadual, agenda, minit, kehadiran, keputusan dan tindakan.',
@@ -108,8 +108,8 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M04',
-    slug: 'nome',
+    code: 'M03',
+    slug: 'hebahan',
     name: 'Hebahan',
     summary: 'Penyediaan, semakan dan penghantaran notis melalui e-mel.',
     icon: Send,
@@ -128,8 +128,8 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M05',
-    slug: 'templat',
+    code: 'M04',
+    slug: 'hab-templat',
     name: 'Hab Templat',
     summary: 'Pusat templat dokumen terkawal dan muat turun.',
     icon: FileStack,
@@ -146,7 +146,7 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M06',
+    code: 'M05',
     slug: 'e-opr',
     name: 'e-OPR',
     summary: 'Pembinaan, pratonton, pengesahan dan eksport laporan program.',
@@ -165,8 +165,8 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
   {
-    code: 'M07',
-    slug: 'e-arkib',
+    code: 'M06',
+    slug: 'arkib',
     name: 'Arkib',
     summary: 'Carian, penyimpanan dan pengambilan dokumen.',
     icon: Archive,
@@ -185,7 +185,7 @@ export const MODULES: readonly ModuleDefinition[] = [
   },
   {
     code: 'M08',
-    slug: 'pengurusan',
+    slug: 'tetapan-akses',
     name: 'Tetapan & Akses',
     summary: 'Pengguna, peranan, konfigurasi, kelulusan dan audit.',
     icon: ShieldCheck,
@@ -204,6 +204,9 @@ export const MODULES: readonly ModuleDefinition[] = [
     ],
   },
 ] as const
+
+/** In code order (M01 e-Surat … M08 Tetapan & Akses). */
+export const MODULES: readonly ModuleDefinition[] = [...MODULE_LIST].sort((a, b) => a.code.localeCompare(b.code))
 
 export function workspacePath(module: Pick<ModuleDefinition, 'slug'>): string {
   return module.slug ? `/workspace/${module.slug}` : '/workspace'

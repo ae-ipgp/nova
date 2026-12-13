@@ -15,10 +15,10 @@ import { cn } from '@/lib/cn'
 const GROUP_LABEL: Record<string, string> = {
   'e-surat': 'e-Surat',
   'e-mesyuarat': 'e-Mesyuarat',
-  nome: 'Hebahan',
-  templat: 'Templat',
+  hebahan: 'Hebahan',
+  'hab-templat': 'Hab Templat',
   opr: 'e-OPR',
-  'e-arkib': 'Arkib',
+  'arkib-dalaman': 'Arkib',
   'papan-notis': 'Papan Notis',
   pengguna: 'Pengguna',
   pengumuman: 'Pengumuman',

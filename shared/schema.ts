@@ -70,7 +70,7 @@ export const SHEETS = [
     unique: [['session_id', 'profile_id']],
   },
 
-  // M02 e-Surat ------------------------------------------------------------
+  // M01 e-Surat ------------------------------------------------------------
   {
     name: 'reference_series',
     workbook: 'data',
@@ -106,7 +106,7 @@ export const SHEETS = [
     columns: [...ROW, 'session_id', 'direction', 'reference_id', 'subject', 'sender', 'recipient', 'letter_date', 'drive_file_id', 'file_name', 'mime_type', 'note'],
   },
 
-  // M03 e-Mesyuarat ----------------------------------------------------------
+  // M02 e-Mesyuarat ----------------------------------------------------------
   {
     name: 'meetings',
     workbook: 'data',
@@ -145,7 +145,7 @@ export const SHEETS = [
     columns: [...ROW, 'meeting_id', 'description', 'owner_id', 'due_date', 'status', 'last_reminded_on'],
   },
 
-  // M04 NoMe ---------------------------------------------------------------
+  // M03 Hebahan ---------------------------------------------------------------
   {
     name: 'notices',
     workbook: 'data',
@@ -177,7 +177,7 @@ export const SHEETS = [
     columns: ['id', 'notice_id', 'recipient_id', 'event_type', 'detail', 'occurred_at'],
   },
 
-  // M05–M07 Documents --------------------------------------------------------
+  // M04–M06 Documents --------------------------------------------------------
   {
     name: 'templates',
     workbook: 'data',
@@ -290,9 +290,9 @@ export function getSheetDef(name: SheetName): SheetDef {
 export const DRIVE_FOLDERS = {
   surat: 'e-Surat',
   mesyuarat: 'e-Mesyuarat',
-  templat: 'Templat',
+  templat: 'Hab Templat',
   opr: 'e-OPR',
-  arkib: 'e-Arkib',
+  arkib: 'Arkib',
   /** Only copies of PUBLISHED documents live here, shared "anyone with link — view". */
   awam: 'Awam (diterbitkan)',
   sandaran: 'Sandaran',

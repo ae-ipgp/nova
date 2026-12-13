@@ -22,7 +22,7 @@ export const PUBLIC_NAV: readonly NavLink[] = [
   { to: '/organisasi', label: 'Organisasi' },
   { to: '/kehadiran', label: 'Kehadiran' },
   { to: '/pengumuman', label: 'Pengumuman' },
-  { to: '/templat', label: 'Templat' },
+  { to: '/hab-templat', label: 'Hab Templat' },
   { to: '/arkib', label: 'Arkib Awam' },
   { to: '/semak', label: 'Semak Keaslian' },
 ]

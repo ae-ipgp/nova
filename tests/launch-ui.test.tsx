@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Crumbs } from '@/components/ui/crumbs'
 import { PosterCard, isRecent } from '@/components/ui/poster-card'
 import { Words } from '@/components/ui/words'
@@ -93,5 +93,18 @@ describe('public pages', () => {
   it('opens the full search page', () => {
     renderRoute('/carian')
     expect(screen.getByRole('searchbox', { name: 'Kata carian' })).toBeInTheDocument()
+  })
+})
+
+describe('renamed modules keep old addresses working', () => {
+  it.each([
+    ['/workspace/nome', '/workspace/hebahan'],
+    ['/workspace/e-arkib', '/workspace/arkib'],
+    ['/workspace/templat/t1/isi', '/workspace/hab-templat/t1/isi'],
+    ['/workspace/pengurusan/pengguna?q=a', '/workspace/tetapan-akses/pengguna?q=a'],
+    ['/templat', '/hab-templat'],
+  ])('%s goes to %s', async (from, to) => {
+    const { router } = renderRoute(from)
+    await vi.waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe(to))
   })
 })

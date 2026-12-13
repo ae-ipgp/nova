@@ -208,13 +208,13 @@ describe('device notifications', () => {
 describe('reference categories (UX)', () => {
   it('lets the vice manage reference numbers only with the delegated area', async () => {
     const withArea = liveAuth({ status: 'signed_in', me: me({ roles: ['secretariat'], areas: ['series.manage'] }) })
-    await renderReady('/workspace/pengurusan/nombor', withArea)
+    await renderReady('/workspace/tetapan-akses/nombor', withArea)
     expect(await screen.findByRole('heading', { name: 'Siri nombor rujukan' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Pengguna' })).toBeNull()
   })
 
   it('keeps a secretariat member without the area out', async () => {
-    await renderReady('/workspace/pengurusan/nombor', signedInAs('secretariat'))
+    await renderReady('/workspace/tetapan-akses/nombor', signedInAs('secretariat'))
     expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 })

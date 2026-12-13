@@ -10,7 +10,7 @@ export default {
   'Sebab {name} (peribadi)': 'Reason for {name} (private)',
   'Sebelum': 'Before',
   'Sedia dihantar': 'Ready to send',
-  'Sediakan NoMe': 'Prepare NoMe',
+  'Sediakan NoMe': 'Prepare Announcements',
   'Sediakan, semak dan hantar notis e-mel rasmi kepada ahli.': 'Prepare, review and send official e-mail notices to members.',
   'Sejarah': 'History',
   'Sekretariat': 'Secretariat',

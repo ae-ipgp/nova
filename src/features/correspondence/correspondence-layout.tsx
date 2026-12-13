@@ -10,7 +10,7 @@ export function CorrespondenceLayout() {
   const items = [{ to: '/workspace/e-surat', label: t('Permohonan'), end: true }, ...(staff ? [{ to: '/workspace/e-surat/daftar', label: t('Daftar nombor') }, { to: '/workspace/e-surat/surat', label: t('Surat masuk & keluar') }] : [])]
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M02 · e-Surat')} title={t('e-Surat')} description={t('Permohonan nombor rujukan, kelulusan SUAK dan daftar persuratan.')} />
+      <PageHeader eyebrow={t('M01 · e-Surat')} title={t('e-Surat')} description={t('Permohonan nombor rujukan, kelulusan SUAK dan daftar persuratan.')} />
       <SubNav label={t('Seksyen e-Surat')} items={items} />
       <Outlet />
     </div>

@@ -35,11 +35,11 @@ function useItems(): Item[] {
   const { isListed } = useVisibility()
   const seriesArea = state.status === 'signed_in' && state.me.areas.includes('series.manage')
   return useMemo(() => {
-    const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles) || (m.slug === 'pengurusan' && seriesArea)).map((m) => ({
+    const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles) || (m.slug === 'tetapan-akses' && seriesArea)).map((m) => ({
       to: workspacePath(m),
       label: m.name,
       icon: m.icon,
-      vis: m.slug && m.slug !== 'pengurusan' ? wsKey(m.slug) : undefined,
+      vis: m.slug && m.slug !== 'tetapan-akses' ? wsKey(m.slug) : undefined,
     }))
     const board = boardPage()
     const home: Item = { to: '/workspace', label: t('Ruang Kerja'), icon: Home, end: true }
@@ -61,10 +61,10 @@ export function WorkspaceLayout() {
   const { pathname } = useLocation()
 
   const slug = pathname.replace(/^\/workspace\/?/, '').split('/')[0] ?? ''
-  const gateKey = slug && slug !== 'pengurusan' ? wsKey(slug) : null
+  const gateKey = slug && slug !== 'tetapan-akses' ? wsKey(slug) : null
   const searchPages = pages.filter((p) => {
     const s = p.to.replace(/^\/workspace\/?/, '').split('/')[0] ?? ''
-    return !s || s === 'pengurusan' || isListed('ws', wsKey(s))
+    return !s || s === 'tetapan-akses' || isListed('ws', wsKey(s))
   })
 
   return (
@@ -157,7 +157,7 @@ function Dock({ items, onMenu }: { items: Item[]; onMenu: () => void }) {
 
 function MenuSheet({ items, onClose }: { items: Item[]; onClose: () => void }) {
   const { roles } = useAuth()
-  const admin = allWorkspacePages(roles).filter((p) => p.to.startsWith('/workspace/pengurusan/'))
+  const admin = allWorkspacePages(roles).filter((p) => p.to.startsWith('/workspace/tetapan-akses/'))
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)

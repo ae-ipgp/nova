@@ -32,15 +32,15 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
   const admin: NavPage[] = []
   if (has(roles, ['suak'])) {
     admin.push(
-      { to: '/workspace/pengurusan/pengguna', label: t('Pengguna'), icon: Users, keywords: 'users peranan roles akaun' },
-      { to: '/workspace/pengurusan/sesi', label: t('Sesi JPP'), icon: Building2, keywords: 'session legasi' },
-      { to: '/workspace/pengurusan/nombor', label: t('Nombor rujukan'), icon: Hash, keywords: 'reference series format' },
-      { to: '/workspace/pengurusan/dokumen', label: t('Jenis dokumen'), icon: FileClock, keywords: 'surat sijil templat jana letter certificate' },
-      { to: '/workspace/pengurusan/kumpulan', label: t('Kumpulan penerima'), icon: KeyRound, keywords: 'groups nome' },
-      { to: '/workspace/pengurusan/tetapan', label: t('Tetapan'), icon: Settings2, keywords: 'settings logo favicon jenama brand warna visibility halaman' },
+      { to: '/workspace/tetapan-akses/pengguna', label: t('Pengguna'), icon: Users, keywords: 'users peranan roles akaun' },
+      { to: '/workspace/tetapan-akses/sesi', label: t('Sesi JPP'), icon: Building2, keywords: 'session legasi' },
+      { to: '/workspace/tetapan-akses/nombor', label: t('Nombor rujukan'), icon: Hash, keywords: 'reference series format' },
+      { to: '/workspace/tetapan-akses/dokumen', label: t('Jenis dokumen'), icon: FileClock, keywords: 'surat sijil templat jana letter certificate' },
+      { to: '/workspace/tetapan-akses/kumpulan', label: t('Kumpulan penerima'), icon: KeyRound, keywords: 'groups nome' },
+      { to: '/workspace/tetapan-akses/tetapan', label: t('Tetapan'), icon: Settings2, keywords: 'settings logo favicon jenama brand warna visibility halaman' },
     )
   }
-  if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/pengurusan/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
+  if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/tetapan-akses/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
   return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage()] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
 }
 

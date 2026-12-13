@@ -74,24 +74,24 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
       if (hasArea(actor, 'nome.prepare') || hasArea(actor, 'nome.send')) {
         out.push(
           ...group(
-            'nome',
+            'hebahan',
             terms,
             store
               .all('notices')
               .filter((n) => matches(terms, n.subject, n.body))
-              .map((n) => ({ id: n.id, title: n.subject, subtitle: n.status, href: `/workspace/nome/${n.id}` })),
+              .map((n) => ({ id: n.id, title: n.subject, subtitle: n.status, href: `/workspace/hebahan/${n.id}` })),
           ),
         )
       }
 
       out.push(
         ...group(
-          'templat',
+          'hab-templat',
           terms,
           store
             .all('templates')
             .filter((t) => (t.status !== 'archived' || hasArea(actor, 'templates.manage')) && matches(terms, t.title, t.description, t.category))
-            .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: `/workspace/templat?q=${encodeURIComponent(t.title)}` })),
+            .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: `/workspace/hab-templat?q=${encodeURIComponent(t.title)}` })),
         ),
       )
 
@@ -108,12 +108,12 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
 
       out.push(
         ...group(
-          'e-arkib',
+          'arkib-dalaman',
           terms,
           store
             .all('archive_documents')
             .filter((d: Row) => canRead(ctx, d) && (d.status || 'active') === 'active' && matches(terms, d.title, d.reference_number, d.category, d.description))
-            .map((d) => ({ id: d.id, title: d.title, subtitle: [d.reference_number, d.category].filter(Boolean).join(' · '), href: `/workspace/e-arkib?q=${encodeURIComponent(d.title)}` })),
+            .map((d) => ({ id: d.id, title: d.title, subtitle: [d.reference_number, d.category].filter(Boolean).join(' · '), href: `/workspace/arkib?q=${encodeURIComponent(d.title)}` })),
         ),
       )
 
@@ -137,7 +137,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
             store
               .all('profiles')
               .filter((p) => matches(terms, p.full_name, p.email))
-              .map((p) => ({ id: p.id, title: p.full_name, subtitle: p.email, href: `/workspace/pengurusan/pengguna?q=${encodeURIComponent(p.email)}` })),
+              .map((p) => ({ id: p.id, title: p.full_name, subtitle: p.email, href: `/workspace/tetapan-akses/pengguna?q=${encodeURIComponent(p.email)}` })),
           ),
         )
       }
@@ -162,12 +162,12 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
             .map((a) => ({ id: a.id, title: a.title, subtitle: [SHORT(a.body, 70), a.file_name].filter(Boolean).join(' · '), href: '/pengumuman' })),
         ),
         ...group(
-          'templat',
+          'hab-templat',
           terms,
           store
             .all('templates')
             .filter((t) => t.access_level === 'public' && t.status !== 'archived' && matches(terms, t.title, t.description))
-            .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: '/templat' })),
+            .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: '/hab-templat' })),
         ),
         ...group(
           'arkib',

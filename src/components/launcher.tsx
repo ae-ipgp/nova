@@ -17,7 +17,7 @@ interface Task {
 
 const TASKS: Task[] = [
   { icon: Mail, title: 'Mohon nombor rujukan', text: 'Muat naik surat anda untuk kelulusan SUAK.', to: '/workspace/e-surat', member: true },
-  { icon: FileStack, title: 'Isi atau muat turun templat', text: 'Borang rasmi, diisi terus dalam talian.', to: '/templat' },
+  { icon: FileStack, title: 'Isi atau muat turun templat', text: 'Borang rasmi, diisi terus dalam talian.', to: '/hab-templat' },
   { icon: UserRound, title: 'Jejak permohonan saya', text: 'Lihat setiap langkah dan nilai perkhidmatan.', to: '/workspace/portal-saya', member: true },
   { icon: BadgeCheck, title: 'Semak keaslian surat', text: 'Pastikan nombor rujukan itu sah.', to: '/semak' },
   { icon: Megaphone, title: 'Baca pengumuman', text: 'Notis dan poster terkini JPP.', to: '/pengumuman' },

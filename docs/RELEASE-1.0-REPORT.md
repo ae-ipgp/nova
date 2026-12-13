@@ -63,13 +63,13 @@ Mailing-list headers and a separate sender domain (HiPER §17B) were **not** add
 
 | Area | Built |
 |---|---|
-| M01 Dashboard + **Papan Notis** | Role-aware KPIs, next meeting, my open actions, board, quick actions, activity feed. Board for members; SUAK publishes public notices to Pengumuman. *(Papan Notis is an agreed extension, NTB-01.)* |
-| M02 e-Surat + **letters/certificates** | Requests with temporary IDs, SUAK-only approval that issues one unique number under the lock, reject with reason, void (kept, never reused), register + CSV, correspondence register, **PDF letters and certificates from templates SUAK controls** (LTR-11), public authenticity check `/semak` (LTR-12). |
-| M03 e-Mesyuarat | Meetings, invitations with frozen snapshots, attendance with delegated verification, audited corrections, exemptions, rate with explicit denominator, agenda, versioned minutes with SUAK approval, actions with owners, attendance summary + CSV. |
-| M04 NoMe | Composer, recipient selection (all/role/bureau/saved group/individual), preview, delegated prepare/send, confirm-count guard, quota check, one escaped copy per person, per-recipient retry, scheduling, delivery report. |
-| M05 Templat | Catalogue, categories, upload with versions, access level, archive, download; public templates. |
-| M06 e-OPR | 8-step wizard, local autosave, photo shrinking, live A4 preview identical to the PDF, 3 styles, versions, review (approve/revise), final PDF filed in e-Arkib. |
-| M07 e-Arkib | Search + filters, private by default, member/staff visibility, public publication as a **separate copy**, archive instead of delete, metadata CSV. |
+| M07 Dashboard + **Papan Notis** | Role-aware KPIs, next meeting, my open actions, board, quick actions, activity feed. Board for members; SUAK publishes public notices to Pengumuman. *(Papan Notis is an agreed extension, NTB-01.)* |
+| M01 e-Surat + **letters/certificates** | Requests with temporary IDs, SUAK-only approval that issues one unique number under the lock, reject with reason, void (kept, never reused), register + CSV, correspondence register, **PDF letters and certificates from templates SUAK controls** (LTR-11), public authenticity check `/semak` (LTR-12). |
+| M02 e-Mesyuarat | Meetings, invitations with frozen snapshots, attendance with delegated verification, audited corrections, exemptions, rate with explicit denominator, agenda, versioned minutes with SUAK approval, actions with owners, attendance summary + CSV. |
+| M03 NoMe | Composer, recipient selection (all/role/bureau/saved group/individual), preview, delegated prepare/send, confirm-count guard, quota check, one escaped copy per person, per-recipient retry, scheduling, delivery report. |
+| M04 Templat | Catalogue, categories, upload with versions, access level, archive, download; public templates. |
+| M05 e-OPR | 8-step wizard, local autosave, photo shrinking, live A4 preview identical to the PDF, 3 styles, versions, review (approve/revise), final PDF filed in e-Arkib. |
+| M06 e-Arkib | Search + filters, private by default, member/staff visibility, public publication as a **separate copy**, archive instead of delete, metadata CSV. |
 | M08 Pengurusan | Users, roles, **delegated areas**, membership + public-listing opt-in, sessions, **reference series**, **document types**, recipient groups, **Tetapan**, **audit viewer**, maintenance mode. |
 | Public portal | Landing with live data, Mengenai (leaders who opted in), Kehadiran (aggregate by default), Pengumuman, Templat, Arkib, Semak Keaslian, Privasi (shows "Belum ditetapkan" until SUAK sets text), footer contacts, maintenance banner. |
 | Mascot | "Nuri": 19 pose slots + 8 expressions, static PNG, graceful fallback, FAQ help bubble (prepared answers, no AI). Images to be added: [`MASCOT.md`](MASCOT.md). |

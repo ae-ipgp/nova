@@ -87,7 +87,7 @@ function Detail({ d }: { d: MeetingDetail }) {
               <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
                 {t('Sunting')}
               </Button>
-              <Link to={`/workspace/nome/baru?meeting=${m.id}`} className="inline-flex h-8 items-center gap-2 rounded-input border border-line bg-paper px-3 text-caption font-medium text-heading hover:border-blue hover:text-link">
+              <Link to={`/workspace/hebahan/baru?meeting=${m.id}`} className="inline-flex h-8 items-center gap-2 rounded-input border border-line bg-paper px-3 text-caption font-medium text-heading hover:border-blue hover:text-link">
                 <Send className="size-4" aria-hidden />
                 {t('Hantar notis')}
               </Link>

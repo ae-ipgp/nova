@@ -9,7 +9,7 @@ export const PUBLIC_PAGE_OF_PATH: Record<string, string> = {
   '/organisasi': 'organisasi',
   '/kehadiran': 'kehadiran',
   '/pengumuman': 'pengumuman',
-  '/templat': 'templat',
+  '/hab-templat': 'hab_templat',
   '/arkib': 'arkib',
   '/semak': 'semak',
 }

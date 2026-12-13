@@ -14,7 +14,7 @@ describe('public portal', () => {
   it.each([
     ['/kehadiran', 'Rekod kehadiran mesyuarat'],
     ['/pengumuman', 'Notis awam & makluman rasmi'],
-    ['/templat', 'Templat dokumen awam'],
+    ['/hab-templat', 'Templat dokumen awam'],
     ['/arkib', 'Dokumen yang diluluskan untuk penerbitan'],
   ])('renders %s', (path, heading) => {
     renderRoute(path)

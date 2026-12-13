@@ -41,7 +41,7 @@ src/
   components/
     brand/         Logo, Monogram, HeroVisual
     ui/            Button, StatusBadge, Card, EmptyState, Skeleton, PageHeader, Eyebrow
-  config/          modules.ts (M01–M08 + requirement IDs), site.ts (identity, public nav)
+  config/          modules.ts (M07–M08 + requirement IDs), site.ts (identity, public nav)
   features/
     public/        landing + public portal pages
     auth/          login (UI only)
@@ -74,12 +74,12 @@ empty feature folders are committed.
 | `/arkib`                   | Public     | Public archive — empty state           | 4 |
 | `/log-masuk`               | Auth       | Login form, **disabled**               | 1 |
 | `/workspace`               | Workspace  | Dashboard shell, KPI strip without data | 1–2 |
-| `/workspace/e-surat`       | Workspace  | M02 placeholder + LTR-01…10            | 2 |
-| `/workspace/e-mesyuarat`   | Workspace  | M03 placeholder + MTG-01…10            | 2 |
-| `/workspace/nome`          | Workspace  | M04 placeholder + NME-01…09            | 2 |
-| `/workspace/templat`       | Workspace  | M05 placeholder + TPL-01…07            | 3 |
-| `/workspace/e-opr`         | Workspace  | M06 placeholder + OPR-01…08            | 3 |
-| `/workspace/e-arkib`       | Workspace  | M07 placeholder + ARC-01…08            | 3 |
+| `/workspace/e-surat`       | Workspace  | M01 placeholder + LTR-01…10            | 2 |
+| `/workspace/e-mesyuarat`   | Workspace  | M02 placeholder + MTG-01…10            | 2 |
+| `/workspace/nome`          | Workspace  | M03 placeholder + NME-01…09            | 2 |
+| `/workspace/templat`       | Workspace  | M04 placeholder + TPL-01…07            | 3 |
+| `/workspace/e-opr`         | Workspace  | M05 placeholder + OPR-01…08            | 3 |
+| `/workspace/e-arkib`       | Workspace  | M06 placeholder + ARC-01…08            | 3 |
 | `/workspace/pengurusan`    | Workspace  | M08 placeholder + ADM-01…09            | 5 |
 
 `src/config/modules.ts` is the single registry for module codes, slugs, names, icons, phase,

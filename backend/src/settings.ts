@@ -65,15 +65,15 @@ export const SETTING_DEFS: SettingDef[] = [
 ]
 
 const PAGE_LABEL: Record<string, string> = {
-  organisasi: 'Organisasi', kehadiran: 'Kehadiran', pengumuman: 'Pengumuman', templat: 'Templat', arkib: 'Arkib Awam', semak: 'Semak Keaslian',
-  e_surat: 'e-Surat', e_mesyuarat: 'e-Mesyuarat', nome: 'NoMe', e_opr: 'e-OPR', e_arkib: 'e-Arkib', papan_notis: 'Papan Notis',
+  organisasi: 'Organisasi', kehadiran: 'Kehadiran', pengumuman: 'Pengumuman', hab_templat: 'Hab Templat', arkib: 'Arkib Awam', semak: 'Semak Keaslian',
+  e_surat: 'e-Surat', e_mesyuarat: 'e-Mesyuarat', hebahan: 'Hebahan', e_opr: 'e-OPR', papan_notis: 'Papan Notis',
 }
 
 /** Page visibility (HiPER): Diterbitkan / Akan datang / Dikunci / Disembunyikan for each page and module. */
 export const visibilityKey = (scope: 'pub' | 'ws', page: string): string => `vis_${scope}_${page}`
 const VISIBILITY_DEFS: SettingDef[] = [
   ...PUBLIC_PAGE_KEYS.map((k) => ({ key: visibilityKey('pub', k), public: true, fallback: 'published', label: `Halaman awam: ${PAGE_LABEL[k]}`, kind: 'select' as const, options: VISIBILITY_STATES, max: 10 })),
-  ...WORKSPACE_PAGE_KEYS.map((k) => ({ key: visibilityKey('ws', k), public: true, fallback: 'published', label: `Modul ruang kerja: ${PAGE_LABEL[k] ?? k}`, kind: 'select' as const, options: VISIBILITY_STATES, max: 10, help: k === 'templat' ? 'Templat dalaman' : undefined })),
+  ...WORKSPACE_PAGE_KEYS.map((k) => ({ key: visibilityKey('ws', k), public: true, fallback: 'published', label: `Modul ruang kerja: ${PAGE_LABEL[k] ?? k}`, kind: 'select' as const, options: VISIBILITY_STATES, max: 10, help: k === 'hab_templat' ? 'Hab Templat dalaman' : undefined })),
 ]
 SETTING_DEFS.push(...VISIBILITY_DEFS)
 
@@ -81,8 +81,11 @@ const DEF_BY_KEY = new Map(SETTING_DEFS.map((d) => [d.key, d]))
 export const isKnownSetting = (key: string): boolean => DEF_BY_KEY.has(key)
 export const settingDef = (key: string): SettingDef | undefined => DEF_BY_KEY.get(key)
 
+/** Visibility settings saved before the module renames keep working: the new key falls back to the old one. */
+const LEGACY_KEY: Record<string, string> = { vis_ws_hebahan: 'vis_ws_nome', vis_ws_hab_templat: 'vis_ws_templat', vis_ws_arkib: 'vis_ws_e_arkib', vis_pub_hab_templat: 'vis_pub_templat' }
+
 export function getSetting(store: TableStore, key: string): string {
-  const row = store.find('system_settings', (r) => r.key === key)
+  const row = store.find('system_settings', (r) => r.key === key) ?? (LEGACY_KEY[key] ? store.find('system_settings', (r) => r.key === LEGACY_KEY[key]) : undefined)
   if (row) {
     try {
       const v = JSON.parse(row.value_json) as unknown

@@ -48,21 +48,21 @@ describe('workspace gate', () => {
 
 describe('role-based navigation and pages (UX layer)', () => {
   it('hides Pengurusan and NoMe from members and blocks direct URLs', async () => {
-    await renderReady('/workspace/pengurusan/pengguna', signedInAs('member'))
+    await renderReady('/workspace/tetapan-akses/pengguna', signedInAs('member'))
     expect(screen.queryByRole('link', { name: 'Pengurusan' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'NoMe' })).toBeNull()
     expect(await screen.findByText('Akses tidak dibenarkan')).toBeInTheDocument()
   })
 
   it('lets the System Administrator see sessions but not users', async () => {
-    const { router } = renderRoute('/workspace/pengurusan', signedInAs('system_admin'))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/pengurusan/sesi'))
+    const { router } = renderRoute('/workspace/tetapan-akses', signedInAs('system_admin'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/tetapan-akses/sesi'))
     expect(screen.queryByRole('link', { name: 'Pengguna' })).toBeNull()
   })
 
   it('takes SUAK to user management', async () => {
-    const { router } = renderRoute('/workspace/pengurusan', signedInAs('suak'))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/pengurusan/pengguna'))
+    const { router } = renderRoute('/workspace/tetapan-akses', signedInAs('suak'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/workspace/tetapan-akses/pengguna'))
   })
 })
 
@@ -70,9 +70,9 @@ describe('login page', () => {
   it('starts DELIMa sign-in and keeps the requested destination', async () => {
     const user = userEvent.setup()
     const auth = liveAuth({ status: 'signed_out' })
-    renderRoute('/log-masuk?next=/workspace/e-arkib', auth)
+    renderRoute('/log-masuk?next=/workspace/arkib', auth)
     await user.click(screen.getByRole('button', { name: /Log masuk dengan DELIMa/ }))
-    expect(auth.signIn).toHaveBeenCalledWith('/workspace/e-arkib')
+    expect(auth.signIn).toHaveBeenCalledWith('/workspace/arkib')
   })
 
   it('ignores off-site destinations', async () => {

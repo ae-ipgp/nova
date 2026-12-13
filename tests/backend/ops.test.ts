@@ -154,7 +154,7 @@ describe('page visibility', () => {
   it('exposes public-page states to the site and validates them', () => {
     const gw = Gateway.withSuak()
     expect(gw.errorCode('admin.settings.set', { values: { vis_pub_arkib: 'bogus' } }, SUAK.id)).toBe('BAD_REQUEST')
-    gw.ok('admin.settings.set', { values: { vis_pub_arkib: 'soon', vis_ws_nome: 'locked' } }, SUAK.id)
+    gw.ok('admin.settings.set', { values: { vis_pub_arkib: 'soon', vis_ws_hebahan: 'locked' } }, SUAK.id)
     const s = gw.ok('site.config', {}).settings
     expect(s.vis_pub_arkib).toBe('soon')
     expect(s.vis_pub_kehadiran).toBe('published')

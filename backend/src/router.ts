@@ -88,7 +88,7 @@ export function handleRequest(rawBody: string, deps: GatewayDeps): ApiResponse<u
   }
 }
 
-const MODULE_OF: Record<string, string> = { ref: 'e_surat', corr: 'e_surat', mtg: 'e_mesyuarat', notice: 'nome', tpl: 'templat', opr: 'e_opr', arc: 'e_arkib', ann: 'papan_notis' }
+const MODULE_OF: Record<string, string> = { ref: 'e_surat', corr: 'e_surat', mtg: 'e_mesyuarat', notice: 'hebahan', tpl: 'hab_templat', opr: 'e_opr', arc: 'arkib', ann: 'papan_notis' }
 
 function execute(action: string, handler: Handler<keyof HandlerMap>, payload: unknown, token: string, deps: GatewayDeps): unknown {
   const now = deps.now()

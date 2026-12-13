@@ -17,7 +17,7 @@ const SUAK_ONLY = { kind: 'roles', roles: ['suak'] } as const
 export const TEMPLATE_CATEGORIES = ['surat', 'mesyuarat', 'pelaporan', 'pentadbiran', 'pengurusan'] as const
 
 // ---------------------------------------------------------------------------
-// Templat (M05)
+// Templat (M04)
 // ---------------------------------------------------------------------------
 
 export function toTemplateView(t: Row): TemplateView {
@@ -175,7 +175,7 @@ export const templateHandlers: {
 }
 
 // ---------------------------------------------------------------------------
-// e-Arkib (M07)
+// Arkib (M06)
 // ---------------------------------------------------------------------------
 
 export function toArchiveView(store: TableStore, d: Row): ArchiveView {
@@ -252,7 +252,7 @@ export const archiveHandlers: {
       const row = ctx.store.insert('archive_documents', {
         id: ctx.uuid(),
         session_id: session.id,
-        module: 'e-Arkib',
+        module: 'Arkib',
         title: str(p, 'title', { max: 200, label: 'Tajuk' }),
         category: str(p, 'category', { max: 80, label: 'Kategori' }),
         reference_number: str(p, 'referenceNumber', { max: 80, required: false }),

@@ -17,7 +17,7 @@ beforeEach(() => {
 
 describe('page visibility', () => {
   it('shows a coming-soon notice and removes hidden pages from navigation', async () => {
-    settings = { vis_pub_arkib: 'soon', vis_pub_templat: 'hidden' }
+    settings = { vis_pub_arkib: 'soon', vis_pub_hab_templat: 'hidden' }
     renderRoute('/arkib')
     expect(await screen.findByRole('heading', { level: 1, name: 'Akan datang' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' })
@@ -26,11 +26,11 @@ describe('page visibility', () => {
   })
 
   it('shows a locked notice and a 404 for hidden public pages', async () => {
-    settings = { vis_pub_kehadiran: 'locked', vis_pub_templat: 'hidden' }
+    settings = { vis_pub_kehadiran: 'locked', vis_pub_hab_templat: 'hidden' }
     const first = renderRoute('/kehadiran')
     expect(await screen.findByRole('heading', { level: 1, name: /Dikunci/ })).toBeInTheDocument()
     first.unmount()
-    renderRoute('/templat')
+    renderRoute('/hab-templat')
     expect(await screen.findByRole('heading', { level: 1, name: 'Halaman tidak ditemui.' })).toBeInTheDocument()
   })
 
@@ -46,8 +46,8 @@ describe('page visibility', () => {
   })
 
   it('tells SUAK when a module is not published', async () => {
-    settings = { vis_ws_e_arkib: 'locked' }
-    await renderReady('/workspace/e-arkib')
+    settings = { vis_ws_arkib: 'locked' }
+    await renderReady('/workspace/arkib')
     expect(await screen.findByText(/hanya SUAK boleh melihatnya/)).toBeInTheDocument()
   })
 })

@@ -159,7 +159,7 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   store.insert('templates', { ...base, id: input.uuid(), category: 'Laporan', title: `Templat laporan ringkas ${DEMO}`, version: '1', access_level: 'public', drive_file_id: tplPdfId, status: 'published', description: 'Contoh templat PDF. Gantikan dengan templat rasmi.', file_name: 'Templat-Laporan-CONTOH.pdf', mime_type: 'application/pdf', size_bytes: String(tplPdf.length), fields_json: '[]' })
   result.templates++
 
-  // 4. Archive (e-Arkib and the public archive) ----------------------------------------------------------
+  // 4. Archive (Arkib and the public archive) ----------------------------------------------------------
   const archive: [string, string, 'public' | 'internal'][] = [
     [`Garis panduan penggunaan NoVA ${DEMO}`, 'Garis panduan', 'public'],
     [`Minit mesyuarat contoh ${DEMO}`, 'Minit', 'internal'],
@@ -173,7 +173,7 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
       ...base,
       id: input.uuid(),
       session_id: session.id,
-      module: 'e-Arkib',
+      module: 'Arkib',
       title,
       category,
       reference_number: '',
@@ -216,7 +216,7 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   store.insert('meeting_actions', { ...base, id: input.uuid(), meeting_id: past, description: `Sediakan laporan program ${DEMO}`, owner_id: profileIds[6] ?? '', due_date: ymd(input.now, 14), status: 'open', last_reminded_on: '' })
   store.insert('meeting_actions', { ...base, id: input.uuid(), meeting_id: past, description: `Kemas kini senarai ahli ${DEMO}`, owner_id: profileIds[3] ?? '', due_date: ymd(input.now, 7), status: 'open', last_reminded_on: '' })
 
-  // 6. NoMe: drafts only (nothing is sent) ---------------------------------------------------------------
+  // 6. Hebahan: drafts only (nothing is sent) ---------------------------------------------------------------
   const group = store.find('notice_groups', (g) => g.name === `Semua ahli contoh ${DEMO}`)
   if (!group) store.insert('notice_groups', { ...base, id: input.uuid(), name: `Semua ahli contoh ${DEMO}`, profile_ids_json: '[]', active: 'true' })
   const drafts: [string, string, string][] = [

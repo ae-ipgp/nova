@@ -47,16 +47,16 @@ describe('workspace module screens render and load their data', () => {
     ['/workspace/e-surat/surat', 'e-Surat', 'corr.list'],
     ['/workspace/e-mesyuarat', 'e-Mesyuarat', 'mtg.list'],
     ['/workspace/e-mesyuarat/kehadiran', 'e-Mesyuarat', 'mtg.summary'],
-    ['/workspace/templat', 'Hab Templat', 'tpl.list'],
+    ['/workspace/hab-templat', 'Hab Templat', 'tpl.list'],
     ['/workspace/e-opr', 'e-OPR', 'opr.list'],
-    ['/workspace/e-arkib', 'Arkib', 'arc.list'],
+    ['/workspace/arkib', 'Arkib', 'arc.list'],
     ['/workspace/papan-notis', 'Papan Notis', 'ann.list'],
-    ['/workspace/pengurusan/pengguna', 'Tetapan & Akses', 'admin.users.list'],
-    ['/workspace/pengurusan/nombor', 'Tetapan & Akses', 'admin.series.list'],
-    ['/workspace/pengurusan/dokumen', 'Tetapan & Akses', 'admin.doctypes.list'],
-    ['/workspace/pengurusan/kumpulan', 'Tetapan & Akses', 'admin.groups.list'],
-    ['/workspace/pengurusan/tetapan', 'Tetapan & Akses', 'admin.settings.get'],
-    ['/workspace/pengurusan/audit', 'Tetapan & Akses', 'admin.audit.list'],
+    ['/workspace/tetapan-akses/pengguna', 'Tetapan & Akses', 'admin.users.list'],
+    ['/workspace/tetapan-akses/nombor', 'Tetapan & Akses', 'admin.series.list'],
+    ['/workspace/tetapan-akses/dokumen', 'Tetapan & Akses', 'admin.doctypes.list'],
+    ['/workspace/tetapan-akses/kumpulan', 'Tetapan & Akses', 'admin.groups.list'],
+    ['/workspace/tetapan-akses/tetapan', 'Tetapan & Akses', 'admin.settings.get'],
+    ['/workspace/tetapan-akses/audit', 'Tetapan & Akses', 'admin.audit.list'],
   ])('%s', async (path, heading, action) => {
     renderRoute(path, signedInAs('suak'))
     await h1(heading)
@@ -64,13 +64,13 @@ describe('workspace module screens render and load their data', () => {
   })
 
   it('Hebahan lists notices for SUAK and tells an undelegated secretariat member why they cannot use it', async () => {
-    renderRoute('/workspace/nome', signedInAs('suak'))
+    renderRoute('/workspace/hebahan', signedInAs('suak'))
     await h1('Hebahan')
     await waitFor(() => expect(calls).toContain('notice.list'))
   })
 
   it('Hebahan without delegation shows the explanation and never calls the gateway list', async () => {
-    renderRoute('/workspace/nome', signedInAs('secretariat'))
+    renderRoute('/workspace/hebahan', signedInAs('secretariat'))
     await h1('Hebahan')
     expect(screen.getByText(/belum diberi kuasa/)).toBeInTheDocument()
     expect(calls).not.toContain('notice.list')
@@ -96,7 +96,7 @@ describe('workspace module screens render and load their data', () => {
 
 describe('role-based access (UX layer; the gateway enforces)', () => {
   it('members cannot open management, series, settings or audit pages directly', async () => {
-    for (const path of ['/workspace/pengurusan/pengguna', '/workspace/pengurusan/tetapan', '/workspace/pengurusan/audit', '/workspace/nome']) {
+    for (const path of ['/workspace/tetapan-akses/pengguna', '/workspace/tetapan-akses/tetapan', '/workspace/tetapan-akses/audit', '/workspace/hebahan']) {
       const { unmount } = renderRoute(path, signedInAs('member'))
       await waitFor(() => expect(screen.getByText('Akses tidak dibenarkan')).toBeInTheDocument())
       unmount()
@@ -104,10 +104,10 @@ describe('role-based access (UX layer; the gateway enforces)', () => {
   })
 
   it('the System Administrator can read the audit log but not manage settings or open e-Surat', async () => {
-    const a = renderRoute('/workspace/pengurusan/audit', signedInAs('system_admin'))
+    const a = renderRoute('/workspace/tetapan-akses/audit', signedInAs('system_admin'))
     await h1('Tetapan & Akses')
     a.unmount()
-    const b = renderRoute('/workspace/pengurusan/tetapan', signedInAs('system_admin'))
+    const b = renderRoute('/workspace/tetapan-akses/tetapan', signedInAs('system_admin'))
     await waitFor(() => expect(screen.getByText('Akses tidak dibenarkan')).toBeInTheDocument())
     b.unmount()
     renderRoute('/workspace/e-surat', signedInAs('system_admin'))
@@ -127,7 +127,7 @@ describe('public portal pages load real data', () => {
     ['/organisasi', 'JPP IPGKKB', 'public.leaders'],
     ['/kehadiran', 'Rekod kehadiran mesyuarat', 'public.attendance'],
     ['/pengumuman', /Notis awam/, 'public.announcements'],
-    ['/templat', 'Templat dokumen awam', 'public.templates'],
+    ['/hab-templat', 'Templat dokumen awam', 'public.templates'],
     ['/arkib', /Dokumen yang diluluskan/, 'public.archive'],
     ['/semak', 'Semak nombor rujukan', 'site.config'],
     ['/privasi', 'Dasar privasi', 'site.config'],

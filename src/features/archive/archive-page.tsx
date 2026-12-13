@@ -42,7 +42,7 @@ export function ArchivePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M07 · Arkib')} title={t('Arkib')} description={t('Carian, penyimpanan dan pengambilan dokumen rasmi.')} actions={staff && <Button onClick={() => setUploading(true)}><Plus />{t('Muat naik dokumen')}</Button>} />
+      <PageHeader eyebrow={t('M06 · Arkib')} title={t('Arkib')} description={t('Carian, penyimpanan dan pengambilan dokumen rasmi.')} actions={staff && <Button onClick={() => setUploading(true)}><Plus />{t('Muat naik dokumen')}</Button>} />
       <Card>
         <div className="space-y-3 p-4">
           <SearchBox value={q} onChange={setQ} placeholder={t('Cari tajuk atau nombor rujukan…')} className="sm:max-w-md" />

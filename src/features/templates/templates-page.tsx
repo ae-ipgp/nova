@@ -43,7 +43,7 @@ export function TemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M05 · Hab Templat')} title={t('Hab Templat')} description={t('Templat dokumen terkawal. Semak setiap templat sebelum menggunakannya.')} actions={manage && <Button onClick={() => setEditing('new')}><Plus />{t('Templat baharu')}</Button>} />
+      <PageHeader eyebrow={t('M04 · Hab Templat')} title={t('Hab Templat')} description={t('Templat dokumen terkawal. Semak setiap templat sebelum menggunakannya.')} actions={manage && <Button onClick={() => setEditing('new')}><Plus />{t('Templat baharu')}</Button>} />
       <Notice tone="info">{t('Templat ialah titik permulaan. Pastikan format, maklumat dan kuasa tandatangan disemak dan dipersetujui sebelum digunakan secara rasmi (TPL-06).')}</Notice>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SearchBox value={search} onChange={setSearch} placeholder={t('Cari templat…')} />
@@ -68,7 +68,7 @@ export function TemplatesPage() {
                     <p className="mt-auto pt-2 text-micro text-slate">v{tt.version} · {formatDate(tt.updatedAt)} · {tt.fileName} ({formatBytes(tt.sizeBytes)})</p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       <Button size="sm" variant={tt.fields.length ? 'secondary' : 'primary'} onClick={() => void download('tpl.download', { id: tt.id })}><Download />{t('Muat turun / cetak')}</Button>
-                      {tt.fields.length > 0 && <Link to={`/workspace/templat/${tt.id}/isi`} className={buttonVariants({ size: 'sm' })}><PenLine />{t('Isi dalam talian')}</Link>}
+                      {tt.fields.length > 0 && <Link to={`/workspace/hab-templat/${tt.id}/isi`} className={buttonVariants({ size: 'sm' })}><PenLine />{t('Isi dalam talian')}</Link>}
                       {manage && <Button size="sm" variant="secondary" onClick={() => setEditing(tt)}>{t('Urus')}</Button>}
                       {manage && <Button size="sm" variant="tertiary" loading={archive.isPending && archive.variables?.id === tt.id} onClick={() => archive.mutate({ id: tt.id, archived: tt.status !== 'archived' })}>{tt.status === 'archived' ? t('Aktifkan') : t('Arkibkan')}</Button>}
                     </div>
