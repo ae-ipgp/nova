@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { EmptyState } from '@/components/ui/empty-state'
 import { Crumbs } from '@/components/ui/crumbs'
 import { PosterCard, isRecent } from '@/components/ui/poster-card'
 import { Words } from '@/components/ui/words'
@@ -116,5 +117,13 @@ describe('grouped workspace menu', () => {
     expect(g.map((x) => x.group?.id ?? 'home')).toEqual(['home', 'permohonan', 'mesyuarat', 'notis', 'dokumen', 'pentadbiran'])
     expect(g[1]!.items.map((i) => i.to)).toEqual(['/workspace/portal-saya', '/workspace/e-surat'])
     expect(g[4]!.items.map((i) => i.to)).toEqual(['/workspace/hab-templat', '/workspace/arkib'])
+  })
+})
+
+describe('illustrations', () => {
+  it('an empty state with a pose draws an SVG scene (no image file needed)', () => {
+    render(<EmptyState pose="thumbsup" title="Kosong" />)
+    expect(document.querySelector('svg.art')).not.toBeNull()
+    expect(document.querySelector('img')).toBeNull()
   })
 })

@@ -7,7 +7,7 @@ export const SITE = {
   tagline: 'Berwibawa, berintegriti',
   heroHeadline: 'Inovasi Maya, untuk Legasi',
   heroSubheading:
-    'Satu ruang digital untuk menyelaras persuratan, mesyuarat, dokumentasi dan rekod rasmi JPP IPGKKB.',
+    'Mohon nombor rujukan, isi borang, semak kehadiran dan jejak permohonan anda: semuanya di satu tempat untuk JPP IPGKKB.',
   /** DEMO value — the active session must be confirmed by SUAK (§14). */
   demoSessionLabel: 'Legasi Ke-72 · Sesi 2026/2027',
 } as const

@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
 import { HelpBubble } from '@/components/brand/help-bubble'
 import { Logo } from '@/components/brand/logo'
+import { Onboarding } from '@/components/onboarding'
 import { NoticePopup } from '@/components/notice-popup'
 import { PageGate } from '@/components/page-gate'
 import { SearchProvider } from '@/components/search-palette'
@@ -94,6 +95,7 @@ export function WorkspaceLayout() {
         <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
+        <Onboarding />
         <NoticePopup />
         <HelpBubble raised />
       </div>

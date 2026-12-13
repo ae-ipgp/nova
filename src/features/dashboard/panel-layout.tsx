@@ -41,7 +41,7 @@ export function PanelLayout() {
             </h1>
             <p className="mt-3 max-w-xl text-body-lg text-slate">
               {name ? <strong className="font-semibold text-heading">{`${greeting()}, ${name}. `}</strong> : null}
-              <Cms id="dashboard.hero.text" ms="Ringkasan operasi, tindakan tertunggak dan aktiviti terkini mengikut peranan anda." multiline />
+              <Cms id="dashboard.hero.text" ms="Mulakan dengan Peti masuk: semua yang menunggu keputusan anda ada di sana." multiline />
             </p>
           </div>
           <Mascot pose="wave" size={170} className="hidden md:block" />

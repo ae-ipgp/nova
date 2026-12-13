@@ -59,7 +59,7 @@ export const REGISTRY: RegistryPage[] = [
     items: [
       { id: 'home.hero.line1', kind: 'text', label: 'Tajuk utama (baris 1)', ms: 'Inovasi Maya,' },
       { id: 'home.hero.line2', kind: 'text', label: 'Tajuk utama (baris 2, berwarna)', ms: 'untuk Legasi' },
-      { id: 'home.hero.text', kind: 'text', label: 'Perenggan pengenalan', ms: 'Satu ruang digital untuk menyelaras persuratan, mesyuarat, dokumentasi dan rekod rasmi JPP IPGKKB.', multiline: true },
+      { id: 'home.hero.text', kind: 'text', label: 'Perenggan pengenalan', ms: 'Mohon nombor rujukan, isi borang, semak kehadiran dan jejak permohonan anda: semuanya di satu tempat untuk JPP IPGKKB.', multiline: true },
       { id: 'home.hero.cta1', kind: 'text', label: 'Butang utama', ms: 'Masuk ke Ruang Kerja', url: '/log-masuk', hasLink: true },
       { id: 'home.hero.cta2', kind: 'text', label: 'Butang kedua', ms: 'Terokai NoVA', url: '#modul', hasLink: true },
       { id: 'home.principle.1.title', kind: 'text', label: 'Kad 1: tajuk', ms: 'Semak dan lulus' },
@@ -108,9 +108,9 @@ export const REGISTRY: RegistryPage[] = [
     path: '/workspace',
     items: [
       { id: 'member.hero.title', kind: 'text', label: 'Ruang Kerja: tajuk', ms: 'Ruang Kerja anda.' },
-      { id: 'member.hero.text', kind: 'text', label: 'Ruang Kerja: keterangan', ms: 'Notis, mesyuarat, permohonan nombor rujukan, templat dan e-OPR anda di satu tempat.', multiline: true },
+      { id: 'member.hero.text', kind: 'text', label: 'Ruang Kerja: keterangan', ms: 'Apa yang perlu anda buat hari ini? Mulakan dari kad di bawah.', multiline: true },
       { id: 'dashboard.hero.title', kind: 'text', label: 'Panel Pentadbir: tajuk', ms: 'Panel Pentadbir' },
-      { id: 'dashboard.hero.text', kind: 'text', label: 'Panel Pentadbir: keterangan', ms: 'Ringkasan operasi, tindakan tertunggak dan aktiviti terkini mengikut peranan anda.', multiline: true },
+      { id: 'dashboard.hero.text', kind: 'text', label: 'Panel Pentadbir: keterangan', ms: 'Mulakan dengan Peti masuk: semua yang menunggu keputusan anda ada di sana.', multiline: true },
     ],
   },
   {

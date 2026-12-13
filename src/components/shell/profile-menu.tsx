@@ -1,7 +1,8 @@
-import { Home, LayoutDashboard, LogOut, Mail } from 'lucide-react'
+import { Compass, Home, LayoutDashboard, LogOut, Mail } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
+import { openTour } from '@/components/onboarding'
 import { t } from '@/i18n'
 import { isPanelStaff } from '@/lib/access'
 import { ROLE_LABELS } from '@/types/domain'
@@ -71,6 +72,10 @@ export function ProfileMenu() {
               </Link>
             )}
             <WhatsNewItem onOpen={close} />
+            <button type="button" onClick={() => (close(), openTour())} className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-left text-caption text-ink hover:bg-soft">
+              <Compass className="size-4" aria-hidden />
+              {t('Lawatan pengenalan')}
+            </button>
             <button
               type="button"
               disabled={mode !== 'live'}

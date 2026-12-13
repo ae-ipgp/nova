@@ -44,7 +44,7 @@ export function HomePage() {
               <span className="line"><em><Words text={line2} from={line1.split(/\s+/).length} /></em></span>
             </h1>
             <p className="animate-rise max-w-xl text-body-lg text-slate [animation-delay:200ms]">
-              <Cms id="home.hero.text" ms="Satu ruang digital untuk menyelaras persuratan, mesyuarat, dokumentasi dan rekod rasmi JPP IPGKKB." multiline />
+              <Cms id="home.hero.text" ms="Mohon nombor rujukan, isi borang, semak kehadiran dan jejak permohonan anda: semuanya di satu tempat untuk JPP IPGKKB." multiline />
             </p>
             <div className="animate-rise mt-9 flex flex-wrap gap-3 [animation-delay:280ms]">
               <CmsLink id="home.hero.cta1" to="/log-masuk" ms="Masuk ke Ruang Kerja" className={cn(buttonVariants({ size: 'lg' }), 'btn-lift')}>

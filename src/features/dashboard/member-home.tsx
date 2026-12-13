@@ -54,7 +54,7 @@ export function MemberHome() {
             </h1>
             <p className="mt-3 max-w-xl text-body-lg text-slate">
               {name ? <strong className="font-semibold text-heading">{`${greeting()}, ${name}. `}</strong> : null}
-              <Cms id="member.hero.text" ms="Notis, mesyuarat, permohonan nombor rujukan, templat dan e-OPR anda di satu tempat." multiline />
+              <Cms id="member.hero.text" ms="Apa yang perlu anda buat hari ini? Mulakan dari kad di bawah." multiline />
             </p>
           </div>
           <Mascot pose="wave" size={180} className="hidden md:block" />
