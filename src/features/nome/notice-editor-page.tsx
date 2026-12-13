@@ -196,7 +196,7 @@ function SendPanel({ notice }: { notice: NoticeView }) {
             </QueryState>
             <div className="flex flex-wrap gap-2 border-t border-line pt-3">
               {notice.status === 'draft' && canPrepare && <Button variant="secondary" loading={ready.isPending} onClick={() => ready.mutate({ id: notice.id }, { onSuccess: () => toast.success(t('Ditandakan sedia untuk kelulusan.')) })}>{t('Tandakan sedia')}</Button>}
-              {canSend ? <Button onClick={() => setDlg('send')}><Send />{scheduled ? t('Sahkan & jadualkan') : t('Sahkan & hantar')}</Button> : <p className="text-caption text-slate">{t('Penghantaran memerlukan kelulusan SUAK atau pemegang kuasa “Hantar NoMe”.')}</p>}
+              {canSend ? <Button onClick={() => setDlg('send')}><Send />{scheduled ? t('Sahkan & jadualkan') : t('Sahkan & hantar')}</Button> : <p className="text-caption text-slate">{t('Penghantaran memerlukan kelulusan SUAK atau pemegang kuasa “Hantar Hebahan”.')}</p>}
               <Button variant="tertiary" onClick={() => setDlg('cancel')}>{t('Batalkan notis')}</Button>
             </div>
             {(ready.error) && <Notice>{ready.error.message}</Notice>}

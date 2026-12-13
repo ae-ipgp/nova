@@ -11,7 +11,7 @@ export const MASCOT_POSES = {
   book: 'Memegang buku sambil tersenyum (Mengenai, Templat)',
   stamp: 'Mengecop kelulusan (nombor rujukan diluluskan)',
   sorry: 'Memohon maaf, lembut (permohonan ditolak)',
-  plane: 'Kapal terbang kertas / sampul (NoMe dihantar)',
+  plane: 'Kapal terbang kertas / sampul (Hebahan dihantar)',
   search: 'Kanta pembesar (carian, tiada hasil)',
   calendar: 'Menunjuk kalendar (mesyuarat akan datang)',
   checklist: 'Menanda senarai semak (kehadiran disahkan)',

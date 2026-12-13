@@ -21,7 +21,7 @@ export function AdminLayout() {
   const tabs = TABS.filter((tt) => hasAnyRole(roles, tt.roles) || (tt.area && areas.includes(tt.area)))
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M08 · Pengurusan')} title={t('Pengurusan')} description={t('Pengguna, peranan dan sesi kepimpinan JPP.')} />
+      <PageHeader eyebrow={t('M08 · Tetapan & Akses')} title={t('Tetapan & Akses')} description={t('Pengguna, peranan dan sesi kepimpinan JPP.')} />
       <nav aria-label={t('Seksyen pengurusan')} className="flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((tt) => (
           <NavLink

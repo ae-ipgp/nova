@@ -42,12 +42,12 @@ export function ArchivePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M07 · e-Arkib')} title={t('e-Arkib')} description={t('Carian, penyimpanan dan pengambilan dokumen rasmi.')} actions={staff && <Button onClick={() => setUploading(true)}><Plus />{t('Muat naik dokumen')}</Button>} />
+      <PageHeader eyebrow={t('M07 · Arkib')} title={t('Arkib')} description={t('Carian, penyimpanan dan pengambilan dokumen rasmi.')} actions={staff && <Button onClick={() => setUploading(true)}><Plus />{t('Muat naik dokumen')}</Button>} />
       <Card>
         <div className="space-y-3 p-4">
           <SearchBox value={q} onChange={setQ} placeholder={t('Cari tajuk atau nombor rujukan…')} className="sm:max-w-md" />
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <SelectField label={t('Modul')} value={f.module} onChange={set('module')}><option value="">{t('Semua')}</option><option>{t('e-Surat')}</option><option>{t('e-OPR')}</option><option>{t('e-Arkib')}</option></SelectField>
+            <SelectField label={t('Modul')} value={f.module} onChange={set('module')}><option value="">{t('Semua')}</option><option>{t('e-Surat')}</option><option>{t('e-OPR')}</option><option>{t('Arkib')}</option></SelectField>
             <FormField label={t('Kategori')} value={f.category} onChange={set('category')} placeholder={t('cth. Laporan')} />
             <SelectField label={t('Keterlihatan')} value={f.visibility} onChange={set('visibility')}><option value="">{t('Semua')}</option><option value="private">{t('Peribadi')}</option><option value="internal">{t('Dalaman')}</option><option value="public">{t('Awam')}</option></SelectField>
             <SelectField label={t('Status')} value={f.status} onChange={set('status')}><option value="active">{t('Aktif')}</option><option value="archived">{t('Diarkibkan')}</option><option value="">{t('Semua')}</option></SelectField>

@@ -16,7 +16,7 @@ const FILTERS = [
   { value: 'ref.', label: 'Nombor rujukan' },
   { value: 'meeting.', label: 'Mesyuarat' },
   { value: 'attendance.', label: 'Kehadiran' },
-  { value: 'notice.', label: 'NoMe' },
+  { value: 'notice.', label: 'Hebahan' },
   { value: 'archive.', label: 'Arkib' },
   { value: 'role.', label: 'Peranan' },
   { value: 'profile.', label: 'Akaun' },

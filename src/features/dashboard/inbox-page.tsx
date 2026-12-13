@@ -14,7 +14,7 @@ const KIND = {
   request: { icon: Mail, label: 'Nombor rujukan' },
   minutes: { icon: CalendarCheck2, label: 'Minit' },
   opr: { icon: FileText, label: 'e-OPR' },
-  notice: { icon: Send, label: 'NoMe' },
+  notice: { icon: Send, label: 'Hebahan' },
 } as const
 
 /** Staff Inbox: everything waiting for a decision, from every module, oldest first. j/k move, Enter opens. */

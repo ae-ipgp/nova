@@ -68,7 +68,7 @@ describe('screens in English', () => {
     setLangPref('en')
     renderRoute('/')
     expect(screen.getAllByText('e-Mesyuarat').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('NoMe').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('e-OPR').length).toBeGreaterThan(0)
     setLangPref('ms')
   })
 })

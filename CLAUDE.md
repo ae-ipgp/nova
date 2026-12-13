@@ -121,6 +121,10 @@ product scope, roles, module names, approval rules or design direction.
   `admin.stats`, `admin.year.export` (metadata only), `admin.anonymise` (SUAK only, dry run first, cut-off >= 1 year), gallery (`gallery.*`, YouTube only via
   `youtube-nocookie.com`, loaded on tap; CSP `frame-src` allows only that host), editable Nuri FAQ (`faq.items` list, empty = built-ins).
 
+## Module display names (owner-approved, 2026-12)
+e-Surat · Portal Saya · e-Mesyuarat · Hebahan (was NoMe) · Papan Notis · Hab Templat · e-OPR · Arkib (was e-Arkib) · Panel Pentadbir · Tetapan & Akses (was Pengurusan).
+Only display names changed; routes (`/workspace/nome`, `/e-arkib`, `/pengurusan`), sheet names and module codes M01–M08 are unchanged, so old links still work.
+
 ## Working method
 1. Inspect before changing. 2. Propose the smallest safe step. 3. Implement only the agreed phase.
 4. Run `npm run check`. 5. Report files changed, schema changes, test results, open issues.

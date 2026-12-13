@@ -188,7 +188,7 @@ function Editor({ opr }: { opr?: OprView }) {
           </div>
         </CardBody></Card>
         <A4Preview html={previewHtml} title={t('Pratonton A4')} />
-        <ConfirmDialog open={review === 'approve'} title={t('Sahkan OPR ini?')} description={t('PDF akhir akan dijana, disimpan dalam e-Arkib dengan metadata, dan laporan dikunci daripada suntingan.')} confirmLabel={t('Sahkan')} pending={reviewMut.isPending} error={reviewMut.error?.message} onClose={() => (setReview(null), reviewMut.reset())} onConfirm={() => reviewMut.mutate({ id: opr!.id, decision: 'approve' }, { onSuccess: () => (toast.success(t('OPR disahkan dan diarkibkan.')), setReview(null)) })} />
+        <ConfirmDialog open={review === 'approve'} title={t('Sahkan OPR ini?')} description={t('PDF akhir akan dijana, disimpan dalam Arkib dengan metadata, dan laporan dikunci daripada suntingan.')} confirmLabel={t('Sahkan')} pending={reviewMut.isPending} error={reviewMut.error?.message} onClose={() => (setReview(null), reviewMut.reset())} onConfirm={() => reviewMut.mutate({ id: opr!.id, decision: 'approve' }, { onSuccess: () => (toast.success(t('OPR disahkan dan diarkibkan.')), setReview(null)) })} />
         <ConfirmDialog open={review === 'revise'} title={t('Minta pembetulan')} reasonLabel={t('Catatan untuk penyedia')} confirmLabel={t('Hantar catatan')} pending={reviewMut.isPending} error={reviewMut.error?.message} onClose={() => (setReview(null), reviewMut.reset())} onConfirm={(note) => reviewMut.mutate({ id: opr!.id, decision: 'revise', note }, { onSuccess: () => (toast.success(t('Dikembalikan untuk pembetulan.')), setReview(null)) })} />
       </div>
     )

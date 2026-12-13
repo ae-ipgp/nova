@@ -23,7 +23,7 @@ import { formatBytes, formatDate } from '@/lib/format'
 import { t } from '@/i18n'
 
 const CATEGORIES = ['surat', 'mesyuarat', 'pelaporan', 'pentadbiran', 'pengurusan'] as const
-const CAT_LABEL: Record<string, string> = { surat: 'Surat', mesyuarat: 'Mesyuarat', pelaporan: 'Pelaporan', pentadbiran: 'Pentadbiran', pengurusan: 'Pengurusan' }
+const CAT_LABEL: Record<string, string> = { surat: 'Surat', mesyuarat: 'Mesyuarat', pelaporan: 'Pelaporan', pentadbiran: 'Pentadbiran', pengurusan: 'Tetapan & Akses' }
 
 export function TemplatesPage() {
   const manage = useCan('templates.manage')
@@ -43,7 +43,7 @@ export function TemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t('M05 · Templat')} title={t('Pusat Templat')} description={t('Templat dokumen terkawal. Semak setiap templat sebelum menggunakannya.')} actions={manage && <Button onClick={() => setEditing('new')}><Plus />{t('Templat baharu')}</Button>} />
+      <PageHeader eyebrow={t('M05 · Hab Templat')} title={t('Hab Templat')} description={t('Templat dokumen terkawal. Semak setiap templat sebelum menggunakannya.')} actions={manage && <Button onClick={() => setEditing('new')}><Plus />{t('Templat baharu')}</Button>} />
       <Notice tone="info">{t('Templat ialah titik permulaan. Pastikan format, maklumat dan kuasa tandatangan disemak dan dipersetujui sebelum digunakan secara rasmi (TPL-06).')}</Notice>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SearchBox value={search} onChange={setSearch} placeholder={t('Cari templat…')} />

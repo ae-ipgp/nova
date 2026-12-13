@@ -16,10 +16,10 @@ export interface PageHit {
 const GROUP_LABEL: Record<string, string> = {
   'e-surat': 'e-Surat',
   'e-mesyuarat': 'e-Mesyuarat',
-  nome: 'NoMe',
+  nome: 'Hebahan',
   templat: 'Templat',
   opr: 'e-OPR',
-  'e-arkib': 'e-Arkib',
+  'e-arkib': 'Arkib',
   'papan-notis': 'Papan Notis',
   pengguna: 'Pengguna',
   pengumuman: 'Pengumuman',

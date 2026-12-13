@@ -17,7 +17,7 @@ export function GroupsPage() {
   return (
     <section aria-labelledby="grp-h" className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div><h2 id="grp-h" className="text-h3 font-bold">{t('Kumpulan penerima')}</h2><p className="mt-1 max-w-2xl text-caption text-slate">{t('Kumpulan tersimpan untuk NoMe (ADM-05). Peranan dan biro boleh dipilih terus semasa menyusun notis.')}</p></div>
+        <div><h2 id="grp-h" className="text-h3 font-bold">{t('Kumpulan penerima')}</h2><p className="mt-1 max-w-2xl text-caption text-slate">{t('Kumpulan tersimpan untuk Hebahan (ADM-05). Peranan dan biro boleh dipilih terus semasa menyusun notis.')}</p></div>
         <Button onClick={() => setEditing('new')}><Plus />{t('Kumpulan baharu')}</Button>
       </div>
       <Card className="overflow-hidden">

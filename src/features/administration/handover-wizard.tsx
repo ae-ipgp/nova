@@ -13,7 +13,7 @@ import { formatDate } from './labels'
 const MEMBER_CHOICES: { value: HandoverPayload['members']; title: string; text: string }[] = [
   { value: 'positions', title: 'Bawa ahli dan jawatan', text: 'Semua ahli aktif dibawa dengan jawatan dan biro yang sama.' },
   { value: 'people', title: 'Bawa nama sahaja', text: 'Ahli dibawa tanpa jawatan; SUAK mengisi jawatan baharu kemudian.' },
-  { value: 'none', title: 'Mulakan kosong', text: 'Tiada ahli dibawa. Daftar semula di Pengurusan → Pengguna.' },
+  { value: 'none', title: 'Mulakan kosong', text: 'Tiada ahli dibawa. Daftar semula di Tetapan & Akses → Pengguna.' },
 ]
 
 /**

@@ -50,10 +50,10 @@ describe('workspace shell', () => {
     await renderReady('/workspace')
     await screen.findByRole('heading', { level: 1 })
     const nav = screen.getByRole('navigation', { name: 'Modul ruang kerja' })
-    expect(within(nav).getByRole('link', { name: 'Pengurusan' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Tetapan & Akses' })).toBeInTheDocument()
 
     await user.selectOptions(screen.getByLabelText('Pratonton navigasi sebagai peranan'), 'member')
-    expect(within(nav).queryByRole('link', { name: 'Pengurusan' })).toBeNull()
+    expect(within(nav).queryByRole('link', { name: 'Tetapan & Akses' })).toBeNull()
     expect(within(nav).queryByRole('link', { name: 'NoMe' })).toBeNull()
     expect(within(nav).getByRole('link', { name: 'e-Surat' })).toBeInTheDocument()
   })

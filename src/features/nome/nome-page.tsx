@@ -13,7 +13,7 @@ import { formatDateTime } from '@/lib/format'
 import { NOTICE_STATUS_UI } from '@/lib/status-ui'
 import { t } from '@/i18n'
 
-export function NoMePage() {
+export function HebahanPage() {
   const canPrepare = useCan('nome.prepare')
   const canSend = useCan('nome.send')
   const q = useGatewayQuery('notice.list', {}, { enabled: canPrepare || canSend })
@@ -22,12 +22,12 @@ export function NoMePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={t('M04 · NoMe')}
-        title={t('NoMe')}
+        eyebrow={t('M04 · Hebahan')}
+        title={t('Hebahan')}
         description={t('Sediakan, semak dan hantar notis e-mel rasmi kepada ahli.')}
         actions={canPrepare && <Link to="baru" className={buttonVariants()}><Plus />{t('Notis baharu')}</Link>}
       />
-      {!allowed && <Notice tone="warning">{t('Anda belum diberi kuasa menyediakan atau menghantar NoMe. Hubungi SUAK untuk mendapatkan akses.')}</Notice>}
+      {!allowed && <Notice tone="warning">{t('Anda belum diberi kuasa menyediakan atau menghantar Hebahan. Hubungi SUAK untuk mendapatkan akses.')}</Notice>}
       {allowed && (
         <Card className="overflow-hidden">
           <QueryState query={q} empty={{ icon: Send, pose: 'plane', title: t('Belum ada notis'), description: t('Notis yang disediakan dan dihantar akan disenaraikan di sini.') }}>

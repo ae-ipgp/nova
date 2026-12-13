@@ -7,7 +7,7 @@ import { t } from '@/i18n'
 const EXTRA: Record<string, string> = {
   workspace: 'Ruang Kerja',
   panel: 'Panel Pentadbir',
-  pengurusan: 'Pengurusan',
+  pengurusan: 'Tetapan & Akses',
   'papan-notis': 'Papan Notis',
   privasi: 'Dasar Privasi',
   'log-masuk': 'Log Masuk',

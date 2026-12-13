@@ -27,7 +27,7 @@ export function portalPage(): NavPage {
   return { to: '/workspace/portal-saya', label: t('Portal Saya'), icon: UserRound, keywords: 'my portal permohonan timeline penilaian feedback' }
 }
 
-/** Every place search can jump to, including Pengurusan sections. */
+/** Every place search can jump to, including Tetapan & Akses sections. */
 export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
   const admin: NavPage[] = []
   if (has(roles, ['suak'])) {

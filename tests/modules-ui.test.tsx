@@ -47,31 +47,31 @@ describe('workspace module screens render and load their data', () => {
     ['/workspace/e-surat/surat', 'e-Surat', 'corr.list'],
     ['/workspace/e-mesyuarat', 'e-Mesyuarat', 'mtg.list'],
     ['/workspace/e-mesyuarat/kehadiran', 'e-Mesyuarat', 'mtg.summary'],
-    ['/workspace/templat', 'Pusat Templat', 'tpl.list'],
+    ['/workspace/templat', 'Hab Templat', 'tpl.list'],
     ['/workspace/e-opr', 'e-OPR', 'opr.list'],
-    ['/workspace/e-arkib', 'e-Arkib', 'arc.list'],
+    ['/workspace/e-arkib', 'Arkib', 'arc.list'],
     ['/workspace/papan-notis', 'Papan Notis', 'ann.list'],
-    ['/workspace/pengurusan/pengguna', 'Pengurusan', 'admin.users.list'],
-    ['/workspace/pengurusan/nombor', 'Pengurusan', 'admin.series.list'],
-    ['/workspace/pengurusan/dokumen', 'Pengurusan', 'admin.doctypes.list'],
-    ['/workspace/pengurusan/kumpulan', 'Pengurusan', 'admin.groups.list'],
-    ['/workspace/pengurusan/tetapan', 'Pengurusan', 'admin.settings.get'],
-    ['/workspace/pengurusan/audit', 'Pengurusan', 'admin.audit.list'],
+    ['/workspace/pengurusan/pengguna', 'Tetapan & Akses', 'admin.users.list'],
+    ['/workspace/pengurusan/nombor', 'Tetapan & Akses', 'admin.series.list'],
+    ['/workspace/pengurusan/dokumen', 'Tetapan & Akses', 'admin.doctypes.list'],
+    ['/workspace/pengurusan/kumpulan', 'Tetapan & Akses', 'admin.groups.list'],
+    ['/workspace/pengurusan/tetapan', 'Tetapan & Akses', 'admin.settings.get'],
+    ['/workspace/pengurusan/audit', 'Tetapan & Akses', 'admin.audit.list'],
   ])('%s', async (path, heading, action) => {
     renderRoute(path, signedInAs('suak'))
     await h1(heading)
     await waitFor(() => expect(calls).toContain(action))
   })
 
-  it('NoMe lists notices for SUAK and tells an undelegated secretariat member why they cannot use it', async () => {
+  it('Hebahan lists notices for SUAK and tells an undelegated secretariat member why they cannot use it', async () => {
     renderRoute('/workspace/nome', signedInAs('suak'))
-    await h1('NoMe')
+    await h1('Hebahan')
     await waitFor(() => expect(calls).toContain('notice.list'))
   })
 
-  it('NoMe without delegation shows the explanation and never calls the gateway list', async () => {
+  it('Hebahan without delegation shows the explanation and never calls the gateway list', async () => {
     renderRoute('/workspace/nome', signedInAs('secretariat'))
-    await h1('NoMe')
+    await h1('Hebahan')
     expect(screen.getByText(/belum diberi kuasa/)).toBeInTheDocument()
     expect(calls).not.toContain('notice.list')
   })
@@ -105,7 +105,7 @@ describe('role-based access (UX layer; the gateway enforces)', () => {
 
   it('the System Administrator can read the audit log but not manage settings or open e-Surat', async () => {
     const a = renderRoute('/workspace/pengurusan/audit', signedInAs('system_admin'))
-    await h1('Pengurusan')
+    await h1('Tetapan & Akses')
     a.unmount()
     const b = renderRoute('/workspace/pengurusan/tetapan', signedInAs('system_admin'))
     await waitFor(() => expect(screen.getByText('Akses tidak dibenarkan')).toBeInTheDocument())

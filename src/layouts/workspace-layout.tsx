@@ -188,7 +188,7 @@ function MenuSheet({ items, onClose }: { items: Item[]; onClose: () => void }) {
         </ul>
         {admin.length > 0 && (
           <>
-            <p className="mt-5 mb-2 text-micro font-semibold uppercase tracking-wide text-slate">{t('Pengurusan')}</p>
+            <p className="mt-5 mb-2 text-micro font-semibold uppercase tracking-wide text-slate">{t('Tetapan & Akses')}</p>
             <ul className="grid grid-cols-2 gap-2">
               {admin.map((p) => (
                 <li key={p.to}>

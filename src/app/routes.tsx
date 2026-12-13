@@ -114,7 +114,7 @@ export const routes: RouteObject[] = [
             path: 'nome',
             element: <RequireRoles roles={STAFF} />,
             children: [
-              { index: true, ...page(() => import('@/features/nome/nome-page'), 'NoMePage') },
+              { index: true, ...page(() => import('@/features/nome/nome-page'), 'HebahanPage') },
               { path: ':id', ...page(() => import('@/features/nome/notice-editor-page'), 'NoticeEditorPage') },
             ],
           },

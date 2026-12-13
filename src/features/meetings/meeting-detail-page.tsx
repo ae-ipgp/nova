@@ -126,7 +126,7 @@ function Detail({ d }: { d: MeetingDetail }) {
       <ConfirmDialog
         open={dialog === 'cancel'}
         title={t('Batalkan mesyuarat?')}
-        description={t('Sebab akan direkodkan. Anda boleh menghantar notis pembatalan melalui NoMe.')}
+        description={t('Sebab akan direkodkan. Anda boleh menghantar notis pembatalan melalui Hebahan.')}
         reasonLabel={t('Sebab pembatalan')}
         confirmLabel={t('Batalkan mesyuarat')}
         destructive
