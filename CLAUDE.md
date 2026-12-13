@@ -4,7 +4,7 @@
 product scope, roles, module names, approval rules or design direction.
 
 ## Binding product decisions
-- One modular app, eight modules (M07–M08), public portal + authenticated workspace. JPP IPGKKB only.
+- One modular app, eight modules (M01–M08), public portal + authenticated workspace. JPP IPGKKB only.
 - SUAK is the operational owner with full administrative authority inside NoVA.
 - System Administrator is technical only — never inherits content/reference approval powers.
 - NoVA is separate from HiPER; no HiPER integration in v1.0.

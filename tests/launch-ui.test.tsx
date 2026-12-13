@@ -108,3 +108,13 @@ describe('renamed modules keep old addresses working', () => {
     await vi.waitFor(() => expect(router.state.location.pathname + router.state.location.search).toBe(to))
   })
 })
+
+describe('grouped workspace menu', () => {
+  it('orders items into the five groups with home first', async () => {
+    const { groupItems } = await import('@/config/nav')
+    const g = groupItems(['/workspace/arkib', '/workspace/e-surat', '/workspace', '/workspace/panel', '/workspace/hebahan', '/workspace/e-mesyuarat', '/workspace/portal-saya', '/workspace/hab-templat'].map((to) => ({ to })))
+    expect(g.map((x) => x.group?.id ?? 'home')).toEqual(['home', 'permohonan', 'mesyuarat', 'notis', 'dokumen', 'pentadbiran'])
+    expect(g[1]!.items.map((i) => i.to)).toEqual(['/workspace/portal-saya', '/workspace/e-surat'])
+    expect(g[4]!.items.map((i) => i.to)).toEqual(['/workspace/hab-templat', '/workspace/arkib'])
+  })
+})

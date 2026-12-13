@@ -41,7 +41,7 @@ src/
   components/
     brand/         Logo, Monogram, HeroVisual
     ui/            Button, StatusBadge, Card, EmptyState, Skeleton, PageHeader, Eyebrow
-  config/          modules.ts (M07–M08 + requirement IDs), site.ts (identity, public nav)
+  config/          modules.ts (M01–M08 + requirement IDs), site.ts (identity, public nav)
   features/
     public/        landing + public portal pages
     auth/          login (UI only)

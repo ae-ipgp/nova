@@ -27,6 +27,32 @@ export function portalPage(): NavPage {
   return { to: '/workspace/portal-saya', label: t('Portal Saya'), icon: UserRound, keywords: 'my portal permohonan timeline penilaian feedback' }
 }
 
+/** The five workspace groups, in menu order. `Ruang Kerja` (home) stands alone above them. */
+export const NAV_GROUPS = [
+  { id: 'permohonan', label: 'Permohonan', paths: ['/workspace/portal-saya', '/workspace/e-surat'] },
+  { id: 'mesyuarat', label: 'Mesyuarat', paths: ['/workspace/e-mesyuarat'] },
+  { id: 'notis', label: 'Notis', paths: ['/workspace/hebahan', '/workspace/papan-notis'] },
+  { id: 'dokumen', label: 'Dokumen', paths: ['/workspace/hab-templat', '/workspace/e-opr', '/workspace/arkib'] },
+  { id: 'pentadbiran', label: 'Pentadbiran', paths: ['/workspace/panel', '/workspace/tetapan-akses'] },
+] as const
+
+/** Group of a workspace path, or null for the home page. */
+export const groupOf = (to: string): (typeof NAV_GROUPS)[number] | null => NAV_GROUPS.find((g) => (g.paths as readonly string[]).includes(to)) ?? null
+
+/** Items in group order (home first), each tagged with its group id; ungrouped ones go last. */
+export function groupItems<T extends { to: string }>(items: T[]): { group: (typeof NAV_GROUPS)[number] | null; items: T[] }[] {
+  const out: { group: (typeof NAV_GROUPS)[number] | null; items: T[] }[] = []
+  const home = items.filter((i) => i.to === '/workspace')
+  if (home.length) out.push({ group: null, items: home })
+  for (const g of NAV_GROUPS) {
+    const list = items.filter((i) => groupOf(i.to)?.id === g.id).sort((a, b) => g.paths.indexOf(a.to as never) - g.paths.indexOf(b.to as never))
+    if (list.length) out.push({ group: g, items: list })
+  }
+  const rest = items.filter((i) => i.to !== '/workspace' && !groupOf(i.to))
+  if (rest.length) out.push({ group: null, items: rest })
+  return out
+}
+
 /** Every place search can jump to, including Tetapan & Akses sections. */
 export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
   const admin: NavPage[] = []

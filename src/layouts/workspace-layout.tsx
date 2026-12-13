@@ -13,7 +13,7 @@ import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
-import { allWorkspacePages, boardPage, portalPage } from '@/config/nav'
+import { allWorkspacePages, boardPage, groupItems, portalPage } from '@/config/nav'
 import { useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -48,7 +48,7 @@ function useItems(): Item[] {
     const portal = portalPage()
     const jpp = roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')
     const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
-    return all.filter((i) => !i.vis || isListed('ws', i.vis))
+    return groupItems(all.filter((i) => !i.vis || isListed('ws', i.vis))).flatMap((g) => g.items)
   }, [roles, isListed, seriesArea])
 }
 
@@ -105,25 +105,32 @@ export function WorkspaceLayout() {
 function Rail({ items }: { items: Item[] }) {
   const { stateOf } = useVisibility()
   return (
-    <nav aria-label={t('Modul ruang kerja')} className="fixed top-1/2 left-4 z-30 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-[2rem] bg-navy p-2 shadow-float lg:flex print:hidden">
-      {items.map((i) => {
-        const Icon = i.icon
-        const st = i.vis ? stateOf('ws', i.vis) : 'published'
-        const Badge = st === 'soon' || st === 'locked' ? STATE_ICON[st] : null
-        return (
-          <NavLink
-            key={i.to}
-            to={i.to}
-            end={i.end}
-            aria-label={t(i.label)}
-            className={({ isActive }) => cn('group relative grid size-12 shrink-0 place-items-center rounded-2xl transition-all', isActive ? 'bg-lime text-navy-900 shadow-soft' : 'text-sky/75 hover:bg-white/10 hover:text-white')}
-          >
-            <Icon className="size-5" aria-hidden />
-            {Badge && <Badge className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-amber-100 p-0.5 text-amber" aria-hidden />}
-            <span className="pointer-events-none absolute left-full ml-3 hidden rounded-input bg-navy-900 px-2.5 py-1 text-caption font-medium whitespace-nowrap text-white shadow-float group-hover:block group-focus-visible:block">{t(i.label)}</span>
-          </NavLink>
-        )
-      })}
+    <nav aria-label={t('Modul ruang kerja')} className="fixed top-1/2 left-4 z-30 hidden max-h-[92dvh] -translate-y-1/2 flex-col items-center gap-1.5 overflow-y-auto rounded-[2rem] bg-navy p-2 shadow-float lg:flex print:hidden">
+      {groupItems(items).map((g, gi) => (
+        <div key={g.group?.id ?? `g${gi}`} role="group" aria-label={g.group ? t(g.group.label) : undefined} className={cn('flex flex-col items-center gap-1.5', gi > 0 && 'mt-1 border-t border-white/15 pt-2')}>
+          {g.items.map((i) => {
+            const Icon = i.icon
+            const st = i.vis ? stateOf('ws', i.vis) : 'published'
+            const Badge = st === 'soon' || st === 'locked' ? STATE_ICON[st] : null
+            return (
+              <NavLink
+                key={i.to}
+                to={i.to}
+                end={i.end}
+                aria-label={t(i.label)}
+                className={({ isActive }) => cn('group relative grid size-12 shrink-0 place-items-center rounded-2xl transition-all', isActive ? 'bg-lime text-navy-900 shadow-soft' : 'text-sky/75 hover:bg-white/10 hover:text-white')}
+              >
+                <Icon className="size-5" aria-hidden />
+                {Badge && <Badge className="absolute -top-0.5 -right-0.5 size-4 rounded-full bg-amber-100 p-0.5 text-amber" aria-hidden />}
+                <span className="pointer-events-none absolute left-full ml-3 hidden rounded-input bg-navy-900 px-2.5 py-1 text-caption font-medium whitespace-nowrap text-white shadow-float group-hover:block group-focus-visible:block">
+                  {g.group && <span className="block text-micro uppercase tracking-wide text-sky/70">{t(g.group.label)}</span>}
+                  {t(i.label)}
+                </span>
+              </NavLink>
+            )
+          })}
+        </div>
+      ))}
     </nav>
   )
 }
@@ -173,19 +180,24 @@ function MenuSheet({ items, onClose }: { items: Item[]; onClose: () => void }) {
             <X className="size-5" />
           </button>
         </div>
-        <ul className="grid grid-cols-3 gap-2">
-          {items.map((i) => {
-            const Icon = i.icon
-            return (
-              <li key={i.to}>
-                <NavLink to={i.to} end={i.end} onClick={onClose} className={({ isActive }) => cn('flex flex-col items-center gap-1.5 rounded-card border p-3 text-center text-caption font-medium', isActive ? 'border-blue bg-soft text-heading' : 'border-line text-ink')}>
-                  <Icon className="size-6 text-link" aria-hidden />
-                  {t(i.label)}
-                </NavLink>
-              </li>
-            )
-          })}
-        </ul>
+        {groupItems(items).map((g, gi) => (
+          <section key={g.group?.id ?? `g${gi}`} aria-label={g.group ? t(g.group.label) : undefined} className={gi > 0 ? 'mt-4' : undefined}>
+            {g.group && <p className="mb-2 text-micro font-semibold uppercase tracking-wide text-slate">{t(g.group.label)}</p>}
+            <ul className="grid grid-cols-3 gap-2">
+              {g.items.map((i) => {
+                const Icon = i.icon
+                return (
+                  <li key={i.to}>
+                    <NavLink to={i.to} end={i.end} onClick={onClose} className={({ isActive }) => cn('flex flex-col items-center gap-1.5 rounded-card border p-3 text-center text-caption font-medium', isActive ? 'border-lime bg-lime text-navy-900' : 'border-line text-ink')}>
+                      <Icon className="size-6" aria-hidden />
+                      {t(i.label)}
+                    </NavLink>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
         {admin.length > 0 && (
           <>
             <p className="mt-5 mb-2 text-micro font-semibold uppercase tracking-wide text-slate">{t('Tetapan & Akses')}</p>

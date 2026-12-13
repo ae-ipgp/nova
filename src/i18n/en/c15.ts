@@ -228,4 +228,5 @@ export default {
   "Templat awam tersedia di Hab Templat. Templat dalaman boleh didapati selepas log masuk. Semak templat sebelum menggunakannya.": "Public templates are in the Template Hub. Internal templates are available after you sign in. Check each template before using it.",
   "PDF akhir akan dijana, disimpan dalam Arkib dengan metadata, dan laporan dikunci daripada suntingan.": "The final PDF will be generated and stored in the Archive with metadata, and the report will be locked from editing.",
   "Tiada ahli dibawa. Daftar semula di Tetapan & Akses → Pengguna.": "No members are carried over. Register them again in Settings & Access → Users.",
+  'Pentadbiran': 'Administration',
 } as Record<string, string>
