@@ -8,7 +8,7 @@ function setup() {
   const prep = gw.member('prep', ['secretariat'])
   const ali = gw.member('ali', ['member'], { bureau: 'Akademik' })
   gw.member('bob', ['member'], { bureau: 'Sukan' })
-  gw.grant(prep, 'nome.prepare')
+  gw.grant(prep, 'hebahan.prepare')
   return { gw, prep, ali }
 }
 
@@ -32,7 +32,7 @@ describe('NoMe permissions (NME-04)', () => {
 
   it('a delegated sender can send; SUAK always can', () => {
     const { gw, prep } = setup()
-    gw.grant(prep, 'nome.send')
+    gw.grant(prep, 'hebahan.send')
     const n = gw.ok('notice.save', NOTICE, prep)
     expect(gw.ok('notice.send', { id: n.id, confirmCount: 4 }, prep).status).toBe('sent')
     const n2 = gw.ok('notice.save', NOTICE, SUAK.id)
@@ -53,7 +53,7 @@ describe('sending', () => {
     expect(first.html).toContain('Kepada Nama ali')
     expect(first.text).toContain('Lokasi: Bilik JPP')
     expect(gw.rows('email_logs').filter((l) => l.event_type === 'sent')).toHaveLength(4)
-    expect(gw.rows('notice_recipients').every((r) => r.delivery_status === 'sent')).toBe(true)
+    expect(gw.rows('hebahan_penerima').every((r) => r.delivery_status === 'sent')).toBe(true)
   })
 
   it('requires the confirmed audience size to match (guards against wrong recipients)', () => {
@@ -149,7 +149,7 @@ describe('scheduling', () => {
     const { processScheduledNotices } = await import('../../backend/src/actions/notices')
     const { TableStore } = await import('../../backend/src/store')
     const { gw, prep } = setup()
-    gw.grant(prep, 'nome.send')
+    gw.grant(prep, 'hebahan.send')
     const n = gw.ok('notice.save', { ...NOTICE, scheduledAt: '2026-11-17T09:00:00.000Z' }, prep)
     expect(gw.ok('notice.send', { id: n.id, confirmCount: 4 }, prep).status).toBe('scheduled')
     const run = () => processScheduledNotices(new TableStore(gw.io), gw.services, gw.clock, gw.deps.uuid)

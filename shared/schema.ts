@@ -28,9 +28,24 @@ export interface SheetDef {
 }
 
 /** Bump when columns or tabs change; setup records it in system_settings. */
-export const SCHEMA_VERSION = 8
+export const SCHEMA_VERSION = 9
 
 const ROW = ['id', 'created_at', 'updated_at', 'created_by'] as const
+
+/**
+ * Tabs renamed with the module renames (v9). `setupSpreadsheet` renames an existing old tab in place, so no data moves
+ * or is lost; a tab is only renamed when the new name does not exist yet.
+ */
+export const SHEET_RENAMES: Readonly<Record<string, string>> = {
+  notices: 'hebahan_notis',
+  notice_recipients: 'hebahan_penerima',
+  notice_groups: 'hebahan_kumpulan',
+  archive_documents: 'arkib_dokumen',
+  templates: 'hab_templat',
+}
+
+/** Delegated permission keys renamed with the module (stored in profile_areas.area). */
+export const AREA_RENAMES: Readonly<Record<string, string>> = { 'nome.prepare': 'hebahan.prepare', 'nome.send': 'hebahan.send' }
 
 export const SHEETS = [
   // Identity & organisation ----------------------------------------------
@@ -147,7 +162,7 @@ export const SHEETS = [
 
   // M03 Hebahan ---------------------------------------------------------------
   {
-    name: 'notices',
+    name: 'hebahan_notis',
     workbook: 'data',
     columns: [
       ...ROW, 'session_id', 'notice_type', 'subject', 'body', 'status', 'scheduled_at', 'approved_by', 'approved_at', 'sent_at',
@@ -156,7 +171,7 @@ export const SHEETS = [
     ],
   },
   {
-    name: 'notice_recipients',
+    name: 'hebahan_penerima',
     workbook: 'data',
     columns: ['id', 'notice_id', 'email', 'recipient_name', 'delivery_status', 'idempotency_key', 'sent_at', 'error'],
     unique: [['idempotency_key']],
@@ -179,7 +194,7 @@ export const SHEETS = [
 
   // M04–M06 Documents --------------------------------------------------------
   {
-    name: 'templates',
+    name: 'hab_templat',
     workbook: 'data',
     columns: [...ROW, 'category', 'title', 'version', 'access_level', 'drive_file_id', 'status', 'description', 'file_name', 'mime_type', 'size_bytes', 'fields_json'],
     publicColumns: ['id', 'category', 'title', 'version', 'updated_at', 'description', 'file_name'],
@@ -202,7 +217,7 @@ export const SHEETS = [
     columns: ['id', 'opr_id', 'version', 'content_json', 'saved_by', 'saved_at'],
   },
   {
-    name: 'archive_documents',
+    name: 'arkib_dokumen',
     workbook: 'data',
     columns: [
       ...ROW, 'session_id', 'module', 'title', 'category', 'reference_number', 'drive_file_id', 'public_file_id', 'visibility', 'status', 'version', 'published_at', 'published_by',
@@ -265,7 +280,7 @@ export const SHEETS = [
     unique: [['code']],
   },
   {
-    name: 'notice_groups',
+    name: 'hebahan_kumpulan',
     workbook: 'data',
     columns: [...ROW, 'name', 'profile_ids_json', 'active'],
     unique: [['name']],

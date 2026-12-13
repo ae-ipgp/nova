@@ -42,7 +42,7 @@ export function resolveRecipients(store: TableStore, spec: RecipientSpec): Row[]
     }
   }
   for (const gid of spec.groupIds ?? []) {
-    const g = store.get('notice_groups', gid)
+    const g = store.get('hebahan_kumpulan', gid)
     if (g && g.active !== 'false') safeIds(g.profile_ids_json).forEach((x) => ids.add(x))
   }
   for (const pid of spec.profileIds ?? []) ids.add(pid)
@@ -88,8 +88,8 @@ export function toNoticeView(store: TableStore, n: Row): NoticeView {
   }
 }
 
-const canPrepare = (a: Actor | null) => hasArea(a, 'nome.prepare')
-const canSend = (a: Actor | null) => hasArea(a, 'nome.send')
+const canPrepare = (a: Actor | null) => hasArea(a, 'hebahan.prepare')
+const canSend = (a: Actor | null) => hasArea(a, 'hebahan.send')
 
 function requirePrepare(ctx: HandlerContext): Actor {
   const a = requireActor(ctx)
@@ -117,29 +117,29 @@ export function deliverNotice(store: TableStore, services: Services, notice: Row
 
   for (const p of people) {
     const key = `${notice.id}:${p.email.toLowerCase()}`
-    if (!store.find('notice_recipients', (r) => r.idempotency_key === key)) {
-      store.insert('notice_recipients', { id: uuid(), notice_id: notice.id, email: p.email, recipient_name: p.full_name, delivery_status: 'pending', idempotency_key: key })
+    if (!store.find('hebahan_penerima', (r) => r.idempotency_key === key)) {
+      store.insert('hebahan_penerima', { id: uuid(), notice_id: notice.id, email: p.email, recipient_name: p.full_name, delivery_status: 'pending', idempotency_key: key })
     }
   }
-  const rows = store.all('notice_recipients').filter((r) => r.notice_id === notice.id)
+  const rows = store.all('hebahan_penerima').filter((r) => r.notice_id === notice.id)
   for (const r of rows) {
     if (r.delivery_status === 'sent') continue
     const mail = composeNotice({ type: notice.notice_type as NoticeType, subject: notice.subject, body: notice.body, eventAt: notice.event_at, location: notice.location, link: notice.link, orgName: org, recipientName: r.recipient_name })
     const result = services.mail.send({ to: r.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo, senderName: sender })
     const at = now.toISOString()
     if (result.ok) {
-      store.update('notice_recipients', r.id, { delivery_status: 'sent', sent_at: at, error: '' })
+      store.update('hebahan_penerima', r.id, { delivery_status: 'sent', sent_at: at, error: '' })
       store.insert('email_logs', { id: uuid(), notice_id: notice.id, recipient_id: r.id, event_type: 'sent', detail: '', occurred_at: at })
     } else {
-      store.update('notice_recipients', r.id, { delivery_status: 'failed', error: result.error.slice(0, 300) })
+      store.update('hebahan_penerima', r.id, { delivery_status: 'failed', error: result.error.slice(0, 300) })
       store.insert('email_logs', { id: uuid(), notice_id: notice.id, recipient_id: r.id, event_type: 'failed', detail: result.error.slice(0, 300), occurred_at: at })
     }
   }
-  const final = store.all('notice_recipients').filter((r) => r.notice_id === notice.id)
+  const final = store.all('hebahan_penerima').filter((r) => r.notice_id === notice.id)
   const sent = final.filter((r) => r.delivery_status === 'sent').length
   const failed = final.length - sent
   const status = failed === 0 ? 'sent' : sent === 0 ? 'failed' : 'partial'
-  const updated = store.update('notices', notice.id, { status, sent_at: now.toISOString(), recipient_count: String(final.length), sent_count: String(sent), failed_count: String(failed), updated_at: now.toISOString() })
+  const updated = store.update('hebahan_notis', notice.id, { status, sent_at: now.toISOString(), recipient_count: String(final.length), sent_count: String(sent), failed_count: String(failed), updated_at: now.toISOString() })
   audit('notice.deliver', 'notice', notice.id, null, { status, sent, failed })
   return updated
 }
@@ -147,7 +147,7 @@ export function deliverNotice(store: TableStore, services: Services, notice: Row
 /** Sends every notice whose scheduled time has arrived (called by the time-driven trigger). */
 export function processScheduledNotices(store: TableStore, services: Services, now: Date, uuid: () => string): number {
   let n = 0
-  for (const notice of store.all('notices').filter((x) => x.status === 'scheduled' && x.scheduled_at && Date.parse(x.scheduled_at) <= now.getTime())) {
+  for (const notice of store.all('hebahan_notis').filter((x) => x.status === 'scheduled' && x.scheduled_at && Date.parse(x.scheduled_at) <= now.getTime())) {
     const people = resolveRecipients(store, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
     if (!people.length || services.mail.remainingQuota() < people.length) {
       // Not enough quota today: leave it scheduled; the next run (after the daily reset) retries.
@@ -177,7 +177,7 @@ export const noticeHandlers: {
     run: (_p, ctx) => {
       const a = requireActor(ctx)
       if (!canPrepare(a) && !canSend(a)) throw forbidden()
-      return newest(ctx.store.all('notices')).map((n) => toNoticeView(ctx.store, n))
+      return newest(ctx.store.all('hebahan_notis')).map((n) => toNoticeView(ctx.store, n))
     },
   },
 
@@ -187,7 +187,7 @@ export const noticeHandlers: {
     run: (raw, ctx) => {
       const a = requireActor(ctx)
       if (!canPrepare(a) && !canSend(a)) throw forbidden()
-      return toNoticeView(ctx.store, mustGet(ctx.store, 'notices', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.'))
+      return toNoticeView(ctx.store, mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.'))
     },
   },
 
@@ -235,13 +235,13 @@ export const noticeHandlers: {
       }
       const id = typeof p.id === 'string' && p.id ? p.id : ''
       if (id) {
-        const n = mustGet(ctx.store, 'notices', id, 'Notis tidak ditemui.')
+        const n = mustGet(ctx.store, 'hebahan_notis', id, 'Notis tidak ditemui.')
         if (n.status !== 'draft' && n.status !== 'ready') throw conflict('Notis yang telah dijadualkan atau dihantar tidak boleh disunting.')
-        const row = ctx.store.update('notices', id, values)
+        const row = ctx.store.update('hebahan_notis', id, values)
         ctx.audit('notice.update', 'notice', id, { status: n.status }, { subject })
         return toNoticeView(ctx.store, row)
       }
-      const row = ctx.store.insert('notices', { id: ctx.uuid(), session_id: session.id, created_at: now, created_by: actor.profile.id, ...values })
+      const row = ctx.store.insert('hebahan_notis', { id: ctx.uuid(), session_id: session.id, created_at: now, created_by: actor.profile.id, ...values })
       ctx.audit('notice.create', 'notice', row.id, null, { subject, recipients: people.length })
       return toNoticeView(ctx.store, row)
     },
@@ -262,7 +262,7 @@ export const noticeHandlers: {
     run: (raw, ctx): NoticePreview => {
       const a = requireActor(ctx)
       if (!canPrepare(a) && !canSend(a)) throw forbidden()
-      const n = mustGet(ctx.store, 'notices', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
+      const n = mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
       const people = resolveRecipients(ctx.store, sanitizeSpec(JSON.parse(n.recipient_spec_json || '{}')))
       const mail = composeNotice({ type: n.notice_type as NoticeType, subject: n.subject, body: n.body, eventAt: n.event_at, location: n.location, link: n.link, orgName: getSetting(ctx.store, 'org_name'), recipientName: people[0]?.full_name ?? '(Nama penerima)' })
       return { ...mail, recipients: previewOf(people), quotaRemaining: ctx.services.mail.remainingQuota() }
@@ -274,10 +274,10 @@ export const noticeHandlers: {
     write: true,
     run: (raw, ctx) => {
       requirePrepare(ctx)
-      const n = mustGet(ctx.store, 'notices', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
+      const n = mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
       if (n.status !== 'draft') throw conflict('Hanya draf boleh ditandakan sedia untuk kelulusan.')
       if (!Number(n.recipient_count)) throw badRequest('Pilih sekurang-kurangnya seorang penerima.')
-      const row = ctx.store.update('notices', n.id, { status: 'ready', updated_at: ctx.now.toISOString() })
+      const row = ctx.store.update('hebahan_notis', n.id, { status: 'ready', updated_at: ctx.now.toISOString() })
       ctx.audit('notice.ready', 'notice', n.id, { status: 'draft' }, { status: 'ready' })
       return toNoticeView(ctx.store, row)
     },
@@ -289,7 +289,7 @@ export const noticeHandlers: {
     run: (raw, ctx) => {
       const actor = requireSend(ctx)
       const p = asPayload(raw)
-      const n = mustGet(ctx.store, 'notices', str(p, 'id', { max: 64 }), 'Notis tidak ditemui.')
+      const n = mustGet(ctx.store, 'hebahan_notis', str(p, 'id', { max: 64 }), 'Notis tidak ditemui.')
       if (n.status !== 'draft' && n.status !== 'ready') throw conflict('Notis ini telah dihantar atau dijadualkan.')
       const people = resolveRecipients(ctx.store, sanitizeSpec(JSON.parse(n.recipient_spec_json || '{}')))
       if (!people.length) throw badRequest('Tiada penerima.')
@@ -298,14 +298,14 @@ export const noticeHandlers: {
       if (Number(p.confirmCount) !== people.length) throw conflict(`Bilangan penerima telah berubah (kini ${people.length}). Semak semula sebelum menghantar.`)
       const now = ctx.now.toISOString()
       if (n.scheduled_at && Date.parse(n.scheduled_at) > ctx.now.getTime()) {
-        const row = ctx.store.update('notices', n.id, { status: 'scheduled', approved_by: actor.profile.id, approved_at: now, recipient_count: String(people.length), updated_at: now })
+        const row = ctx.store.update('hebahan_notis', n.id, { status: 'scheduled', approved_by: actor.profile.id, approved_at: now, recipient_count: String(people.length), updated_at: now })
         ctx.audit('notice.schedule', 'notice', n.id, { status: n.status }, { status: 'scheduled', at: n.scheduled_at, recipients: people.length })
         return toNoticeView(ctx.store, row)
       }
       const quota = ctx.services.mail.remainingQuota()
       if (quota < people.length) throw conflict(`Kuota e-mel harian tidak mencukupi (baki ${quota}, diperlukan ${people.length}). Cuba esok atau kurangkan penerima.`)
-      ctx.store.update('notices', n.id, { approved_by: actor.profile.id, approved_at: now })
-      const row = deliverNotice(ctx.store, ctx.services, ctx.store.get('notices', n.id)!, ctx.now, ctx.uuid, actor.profile.id)
+      ctx.store.update('hebahan_notis', n.id, { approved_by: actor.profile.id, approved_at: now })
+      const row = deliverNotice(ctx.store, ctx.services, ctx.store.get('hebahan_notis', n.id)!, ctx.now, ctx.uuid, actor.profile.id)
       ctx.audit('notice.send', 'notice', n.id, { status: n.status }, { status: row.status, sent: row.sent_count, failed: row.failed_count })
       return toNoticeView(ctx.store, row)
     },
@@ -316,9 +316,9 @@ export const noticeHandlers: {
     write: true,
     run: (raw, ctx) => {
       const actor = requireSend(ctx)
-      const n = mustGet(ctx.store, 'notices', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
+      const n = mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
       if (n.status !== 'partial' && n.status !== 'failed') throw conflict('Tiada penghantaran gagal untuk dicuba semula.')
-      const failed = ctx.store.all('notice_recipients').filter((r) => r.notice_id === n.id && r.delivery_status !== 'sent').length
+      const failed = ctx.store.all('hebahan_penerima').filter((r) => r.notice_id === n.id && r.delivery_status !== 'sent').length
       const quota = ctx.services.mail.remainingQuota()
       if (quota < failed) throw conflict(`Kuota e-mel harian tidak mencukupi (baki ${quota}, diperlukan ${failed}).`)
       const row = deliverNotice(ctx.store, ctx.services, n, ctx.now, ctx.uuid, actor.profile.id)
@@ -333,9 +333,9 @@ export const noticeHandlers: {
     run: (raw, ctx) => {
       const a = requireActor(ctx)
       if (!canPrepare(a) && !canSend(a)) throw forbidden()
-      const n = mustGet(ctx.store, 'notices', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
+      const n = mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
       if (!['draft', 'ready', 'scheduled'].includes(n.status)) throw conflict('Notis yang telah dihantar tidak boleh dibatalkan.')
-      const row = ctx.store.update('notices', n.id, { status: 'cancelled', updated_at: ctx.now.toISOString() })
+      const row = ctx.store.update('hebahan_notis', n.id, { status: 'cancelled', updated_at: ctx.now.toISOString() })
       ctx.audit('notice.cancel', 'notice', n.id, { status: n.status }, { status: 'cancelled' })
       return toNoticeView(ctx.store, row)
     },
@@ -348,9 +348,9 @@ export const noticeHandlers: {
       const a = requireActor(ctx)
       if (!canPrepare(a) && !canSend(a)) throw forbidden()
       const id = str(asPayload(raw), 'id', { max: 64 })
-      if (!ctx.store.get('notices', id)) throw notFound('Notis tidak ditemui.')
+      if (!ctx.store.get('hebahan_notis', id)) throw notFound('Notis tidak ditemui.')
       return ctx.store
-        .all('notice_recipients')
+        .all('hebahan_penerima')
         .filter((r) => r.notice_id === id)
         .map((r) => ({ id: r.id, name: r.recipient_name, emailMasked: maskEmail(r.email), status: r.delivery_status as DeliveryRow['status'], error: r.error, sentAt: r.sent_at }))
     },

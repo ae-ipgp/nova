@@ -246,7 +246,7 @@ export const oprHandlers: {
       const base64 = renderPdf(ctx, r, '')
       const fileName = `OPR-${(r.title || 'laporan').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40)}-v${r.version}.pdf`
       const fileId = ctx.services.files.save('opr', fileName, 'application/pdf', base64)
-      const archive = ctx.store.insert('archive_documents', {
+      const archive = ctx.store.insert('arkib_dokumen', {
         id: ctx.uuid(),
         session_id: r.session_id,
         module: 'e-OPR',

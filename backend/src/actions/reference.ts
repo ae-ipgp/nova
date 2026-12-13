@@ -407,7 +407,7 @@ export const referenceHandlers: {
         created_by: actor.profile.id,
       })
       if (pdfId) {
-        ctx.store.insert('archive_documents', {
+        ctx.store.insert('arkib_dokumen', {
           id: ctx.uuid(),
           session_id: req.session_id,
           module: 'e-Surat',

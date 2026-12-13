@@ -10,6 +10,7 @@ export interface SheetLike {
   getLastColumn(): number
   getRange(row: number, column: number, numRows: number, numColumns: number): RangeLike
   setFrozenRows(rows: number): void
+  setName(name: string): unknown
 }
 export interface SpreadsheetLike {
   getSheetByName(name: string): SheetLike | null
@@ -18,19 +19,28 @@ export interface SpreadsheetLike {
 
 export interface SetupResult {
   createdSheets: string[]
+  renamedSheets: string[]
   addedColumns: Record<string, string[]>
 }
 
 /**
  * Idempotent schema "migration" for Sheets. Creates missing tabs and appends
- * missing header columns at the end. It NEVER deletes, renames or reorders
- * columns, so existing data is always preserved.
+ * missing header columns at the end. It NEVER deletes or reorders
+ * columns; a tab listed in `renames` is renamed in place, so existing data is always preserved.
  */
-export function ensureSheets(ss: SpreadsheetLike, defs: readonly SheetDef[]): SetupResult {
-  const result: SetupResult = { createdSheets: [], addedColumns: {} }
+export function ensureSheets(ss: SpreadsheetLike, defs: readonly SheetDef[], renames: Readonly<Record<string, string>> = {}): SetupResult {
+  const result: SetupResult = { createdSheets: [], renamedSheets: [], addedColumns: {} }
+  const oldNameOf = new Map(Object.entries(renames).map(([from, to]) => [to, from] as const))
 
   for (const def of defs) {
     let sheet = ss.getSheetByName(def.name)
+    // A tab renamed by a release keeps its data: rename the old tab in place instead of creating an empty one.
+    const old = !sheet && oldNameOf.has(def.name) ? ss.getSheetByName(oldNameOf.get(def.name)!) : null
+    if (old) {
+      old.setName(def.name)
+      sheet = old
+      result.renamedSheets.push(`${oldNameOf.get(def.name)} → ${def.name}`)
+    }
     if (!sheet) {
       sheet = ss.insertSheet(def.name)
       result.createdSheets.push(def.name)

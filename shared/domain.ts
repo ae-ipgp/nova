@@ -23,12 +23,12 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number]
  * Delegated areas ("Jika diberi"). SUAK holds all of them implicitly.
  * Reference-number approval is deliberately NOT an area: only SUAK may approve (Blueprint §06, LTR-04).
  */
-export const AREAS = ['nome.prepare', 'nome.send', 'opr.approve', 'templates.manage', 'meetings.verify', 'series.manage'] as const
+export const AREAS = ['hebahan.prepare', 'hebahan.send', 'opr.approve', 'templates.manage', 'meetings.verify', 'series.manage'] as const
 export type Area = (typeof AREAS)[number]
 
 export const AREA_LABELS: Record<Area, string> = {
-  'nome.prepare': 'Sediakan Hebahan',
-  'nome.send': 'Hantar Hebahan',
+  'hebahan.prepare': 'Sediakan Hebahan',
+  'hebahan.send': 'Hantar Hebahan',
   'opr.approve': 'Sahkan OPR',
   'templates.manage': 'Urus templat',
   'meetings.verify': 'Sahkan kehadiran',

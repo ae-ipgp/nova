@@ -183,7 +183,7 @@ export const extrasHandlers: {
         }
       }
       if (oprOk) for (const o of ctx.store.all('opr_reports').filter((x) => x.status === 'submitted')) out.push({ kind: 'opr', id: o.id, title: o.title, subtitle: o.program_date, at: o.submitted_at || o.updated_at, href: `/workspace/e-opr/${o.id}`, overdue: late(o.submitted_at || o.updated_at) })
-      for (const n of ctx.store.all('notices').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/hebahan/${n.id}`, overdue: late(n.updated_at) })
+      for (const n of ctx.store.all('hebahan_notis').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/hebahan/${n.id}`, overdue: late(n.updated_at) })
       return out.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 100)
     },
   },
@@ -235,9 +235,9 @@ export const extrasHandlers: {
       if (cutoff > limit) throw badRequest('Tarikh had mesti sekurang-kurangnya setahun yang lalu.')
       const old = (iso: string): boolean => Boolean(iso) && iso.slice(0, 10) < cutoff
       const reqs = ctx.store.all('reference_requests').filter((r) => ['approved', 'rejected', 'cancelled'].includes(r.status) && old(r.created_at) && r.applicant_id !== 'anonymised')
-      const notices = ctx.store.all('notices').filter((n) => n.status === 'sent' && old(n.sent_at))
+      const notices = ctx.store.all('hebahan_notis').filter((n) => n.status === 'sent' && old(n.sent_at))
       const noticeIds = new Set(notices.map((n) => n.id))
-      const recipients = ctx.store.all('notice_recipients').filter((r) => noticeIds.has(r.notice_id) && (r.email || r.recipient_name))
+      const recipients = ctx.store.all('hebahan_penerima').filter((r) => noticeIds.has(r.notice_id) && (r.email || r.recipient_name))
       const meetingIds = new Set(ctx.store.all('meetings').filter((m) => old(m.starts_at)).map((m) => m.id))
       const reasons = ctx.store.all('attendance_records').filter((a) => meetingIds.has(a.meeting_id) && a.reason_private)
       const result: AnonymiseResult = { cutoff, dryRun, requests: reqs.length, files: reqs.filter((r) => r.attachment_file_id || r.pdf_file_id).length, recipients: recipients.length, reasons: reasons.length }
@@ -248,7 +248,7 @@ export const extrasHandlers: {
         if (r.pdf_file_id) ctx.services.files.trash(r.pdf_file_id)
         ctx.store.update('reference_requests', r.id, { subject: '[dianonimkan]', recipient: '', purpose: '', fields_json: '{}', attachment_file_id: '', attachment_name: '', pdf_file_id: '', review_note: '', feedback_note: '', applicant_id: 'anonymised', updated_at: now })
       }
-      for (const r of recipients) ctx.store.update('notice_recipients', r.id, { email: '', recipient_name: '' })
+      for (const r of recipients) ctx.store.update('hebahan_penerima', r.id, { email: '', recipient_name: '' })
       for (const a of reasons) ctx.store.update('attendance_records', a.id, { reason_private: '', updated_at: now })
       ctx.audit('data.anonymise', 'system', cutoff, null, { ...result })
       return result

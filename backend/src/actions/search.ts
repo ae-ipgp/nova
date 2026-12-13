@@ -71,13 +71,13 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
         ),
       )
 
-      if (hasArea(actor, 'nome.prepare') || hasArea(actor, 'nome.send')) {
+      if (hasArea(actor, 'hebahan.prepare') || hasArea(actor, 'hebahan.send')) {
         out.push(
           ...group(
             'hebahan',
             terms,
             store
-              .all('notices')
+              .all('hebahan_notis')
               .filter((n) => matches(terms, n.subject, n.body))
               .map((n) => ({ id: n.id, title: n.subject, subtitle: n.status, href: `/workspace/hebahan/${n.id}` })),
           ),
@@ -89,7 +89,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           'hab-templat',
           terms,
           store
-            .all('templates')
+            .all('hab_templat')
             .filter((t) => (t.status !== 'archived' || hasArea(actor, 'templates.manage')) && matches(terms, t.title, t.description, t.category))
             .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: `/workspace/hab-templat?q=${encodeURIComponent(t.title)}` })),
         ),
@@ -111,7 +111,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           'arkib-dalaman',
           terms,
           store
-            .all('archive_documents')
+            .all('arkib_dokumen')
             .filter((d: Row) => canRead(ctx, d) && (d.status || 'active') === 'active' && matches(terms, d.title, d.reference_number, d.category, d.description))
             .map((d) => ({ id: d.id, title: d.title, subtitle: [d.reference_number, d.category].filter(Boolean).join(' · '), href: `/workspace/arkib?q=${encodeURIComponent(d.title)}` })),
         ),
@@ -165,7 +165,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           'hab-templat',
           terms,
           store
-            .all('templates')
+            .all('hab_templat')
             .filter((t) => t.access_level === 'public' && t.status !== 'archived' && matches(terms, t.title, t.description))
             .map((t) => ({ id: t.id, title: t.title, subtitle: t.category, href: '/hab-templat' })),
         ),
@@ -173,7 +173,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
           'arkib',
           terms,
           store
-            .all('archive_documents')
+            .all('arkib_dokumen')
             .filter((d) => d.visibility === 'public' && (d.status || 'active') === 'active' && d.public_file_id && matches(terms, d.title, d.reference_number, d.category))
             .map((d) => ({ id: d.id, title: d.title, subtitle: d.reference_number || d.category, href: '/arkib' })),
         ),

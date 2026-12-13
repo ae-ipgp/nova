@@ -83,7 +83,7 @@ export const templateHandlers: {
     run: (_p, ctx) => {
       const manage = canManageTemplates(ctx)
       return ctx.store
-        .all('templates')
+        .all('hab_templat')
         .filter((t) => manage || t.status !== 'archived')
         .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, 'ms'))
         .map(toTemplateView)
@@ -109,7 +109,7 @@ export const templateHandlers: {
       if (accessLevel === 'public' && !actor.roles.includes('suak')) throw forbidden('Hanya SUAK boleh menandakan templat sebagai awam.')
 
       if (id) {
-        const t = mustGet(ctx.store, 'templates', id, 'Templat tidak ditemui.')
+        const t = mustGet(ctx.store, 'hab_templat', id, 'Templat tidak ditemui.')
         const values: Record<string, string> = { category, title, description, access_level: accessLevel, updated_at: now }
         if (fieldsJson !== undefined) values.fields_json = fieldsJson
         if (file) {
@@ -120,12 +120,12 @@ export const templateHandlers: {
           values.mime_type = file.mimeType
           values.size_bytes = String(Math.floor((file.base64.length * 3) / 4))
         }
-        const row = ctx.store.update('templates', id, values)
+        const row = ctx.store.update('hab_templat', id, values)
         ctx.audit('template.update', 'template', id, { version: t.version, access: t.access_level }, { version: row.version, access: accessLevel })
         return toTemplateView(row)
       }
       if (!file) throw badRequest('Fail templat diperlukan.')
-      const row = ctx.store.insert('templates', {
+      const row = ctx.store.insert('hab_templat', {
         id: ctx.uuid(),
         category,
         title,
@@ -153,9 +153,9 @@ export const templateHandlers: {
     run: (raw, ctx) => {
       if (!canManageTemplates(ctx)) throw forbidden('Anda tidak diberi kuasa mengurus templat.')
       const p = asPayload(raw)
-      const t = mustGet(ctx.store, 'templates', str(p, 'id', { max: 64 }), 'Templat tidak ditemui.')
+      const t = mustGet(ctx.store, 'hab_templat', str(p, 'id', { max: 64 }), 'Templat tidak ditemui.')
       const status = p.archived === true ? 'archived' : 'active'
-      const row = ctx.store.update('templates', t.id, { status, updated_at: ctx.now.toISOString() })
+      const row = ctx.store.update('hab_templat', t.id, { status, updated_at: ctx.now.toISOString() })
       ctx.audit('template.status', 'template', t.id, { status: t.status }, { status })
       return toTemplateView(row)
     },
@@ -165,7 +165,7 @@ export const templateHandlers: {
     access: ANY,
     write: false,
     run: (raw, ctx) => {
-      const t = mustGet(ctx.store, 'templates', str(asPayload(raw), 'id', { max: 64 }), 'Templat tidak ditemui.')
+      const t = mustGet(ctx.store, 'hab_templat', str(asPayload(raw), 'id', { max: 64 }), 'Templat tidak ditemui.')
       if (t.status === 'archived' && !canManageTemplates(ctx)) throw notFound('Templat tidak ditemui.')
       const f = ctx.services.files.read(t.drive_file_id)
       if (!f) throw notFound('Fail tidak ditemui.')
@@ -226,7 +226,7 @@ export const archiveHandlers: {
       const from = f('from')
       const to = f('to')
       const rows = ctx.store
-        .all('archive_documents')
+        .all('arkib_dokumen')
         .filter((d) => canRead(ctx, d))
         .filter((d) => !q || `${d.title} ${d.reference_number} ${d.category} ${d.description}`.toLowerCase().includes(q))
         .filter((d) => !f('module') || d.module === f('module'))
@@ -249,7 +249,7 @@ export const archiveHandlers: {
       if (!session) throw badRequest('Tiada sesi JPP aktif.')
       const file = readFile(p, 'file', { required: true })!
       const now = ctx.now.toISOString()
-      const row = ctx.store.insert('archive_documents', {
+      const row = ctx.store.insert('arkib_dokumen', {
         id: ctx.uuid(),
         session_id: session.id,
         module: 'Arkib',
@@ -277,7 +277,7 @@ export const archiveHandlers: {
     access: ANY,
     write: false,
     run: (raw, ctx) => {
-      const d = mustGet(ctx.store, 'archive_documents', str(asPayload(raw), 'id', { max: 64 }), 'Dokumen tidak ditemui.')
+      const d = mustGet(ctx.store, 'arkib_dokumen', str(asPayload(raw), 'id', { max: 64 }), 'Dokumen tidak ditemui.')
       if (!canRead(ctx, d)) throw notFound('Dokumen tidak ditemui.')
       const f = ctx.services.files.read(d.drive_file_id)
       if (!f) throw notFound('Fail tidak ditemui.')
@@ -291,7 +291,7 @@ export const archiveHandlers: {
     run: (raw, ctx) => {
       const actor = requireActor(ctx)
       const p = asPayload(raw)
-      const d = mustGet(ctx.store, 'archive_documents', str(p, 'id', { max: 64 }), 'Dokumen tidak ditemui.')
+      const d = mustGet(ctx.store, 'arkib_dokumen', str(p, 'id', { max: 64 }), 'Dokumen tidak ditemui.')
       const visibility = oneOf(p, 'visibility', VISIBILITY, 'Keterlihatan')
       if (d.visibility === visibility) return toArchiveView(ctx.store, d)
       const now = ctx.now.toISOString()
@@ -305,7 +305,7 @@ export const archiveHandlers: {
       } else if (d.visibility === 'public') {
         values = { ...values, ...unpublish(ctx, d) }
       }
-      const row = ctx.store.update('archive_documents', d.id, values)
+      const row = ctx.store.update('arkib_dokumen', d.id, values)
       ctx.audit(visibility === 'public' ? 'archive.publish' : 'archive.visibility', 'archive', d.id, { visibility: d.visibility }, { visibility })
       return toArchiveView(ctx.store, row)
     },
@@ -316,12 +316,12 @@ export const archiveHandlers: {
     write: true,
     run: (raw, ctx) => {
       const p = asPayload(raw)
-      const d = mustGet(ctx.store, 'archive_documents', str(p, 'id', { max: 64 }), 'Dokumen tidak ditemui.')
+      const d = mustGet(ctx.store, 'arkib_dokumen', str(p, 'id', { max: 64 }), 'Dokumen tidak ditemui.')
       const status = oneOf(p, 'status', ['active', 'archived'] as const, 'Status')
       let values: Record<string, string> = { status, updated_at: ctx.now.toISOString() }
       // Archiving a public document also withdraws its public copy. Records are never hard-deleted (ARC-07).
       if (status === 'archived' && d.visibility === 'public') values = { ...values, visibility: 'internal', ...unpublish(ctx, d) }
-      const row = ctx.store.update('archive_documents', d.id, values)
+      const row = ctx.store.update('arkib_dokumen', d.id, values)
       ctx.audit('archive.status', 'archive', d.id, { status: d.status }, { status })
       return toArchiveView(ctx.store, row)
     },

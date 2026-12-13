@@ -134,7 +134,7 @@ product scope, roles, module names, approval rules or design direction.
 | M08 | Tetapan & Akses (was Pengurusan) | `/workspace/tetapan-akses` |
 Portal Saya (`/workspace/portal-saya`) and Papan Notis are pages, not coded modules. Old addresses redirect (`LegacyRedirect`). Visibility settings are `vis_ws_hebahan`,
 `vis_ws_hab_templat`, `vis_ws_arkib`, `vis_pub_hab_templat`; the old keys are still read as a fallback (`LEGACY_KEY` in `backend/src/settings.ts`).
-Delegated area keys (`nome.prepare`, `nome.send`) and sheet tab names are unchanged on purpose: they are stored data. Drive folders are now "Arkib" and "Hab Templat"
+Schema v9 renamed the stored names too: tabs `notices→hebahan_notis`, `notice_recipients→hebahan_penerima`, `notice_groups→hebahan_kumpulan`, `archive_documents→arkib_dokumen`, `templates→hab_templat`, and area keys `nome.*→hebahan.*`. `setupSpreadsheet` renames old tabs in place (`SHEET_RENAMES`) and migrates area rows (`migrateData`); old area keys are still honoured on read until it runs. Drive folders are now "Arkib" and "Hab Templat"
 (existing files stay where they are; new files go to the new folders).
 
 ## Working method

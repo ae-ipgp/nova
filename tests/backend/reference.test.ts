@@ -174,7 +174,7 @@ describe('letters and certificates with PDF', () => {
     expect(html).toContain('TEST/001/2026')
     expect(html).toContain('Program Ujian')
     expect(html).toContain('CONTOH (DEMO)') // unapproved template is visibly marked
-    expect(gw.rows('archive_documents')[0]).toMatchObject({ module: 'e-Surat', reference_number: 'TEST/001/2026', visibility: 'private' })
+    expect(gw.rows('arkib_dokumen')[0]).toMatchObject({ module: 'e-Surat', reference_number: 'TEST/001/2026', visibility: 'private' })
     expect(gw.rows('correspondence')[0]).toMatchObject({ direction: 'out', subject: 'Permohonan A' })
     const pdf = gw.ok('ref.pdf', { id: r.id }, member)
     expect(pdf.mimeType).toBe('application/pdf')

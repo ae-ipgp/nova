@@ -89,7 +89,7 @@ describe('e-Arkib (M06)', () => {
     const d = gw.ok('arc.upload', D, sec)
     expect(gw.errorCode('arc.setVisibility', { id: d.id, visibility: 'public' }, sec)).toBe('FORBIDDEN')
     gw.ok('arc.setVisibility', { id: d.id, visibility: 'public' }, SUAK.id)
-    const row = gw.rows('archive_documents')[0]
+    const row = gw.rows('arkib_dokumen')[0]
     expect(row.public_file_id).not.toBe(row.drive_file_id)
     expect(gw.ok('public.archive', {})).toEqual([expect.objectContaining({ title: 'Minit lama' })])
     expect(Object.keys(gw.ok('public.archive', {})[0]).sort()).toEqual(['category', 'fileName', 'id', 'publishedAt', 'referenceNumber', 'title'])
@@ -106,7 +106,7 @@ describe('e-Arkib (M06)', () => {
     gw.ok('arc.setVisibility', { id: d.id, visibility: 'public' }, SUAK.id)
     gw.ok('arc.setStatus', { id: d.id, status: 'archived' }, sec)
     expect(gw.ok('public.archive', {})).toHaveLength(0)
-    expect(gw.rows('archive_documents')).toHaveLength(1)
+    expect(gw.rows('arkib_dokumen')).toHaveLength(1)
     expect(gw.errorCode('arc.setVisibility', { id: d.id, visibility: 'public' }, SUAK.id)).toBe('CONFLICT')
   })
 })
@@ -190,7 +190,7 @@ describe('e-OPR (M05)', () => {
     expect(html).toContain('Program Ujian')
     expect(html).toContain('data:image/png;base64,')
     expect(html).not.toContain('DRAF')
-    expect(gw.rows('archive_documents')[0]).toMatchObject({ module: 'e-OPR', category: 'Laporan', source_type: 'opr', visibility: 'internal' })
+    expect(gw.rows('arkib_dokumen')[0]).toMatchObject({ module: 'e-OPR', category: 'Laporan', source_type: 'opr', visibility: 'internal' })
     expect(gw.errorCode('opr.save', { id: o.id, style: 'corporate', content: OPR }, owner)).toBe('CONFLICT')
     expect(gw.ok('opr.pdf', { id: o.id }, owner).name).toMatch(/\.pdf$/)
   })

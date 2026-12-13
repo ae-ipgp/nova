@@ -53,7 +53,7 @@ function seriesView(store: TableStore, now: Date): SeriesView[] {
 
 const docTypes = (store: TableStore): DocumentTypeView[] => store.all('document_types').map(toDocType).sort((a, b) => a.name.localeCompare(b.name, 'ms'))
 const groups = (store: TableStore): GroupView[] =>
-  store.all('notice_groups').map((g) => ({ id: g.id, name: g.name, profileIds: safeIds(g.profile_ids_json), active: g.active !== 'false' })).sort((a, b) => a.name.localeCompare(b.name, 'ms'))
+  store.all('hebahan_kumpulan').map((g) => ({ id: g.id, name: g.name, profileIds: safeIds(g.profile_ids_json), active: g.active !== 'false' })).sort((a, b) => a.name.localeCompare(b.name, 'ms'))
 
 export function safeIds(json: string): string[] {
   try {
@@ -264,14 +264,14 @@ export const adminConfigHandlers: {
       if (ids.length > 300) throw badRequest('Terlalu banyak ahli dalam kumpulan.')
       for (const id of ids) if (!ctx.store.get('profiles', id)) throw badRequest('Ahli kumpulan tidak sah.')
       const id = typeof p.id === 'string' && p.id ? p.id : ''
-      if (ctx.store.find('notice_groups', (g) => g.name.toLowerCase() === name.toLowerCase() && g.id !== id)) throw conflict('Nama kumpulan telah wujud.')
+      if (ctx.store.find('hebahan_kumpulan', (g) => g.name.toLowerCase() === name.toLowerCase() && g.id !== id)) throw conflict('Nama kumpulan telah wujud.')
       const now = ctx.now.toISOString()
       const row = { name, profile_ids_json: JSON.stringify(ids), active: p.active === false ? 'false' : 'true', updated_at: now }
       if (id) {
-        if (!ctx.store.get('notice_groups', id)) throw notFound('Kumpulan tidak ditemui.')
-        ctx.store.update('notice_groups', id, row)
+        if (!ctx.store.get('hebahan_kumpulan', id)) throw notFound('Kumpulan tidak ditemui.')
+        ctx.store.update('hebahan_kumpulan', id, row)
       } else {
-        ctx.store.insert('notice_groups', { id: ctx.uuid(), created_at: now, created_by: actor.profile.id, ...row })
+        ctx.store.insert('hebahan_kumpulan', { id: ctx.uuid(), created_at: now, created_by: actor.profile.id, ...row })
       }
       ctx.audit('group.save', 'notice_group', id || 'new', null, { name, members: ids.length })
       return groups(ctx.store)

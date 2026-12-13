@@ -14,8 +14,8 @@ import { NOTICE_STATUS_UI } from '@/lib/status-ui'
 import { t } from '@/i18n'
 
 export function HebahanPage() {
-  const canPrepare = useCan('nome.prepare')
-  const canSend = useCan('nome.send')
+  const canPrepare = useCan('hebahan.prepare')
+  const canSend = useCan('hebahan.send')
   const q = useGatewayQuery('notice.list', {}, { enabled: canPrepare || canSend })
   const allowed = canPrepare || canSend
 

@@ -32,3 +32,5 @@ and starts a new reference series for the new year, in one confirmed step.
 ## 6. Module renames (2026-12)
 - New addresses, codes and visibility keys are documented in CLAUDE.md; old addresses redirect and old visibility settings are still honoured.
 - Drive now uses folders "Arkib" and "Hab Templat". Run `setupSpreadsheet` once to create them; existing files stay in the old "e-Arkib" and "Templat" folders and keep working.
+
+- Schema v9: run `setupSpreadsheet` once after pushing the new `Code.js`. It renames the existing tabs in place (no data moves) and migrates `nome.*` permissions to `hebahan.*`. Do this before anyone uses Hebahan, Hab Templat or Arkib, because the gateway now looks for the new tab names.

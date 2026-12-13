@@ -14,7 +14,7 @@ import { PushSendCard } from './push-send-card'
 
 export function PanelSummary() {
   const { roles, mode } = useAuth()
-  const canSend = useCan('nome.prepare')
+  const canSend = useCan('hebahan.prepare')
   const staff = roles.includes('suak') || roles.includes('secretariat')
   const q = useGatewayQuery('dashboard.summary', {}, { enabled: mode === 'live' && roles.some((r) => r !== 'system_admin') })
   const d = q.data

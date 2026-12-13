@@ -6,7 +6,7 @@
  * so Sheets and Drive stay private to that account; no user is ever given
  * direct access to the spreadsheets or folders.
  */
-import { DRIVE_FOLDERS, SCHEMA_VERSION, SHEETS, type Workbook } from '@shared/schema'
+import { DRIVE_FOLDERS, SCHEMA_VERSION, SHEETS, SHEET_RENAMES, type Workbook } from '@shared/schema'
 import { createSupabaseVerifier, type TokenVerifier } from './auth'
 import { bootstrap as runBootstrap } from './bootstrap'
 import { seedLaunchDemo } from './demo-seed'
@@ -20,6 +20,7 @@ import { claimAnnouncements, deliverAnnouncement } from './announce'
 import { sendDailyReminders } from './notify'
 import { withLock } from './lock'
 import { handleRequest, type GatewayDeps } from './router'
+import { migrateData } from './migrate'
 import { ensureSheets, type SetupResult } from './setup'
 import { createSheetsIO } from './sheets-io'
 import { TableStore } from './store'
@@ -112,7 +113,7 @@ function ensureWorkbook(
 function setupWorkbook(key: PropKey, title: string, workbook: Workbook, root: GoogleAppsScript.Drive.Folder): SetupResult {
   const { ss, fresh } = ensureWorkbook(key, title, root)
   const placeholder = fresh ? ss.getSheets()[0] : null
-  const result = ensureSheets(ss, SHEETS.filter((s) => s.workbook === workbook))
+  const result = ensureSheets(ss, SHEETS.filter((s) => s.workbook === workbook), SHEET_RENAMES)
   // Remove the default empty tab of a newly created spreadsheet.
   if (placeholder && ss.getSheets().length > 1) ss.deleteSheet(placeholder)
   return result
@@ -129,8 +130,9 @@ export function setupSpreadsheet(): void {
   const data = setupWorkbook(PROP.dataSpreadsheetId, 'NoVA — Data', 'data', root)
   const audit = setupWorkbook(PROP.auditSpreadsheetId, 'NoVA — Audit', 'audit', root)
   setProp(PROP.schemaVersion, String(SCHEMA_VERSION))
+  const migrated = migrateData(new TableStore(createSheetsIO()))
 
-  console.log(JSON.stringify({ schemaVersion: SCHEMA_VERSION, data, audit }, null, 2))
+  console.log(JSON.stringify({ schemaVersion: SCHEMA_VERSION, data, audit, migrated }, null, 2))
 }
 
 /**

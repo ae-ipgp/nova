@@ -1,5 +1,6 @@
 import type { Area, RoleKey } from '@shared/domain'
 import { AREAS, ROLE_KEYS } from '@shared/domain'
+import { AREA_RENAMES } from '@shared/schema'
 import type { Services } from './services'
 import type { AuthUser } from './auth'
 import type { Row, TableStore } from './store'
@@ -41,7 +42,8 @@ export function areasOf(store: TableStore, profileId: string): Area[] {
   const areas = store
     .all('profile_areas')
     .filter((r) => r.profile_id === profileId && !r.revoked_at)
-    .map((r) => r.area)
+    // Keys saved before the v9 rename still count until setupSpreadsheet migrates them.
+    .map((r) => AREA_RENAMES[r.area] ?? r.area)
     .filter((a): a is Area => (AREAS as readonly string[]).includes(a))
   return [...new Set(areas)]
 }

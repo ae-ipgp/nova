@@ -111,10 +111,10 @@ export const publicHandlers: {
     write: false,
     run: (_p, { store }): PublicTemplate[] =>
       store
-        .all('templates')
+        .all('hab_templat')
         .filter((t) => t.access_level === 'public' && t.status !== 'archived')
         .map((t): PublicTemplate => {
-          const r = pick(t, cols('templates'))
+          const r = pick(t, cols('hab_templat'))
           return { id: r.id, category: r.category, title: r.title, description: r.description, version: r.version, updatedAt: r.updated_at, fileName: r.file_name }
         })
         .sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title, 'ms')),
@@ -124,7 +124,7 @@ export const publicHandlers: {
     access: PUBLIC,
     write: false,
     run: (raw, ctx) => {
-      const t = ctx.store.get('templates', str(asPayload(raw), 'id', { max: 64 }))
+      const t = ctx.store.get('hab_templat', str(asPayload(raw), 'id', { max: 64 }))
       if (!t || t.access_level !== 'public' || t.status === 'archived') throw notFound('Templat tidak ditemui.')
       const f = ctx.services.files.read(t.drive_file_id)
       if (!f) throw notFound('Fail tidak ditemui.')
@@ -137,10 +137,10 @@ export const publicHandlers: {
     write: false,
     run: (_p, { store }): PublicDocument[] =>
       store
-        .all('archive_documents')
+        .all('arkib_dokumen')
         .filter((d) => d.visibility === 'public' && (d.status || 'active') === 'active' && d.public_file_id)
         .map((d): PublicDocument => {
-          const r = pick(d, cols('archive_documents'))
+          const r = pick(d, cols('arkib_dokumen'))
           return { id: r.id, title: r.title, category: r.category, referenceNumber: r.reference_number, publishedAt: r.published_at, fileName: r.file_name }
         })
         .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
@@ -151,7 +151,7 @@ export const publicHandlers: {
     access: PUBLIC,
     write: false,
     run: (raw, ctx) => {
-      const d = ctx.store.get('archive_documents', str(asPayload(raw), 'id', { max: 64 }))
+      const d = ctx.store.get('arkib_dokumen', str(asPayload(raw), 'id', { max: 64 }))
       // Served from the separate public copy only — never from the private original.
       if (!d || d.visibility !== 'public' || (d.status || 'active') !== 'active' || !d.public_file_id) throw notFound('Dokumen tidak ditemui.')
       const f = ctx.services.files.read(d.public_file_id)

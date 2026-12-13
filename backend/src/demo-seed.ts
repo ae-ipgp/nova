@@ -152,11 +152,11 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   ])
   const analysed = analyseDocx(docxBytes)
   const docxId = services.files.save('templat', 'Borang-Permohonan-Ruang-CONTOH.docx', DOCX, base64(docxBytes))
-  store.insert('templates', { ...base, id: input.uuid(), category: 'Borang', title: `Borang permohonan ruang ${DEMO}`, version: '1', access_level: 'public', drive_file_id: docxId, status: 'published', description: 'Contoh templat Word dengan ruang kosong untuk diisi dalam talian. Gantikan dengan templat rasmi.', file_name: 'Borang-Permohonan-Ruang-CONTOH.docx', mime_type: DOCX, size_bytes: String(docxBytes.length), fields_json: JSON.stringify(analysed.fields) })
+  store.insert('hab_templat', { ...base, id: input.uuid(), category: 'Borang', title: `Borang permohonan ruang ${DEMO}`, version: '1', access_level: 'public', drive_file_id: docxId, status: 'published', description: 'Contoh templat Word dengan ruang kosong untuk diisi dalam talian. Gantikan dengan templat rasmi.', file_name: 'Borang-Permohonan-Ruang-CONTOH.docx', mime_type: DOCX, size_bytes: String(docxBytes.length), fields_json: JSON.stringify(analysed.fields) })
   result.templates++
   const tplPdf = services.pdf.htmlToPdf(pageHtml('Templat laporan ringkas (CONTOH)', ['Nama program: ______________________', 'Tarikh: ______________________', 'Disediakan oleh: ______________________']))
   const tplPdfId = services.files.save('templat', 'Templat-Laporan-CONTOH.pdf', 'application/pdf', tplPdf)
-  store.insert('templates', { ...base, id: input.uuid(), category: 'Laporan', title: `Templat laporan ringkas ${DEMO}`, version: '1', access_level: 'public', drive_file_id: tplPdfId, status: 'published', description: 'Contoh templat PDF. Gantikan dengan templat rasmi.', file_name: 'Templat-Laporan-CONTOH.pdf', mime_type: 'application/pdf', size_bytes: String(tplPdf.length), fields_json: '[]' })
+  store.insert('hab_templat', { ...base, id: input.uuid(), category: 'Laporan', title: `Templat laporan ringkas ${DEMO}`, version: '1', access_level: 'public', drive_file_id: tplPdfId, status: 'published', description: 'Contoh templat PDF. Gantikan dengan templat rasmi.', file_name: 'Templat-Laporan-CONTOH.pdf', mime_type: 'application/pdf', size_bytes: String(tplPdf.length), fields_json: '[]' })
   result.templates++
 
   // 4. Archive (Arkib and the public archive) ----------------------------------------------------------
@@ -169,7 +169,7 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
     const pdf = services.pdf.htmlToPdf(pageHtml(title, ['Dokumen contoh untuk menunjukkan Arkib. Padam dan gantikan dengan dokumen sebenar.']))
     const name = `${title.replace(/[^A-Za-z0-9]+/g, '-')}.pdf`
     const fileId = services.files.save('arkib', name, 'application/pdf', pdf)
-    store.insert('archive_documents', {
+    store.insert('arkib_dokumen', {
       ...base,
       id: input.uuid(),
       session_id: session.id,
@@ -217,14 +217,14 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   store.insert('meeting_actions', { ...base, id: input.uuid(), meeting_id: past, description: `Kemas kini senarai ahli ${DEMO}`, owner_id: profileIds[3] ?? '', due_date: ymd(input.now, 7), status: 'open', last_reminded_on: '' })
 
   // 6. Hebahan: drafts only (nothing is sent) ---------------------------------------------------------------
-  const group = store.find('notice_groups', (g) => g.name === `Semua ahli contoh ${DEMO}`)
-  if (!group) store.insert('notice_groups', { ...base, id: input.uuid(), name: `Semua ahli contoh ${DEMO}`, profile_ids_json: '[]', active: 'true' })
+  const group = store.find('hebahan_kumpulan', (g) => g.name === `Semua ahli contoh ${DEMO}`)
+  if (!group) store.insert('hebahan_kumpulan', { ...base, id: input.uuid(), name: `Semua ahli contoh ${DEMO}`, profile_ids_json: '[]', active: 'true' })
   const drafts: [string, string, string][] = [
     ['meeting_notice', `Notis mesyuarat AMT Bil. 2 ${DEMO}`, 'Draf contoh. Sunting tarikh, tempat dan penerima sebelum menghantar.'],
     ['reminder', `Peringatan tindakan susulan ${DEMO}`, 'Draf contoh peringatan. Tiada e-mel dihantar sehingga SUAK meluluskan.'],
   ]
   for (const [type, subject, body] of drafts) {
-    store.insert('notices', { ...base, id: input.uuid(), session_id: session.id, notice_type: type, subject, body, status: 'draft', scheduled_at: '', approved_by: '', approved_at: '', sent_at: '', recipient_spec_json: JSON.stringify({ all: false, roles: [], bureaus: [], groupIds: [], profileIds: [] }), event_at: '', location: '', link: '', meeting_id: '', recipient_count: '0', sent_count: '0', failed_count: '0' })
+    store.insert('hebahan_notis', { ...base, id: input.uuid(), session_id: session.id, notice_type: type, subject, body, status: 'draft', scheduled_at: '', approved_by: '', approved_at: '', sent_at: '', recipient_spec_json: JSON.stringify({ all: false, roles: [], bureaus: [], groupIds: [], profileIds: [] }), event_at: '', location: '', link: '', meeting_id: '', recipient_count: '0', sent_count: '0', failed_count: '0' })
     result.notices++
   }
 
