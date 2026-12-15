@@ -1,6 +1,7 @@
 import { Construction } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { HelpBubble } from '@/components/brand/help-bubble'
+import { QuestToaster } from '@/components/quest-toaster'
 import { NoticePopup } from '@/components/notice-popup'
 import { PageGate } from '@/components/page-gate'
 import { SearchProvider } from '@/components/search-palette'
@@ -47,6 +48,7 @@ export function PublicLayout() {
           )}
         </main>
         <SiteFooter />
+        <QuestToaster />
         <NoticePopup />
         <HelpBubble contact={{ email: site.settings.contact_email, phone: site.settings.contact_phone }} />
       </div>

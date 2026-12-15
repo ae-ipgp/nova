@@ -1,9 +1,10 @@
-import { Hourglass, Home, LayoutGrid, Lock, X, type LucideIcon } from 'lucide-react'
+import { Hourglass, Home, LayoutGrid, Lock, Plus, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
 import { HelpBubble } from '@/components/brand/help-bubble'
 import { Logo } from '@/components/brand/logo'
+import { QuestToaster } from '@/components/quest-toaster'
 import { Onboarding } from '@/components/onboarding'
 import { NoticePopup } from '@/components/notice-popup'
 import { PageGate } from '@/components/page-gate'
@@ -14,7 +15,7 @@ import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
-import { allWorkspacePages, boardPage, groupItems, portalPage } from '@/config/nav'
+import { allWorkspacePages, boardPage, groupItems, portalPage, questsPage } from '@/config/nav'
 import { useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -48,7 +49,7 @@ function useItems(): Item[] {
     const rest = mods.filter((m) => m.to !== '/workspace/panel')
     const portal = portalPage()
     const jpp = roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')
-    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
+    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }, { to: questsPage().to, label: questsPage().label, icon: questsPage().icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return groupItems(all.filter((i) => !i.vis || isListed('ws', i.vis))).flatMap((g) => g.items)
   }, [roles, isListed, seriesArea])
 }
@@ -95,6 +96,7 @@ export function WorkspaceLayout() {
         <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
+        <QuestToaster />
         <Onboarding />
         <NoticePopup />
         <HelpBubble raised />
@@ -137,26 +139,31 @@ function Rail({ items }: { items: Item[] }) {
   )
 }
 
-/** Phone bottom dock: up to four destinations plus the full menu. */
+/** Phone bottom dock: two destinations, a raised lime "Mohon" button in the middle (the thing most people come to do), two more, and the full menu. */
 function Dock({ items, onMenu }: { items: Item[]; onMenu: () => void }) {
-  const first = items.slice(0, 4)
+  const pick = (to: string) => items.find((i) => i.to === to)
+  const left = [pick('/workspace'), pick('/workspace/portal-saya')].filter((x): x is Item => Boolean(x))
+  const right = [pick('/workspace/e-mesyuarat') ?? pick('/workspace/panel'), pick('/workspace/misi')].filter((x): x is Item => Boolean(x))
+  const mohon = pick('/workspace/e-surat')
+  const cell = (i: Item) => {
+    const Icon = i.icon
+    return (
+      <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => cn('flex min-w-12 flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-[0.6875rem] font-medium', isActive ? 'bg-lime text-navy-900' : 'text-slate')}>
+        <Icon className="size-5" aria-hidden />
+        <span className="max-w-14 truncate">{t(i.label)}</span>
+      </NavLink>
+    )
+  }
   return (
-    <nav aria-label={t('Navigasi pantas')} className="glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-full border border-line p-1.5 shadow-float lg:hidden print:hidden">
-      {first.map((i) => {
-        const Icon = i.icon
-        return (
-          <NavLink
-            key={i.to}
-            to={i.to}
-            end={i.end}
-            className={({ isActive }) => cn('flex min-w-14 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-medium', isActive ? 'bg-lime text-navy-900' : 'text-slate')}
-          >
-            <Icon className="size-5" aria-hidden />
-            <span className="max-w-16 truncate">{t(i.label)}</span>
-          </NavLink>
-        )
-      })}
-      <button type="button" onClick={onMenu} className="flex min-w-14 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[0.6875rem] font-medium text-slate" aria-haspopup="dialog">
+    <nav aria-label={t('Navigasi pantas')} className="glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-full border border-line p-1.5 shadow-float lg:hidden print:hidden" style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}>
+      {left.map(cell)}
+      {mohon ? (
+        <NavLink to={mohon.to} aria-label={t('Mohon nombor rujukan')} className="-mt-8 grid size-16 place-items-center rounded-full border-4 border-ice bg-lime text-navy-900 shadow-lift transition-transform active:scale-95">
+          <span className="flex flex-col items-center text-[0.625rem] font-extrabold leading-none"><Plus className="size-6" aria-hidden />{t('Mohon')}</span>
+        </NavLink>
+      ) : <span className="w-16" />}
+      {right.map(cell)}
+      <button type="button" onClick={onMenu} className="flex min-w-12 flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-[0.6875rem] font-medium text-slate" aria-haspopup="dialog">
         <LayoutGrid className="size-5" aria-hidden />
         {t('Menu')}
       </button>

@@ -5,6 +5,7 @@ import type { SearchGroup } from '@shared/api-contract'
 import { useGatewayQuery } from '@/hooks/use-gateway'
 import { usePublic } from '@/hooks/use-public'
 import { cn } from '@/lib/cn'
+import { markQuest } from '@/lib/quests'
 import { t } from '@/i18n'
 
 export interface PageHit {
@@ -91,6 +92,7 @@ function Palette({ scope, pages, onClose }: { scope: 'workspace' | 'public'; pag
 
   useEffect(() => {
     input.current?.focus()
+    markQuest('search')
   }, [])
 
   const rows = useMemo<Row[]>(() => {

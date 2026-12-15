@@ -1,0 +1,103 @@
+import { useSyncExternalStore } from 'react'
+
+/**
+ * "Misi NoVA": a small game layer that teaches the app. Everything lives on this device (nothing is sent anywhere) and no
+ * number is invented: XP only counts missions the person really did. Server-backed missions (a request sent, approved,
+ * rated) are completed by the Misi page from the person's own request list.
+ */
+export interface Quest {
+  id: string
+  title: string
+  text: string
+  xp: number
+  /** Done on this device by doing it (markQuest), or derived from the person's own requests on the Misi page. */
+  source: 'device' | 'requests'
+}
+
+export const QUESTS: readonly Quest[] = [
+  { id: 'tour', title: 'Ikut lawatan pengenalan', text: 'Habiskan lawatan 4 langkah.', xp: 10, source: 'device' },
+  { id: 'theme', title: 'Pilih tema anda', text: 'Tukar tema melalui ikon palet.', xp: 10, source: 'device' },
+  { id: 'search', title: 'Cari apa-apa', text: 'Buka carian dengan Ctrl+K atau /.', xp: 10, source: 'device' },
+  { id: 'nuri', title: 'Sapa Nuri', text: 'Buka pembantu Nuri dan baca satu jawapan.', xp: 10, source: 'device' },
+  { id: 'stamp', title: 'Cop pertama', text: 'Cop "Diluluskan" di laman utama.', xp: 15, source: 'device' },
+  { id: 'arrange', title: 'Susun ikon', text: 'Susun ikon Ruang Kerja ikut keutamaan anda.', xp: 15, source: 'device' },
+  { id: 'news', title: 'Baca yang baharu', text: 'Buka "Apa yang baharu".', xp: 10, source: 'device' },
+  { id: 'submit', title: 'Hantar permohonan', text: 'Hantar satu permohonan nombor rujukan.', xp: 30, source: 'requests' },
+  { id: 'approved', title: 'Nombor diluluskan', text: 'Dapatkan satu nombor rujukan yang diluluskan.', xp: 30, source: 'requests' },
+  { id: 'rate', title: 'Beri penilaian', text: 'Nilai satu perkhidmatan yang telah selesai.', xp: 20, source: 'requests' },
+]
+
+export const LEVELS = ['Pelajar Baru', 'Penjejak Surat', 'Pencop Mahir', 'Pengarah Urusan', 'Wira NoVA'] as const
+export const XP_PER_LEVEL = 40
+
+const KEY = 'nova.quests'
+const STREAK = 'nova.streak'
+const EVENT = 'nova:quest'
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach((l) => l())
+const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l))
+
+function read(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+let cache = read()
+const snapshot = () => cache
+
+/** Marks a mission done once; announces it so a toast can say so. Safe to call repeatedly. */
+export function markQuest(id: string): void {
+  if (!QUESTS.some((q) => q.id === id) || cache.includes(id)) return
+  cache = [...cache, id]
+  try {
+    localStorage.setItem(KEY, JSON.stringify(cache))
+  } catch {
+    /* progress lasts for this visit only */
+  }
+  emit()
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: id }))
+}
+
+export const onQuestDone = (fn: (q: Quest) => void): (() => void) => {
+  const h = (e: Event) => {
+    const q = QUESTS.find((x) => x.id === (e as CustomEvent<string>).detail)
+    if (q) fn(q)
+  }
+  window.addEventListener(EVENT, h)
+  return () => window.removeEventListener(EVENT, h)
+}
+
+export const useDoneQuests = (): string[] => useSyncExternalStore(subscribe, snapshot, () => [])
+
+export function progress(done: readonly string[]): { xp: number; level: number; title: string; into: number; next: number } {
+  const xp = QUESTS.filter((q) => done.includes(q.id)).reduce((s, q) => s + q.xp, 0)
+  const level = Math.min(LEVELS.length, Math.floor(xp / XP_PER_LEVEL) + 1)
+  return { xp, level, title: LEVELS[level - 1]!, into: level >= LEVELS.length ? XP_PER_LEVEL : xp % XP_PER_LEVEL, next: XP_PER_LEVEL }
+}
+
+/** Consecutive days this device opened the workspace (today counts). Pure: pass the stored days and today. */
+export function streakOf(days: readonly string[], today: string): number {
+  const set = new Set(days)
+  let n = 0
+  for (let d = new Date(`${today}T00:00:00Z`); set.has(d.toISOString().slice(0, 10)); d = new Date(d.getTime() - 864e5)) n++
+  return n
+}
+
+/** Records today's visit and returns the streak. */
+export function visitToday(now = new Date()): number {
+  const today = now.toISOString().slice(0, 10)
+  let days: string[] = []
+  try {
+    days = (JSON.parse(localStorage.getItem(STREAK) ?? '[]') as string[]).filter((x) => typeof x === 'string').slice(-60)
+    if (!days.includes(today)) {
+      days.push(today)
+      localStorage.setItem(STREAK, JSON.stringify(days))
+    }
+  } catch {
+    days = [today]
+  }
+  return streakOf(days, today)
+}

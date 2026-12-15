@@ -5,6 +5,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { LATEST_RELEASE, RELEASES } from '@/config/whats-new'
 import { t } from '@/i18n'
 import { formatDate } from '@/lib/format'
+import { markQuest } from '@/lib/quests'
 
 const KEY = 'nova.whatsnew.seen'
 const seen = (): string | null => {
@@ -34,6 +35,7 @@ export function WhatsNewItem({ onOpen }: { onOpen?: () => void }) {
         type="button"
         onClick={() => {
           onOpen?.()
+          markQuest('news')
           setOpen(true)
         }}
         className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-left text-caption text-ink hover:bg-soft"

@@ -81,6 +81,7 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'carian', element: <SearchPage /> },
+          { path: 'misi', ...page(() => import('@/features/quests/quests-page'), 'QuestsPage') },
           { path: 'portal-saya', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/portal/portal-page'), 'PortalPage') }] },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {

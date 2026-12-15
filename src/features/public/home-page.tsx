@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, CalendarCheck2, FileCheck2, History, Megaphone, ShieldCheck, Stamp } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Journey } from '@/components/journey'
 import { Launcher } from '@/components/launcher'
 import { GallerySection } from '@/components/gallery'
 import { HeroRing } from '@/components/brand/hero-ring'
@@ -72,6 +73,8 @@ export function HomePage() {
           </ul>
         </div>
       </section>
+
+      <Journey />
 
       <section id="modul" className="band mt-20 scroll-mt-20 py-20 md:mt-28 md:py-28" aria-labelledby="modul-heading">
         <div className="container-content">

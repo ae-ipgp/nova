@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react'
 import type { RoleKey } from '@shared/domain'
 import { MODULES, workspacePath } from './modules'
 import { PUBLIC_NAV } from './site'
@@ -23,13 +23,17 @@ export function boardPage(): NavPage {
   return { to: '/workspace/papan-notis', label: t('Papan Notis'), icon: Megaphone, keywords: 'pengumuman notis announcements board' }
 }
 
+export function questsPage(): NavPage {
+  return { to: '/workspace/misi', label: t('Misi NoVA'), icon: Trophy, keywords: 'misi quest xp game permainan tahap' }
+}
+
 export function portalPage(): NavPage {
   return { to: '/workspace/portal-saya', label: t('Portal Saya'), icon: UserRound, keywords: 'my portal permohonan timeline penilaian feedback' }
 }
 
 /** The five workspace groups, in menu order. `Ruang Kerja` (home) stands alone above them. */
 export const NAV_GROUPS = [
-  { id: 'permohonan', label: 'Permohonan', paths: ['/workspace/portal-saya', '/workspace/e-surat'] },
+  { id: 'permohonan', label: 'Permohonan', paths: ['/workspace/portal-saya', '/workspace/e-surat', '/workspace/misi'] },
   { id: 'mesyuarat', label: 'Mesyuarat', paths: ['/workspace/e-mesyuarat'] },
   { id: 'notis', label: 'Notis', paths: ['/workspace/hebahan', '/workspace/papan-notis'] },
   { id: 'dokumen', label: 'Dokumen', paths: ['/workspace/hab-templat', '/workspace/e-opr', '/workspace/arkib'] },
@@ -68,7 +72,7 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
     )
   }
   if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/tetapan-akses/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
-  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage()] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
+  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage(), questsPage()] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
 }
 
 export const publicSearchPages = (): { to: string; label: string; keywords?: string }[] => [

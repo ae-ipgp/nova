@@ -4,6 +4,7 @@ import { Art, type ArtName } from '@/components/brand/art'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { cn } from '@/lib/cn'
+import { markQuest } from '@/lib/quests'
 import { t } from '@/i18n'
 import { isPanelStaff } from '@/lib/access'
 
@@ -57,7 +58,7 @@ export function Onboarding() {
   const s = steps[i]!
   const last = i === steps.length - 1
   return (
-    <Dialog open={open} onClose={close} title={t(s.title)} footer={<><Button variant="tertiary" onClick={close}>{t('Langkau')}</Button>{i > 0 && <Button variant="secondary" onClick={() => setI(i - 1)}>{t('Kembali')}</Button>}<Button onClick={() => (last ? close() : setI(i + 1))}>{last ? t('Mula guna') : t('Seterusnya')}</Button></>}>
+    <Dialog open={open} onClose={close} title={t(s.title)} footer={<><Button variant="tertiary" onClick={close}>{t('Langkau')}</Button>{i > 0 && <Button variant="secondary" onClick={() => setI(i - 1)}>{t('Kembali')}</Button>}<Button onClick={() => (last ? (markQuest('tour'), close()) : setI(i + 1))}>{last ? t('Mula guna') : t('Seterusnya')}</Button></>}>
       <div className="text-center">
         <Art name={s.art} size={200} />
         <p className="mx-auto mt-2 max-w-sm text-body text-slate">{t(s.text)}</p>

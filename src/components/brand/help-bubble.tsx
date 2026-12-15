@@ -7,6 +7,7 @@ import { listText, useCmsList } from '@/lib/content'
 import { useLangPref } from '@/lib/prefs'
 import { MASCOT_NAME } from '@/config/mascot'
 import { cn } from '@/lib/cn'
+import { markQuest } from '@/lib/quests'
 import { telHref } from '@/lib/phone'
 import { t } from '@/i18n'
 
@@ -166,7 +167,7 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
                   <button
                     type="button"
                     aria-expanded={active === i}
-                    onClick={() => setActive(active === i ? null : i)}
+                    onClick={() => (setActive(active === i ? null : i), markQuest('nuri'))}
                     className={cn('min-h-11 w-full rounded-input px-3 py-2.5 text-left text-caption font-semibold text-heading hover:bg-ice', active === i && 'bg-blue-100')}
                   >
                     {custom.length ? f.q : t(f.q)}
