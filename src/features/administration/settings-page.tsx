@@ -8,6 +8,7 @@ import { FormField, Notice, SelectField, TextAreaField } from '@/components/ui/f
 import { QueryState } from '@/components/ui/query-state'
 import { useToast } from '@/components/ui/toast'
 import { BrandCard } from './brand-card'
+import { LetterheadCard } from './letterhead-card'
 import { useDownloader, useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
 import { t } from '@/i18n'
 
@@ -48,6 +49,7 @@ function SettingsForm({ initial }: { initial: SettingsResult }) {
   return (
     <div className="space-y-6">
     <BrandCard />
+    <LetterheadCard />
     <BackupCard />
     <form className="space-y-6" onSubmit={(e) => (e.preventDefault(), save.mutate({ values: changed }, { onSuccess: () => toast.success(t('Tetapan disimpan.')) }))} noValidate>
       <Card>

@@ -146,3 +146,21 @@ export async function fillPdf(bytes: Uint8Array, fields: TemplateField[], values
   }
   return doc.save()
 }
+
+/** Auto-detects the letterhead text of an official PDF letter: the first lines at the top of page 1. */
+export async function pdfHeadLines(bytes: Uint8Array, max = 3, pdfjs?: PdfjsLike): Promise<string[]> {
+  const lib = pdfjs ?? (await loadPdfjs())
+  const doc = await lib.getDocument({ data: bytes.slice() }).promise
+  const content = await (await doc.getPage(1)).getTextContent()
+  const rows = new Map<number, { x: number; s: string }[]>()
+  for (const it of content.items as { str?: string; transform?: number[] }[]) {
+    if (typeof it.str !== 'string' || !Array.isArray(it.transform) || !it.str.trim()) continue
+    const y = Math.round(it.transform[5]! / 3)
+    rows.set(y, [...(rows.get(y) ?? []), { x: it.transform[4]!, s: it.str }])
+  }
+  return [...rows.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([, r]) => r.sort((a, b) => a.x - b.x).map((c) => c.s).join(' ').replace(/\s+/g, ' ').trim())
+    .filter((l) => l && !/^[_.…\s]+$/.test(l))
+    .slice(0, max)
+}

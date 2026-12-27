@@ -281,6 +281,21 @@ export interface BrandSetPayload {
   accent?: string
 }
 
+export interface LetterheadSetPayload {
+  /** Official letterhead artwork (PNG/JPG/WebP). When present it replaces the three text lines on every generated letter. */
+  image?: FilePayload
+  removeImage?: boolean
+  /** Name of the uploaded template the lines were detected from (shown to SUAK; informational). */
+  source?: string
+  /** Three detected or edited text lines (line 3 = address). Omit to leave unchanged. */
+  lines?: [string, string, string]
+}
+export interface LetterheadResult {
+  image: FilePayload | null
+  source: string
+  lines: [string, string, string]
+}
+
 export interface SearchItem {
   id: string
   title: string
@@ -936,6 +951,8 @@ export interface ActionMap {
   'admin.sessions.activate': { payload: { sessionId: string }; result: SessionInfo[] }
   'admin.sessions.handover': { payload: HandoverPayload; result: HandoverResult }
   'admin.brand.set': { payload: BrandSetPayload; result: BrandResult }
+  'admin.letterhead.get': { payload: Empty; result: LetterheadResult }
+  'admin.letterhead.set': { payload: LetterheadSetPayload; result: LetterheadResult }
   'admin.content.set': { payload: ContentSetPayload; result: ContentItem }
   'admin.content.reset': { payload: { id: string }; result: { id: string } }
   'admin.backup.export': { payload: Empty; result: DownloadResult }

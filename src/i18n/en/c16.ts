@@ -1,0 +1,21 @@
+// English dictionary — official letterhead upload
+export default {
+  'Baris {n}': 'Line {n}',
+  'Batal': 'Cancel',
+  'Buang imej': 'Remove image',
+  'Dikesan daripada {name}. Semak dan betulkan jika perlu:': 'Detected from {name}. Check and correct if needed:',
+  'Gunakan imej PNG/JPG/WebP, atau fail DOCX/PDF surat rasmi.': 'Use a PNG/JPG/WebP image, or a DOCX/PDF official letter.',
+  'Jadikan lalai': 'Make default',
+  'Kepala surat rasmi': 'Official letterhead',
+  'Kepala surat rasmi disimpan.': 'Official letterhead saved.',
+  'Kepala surat rasmi semasa': 'Current official letterhead',
+  'Memproses…': 'Processing…',
+  'Muat naik kepala surat': 'Upload letterhead',
+  'Muat naik gagal.': 'Upload failed.',
+  'Muat naik imej kepala surat rasmi, atau fail surat rasmi (DOCX/PDF). NoVA mengesan teks kepala surat daripada fail itu dan menjadikannya lalai bagi semua surat yang dijana. Perkataan dalam fail anda tidak diubah; semak sebelum menyimpan.': 'Upload an image of the official letterhead, or an official letter file (DOCX/PDF). NoVA detects the letterhead text in the file and makes it the default for every generated letter. The wording in your file is not changed; check it before saving.',
+  'Sumber: {name}': 'Source: {name}',
+  'Tiada teks kepala surat dapat dikesan dalam fail ini.': 'No letterhead text could be detected in this file.',
+  'Baris 1 kepala surat tidak boleh kosong.': 'Letterhead line 1 cannot be empty.',
+  'Satu baris kepala surat terlalu panjang.': 'A letterhead line is too long.',
+  'Tiga baris kepala surat diperlukan.': 'Three letterhead lines are required.',
+} as Record<string, string>

@@ -161,3 +161,25 @@ export function fillDocx(bytes: Uint8Array, fields: TemplateField[], values: Rec
   all[BODY] = strToU8(out)
   return zipSync(all)
 }
+
+/**
+ * Auto-detects the letterhead text of an official Word letter: the first non-empty lines of the document
+ * (header parts first, then the body). Only text already in the file is returned; nothing is invented.
+ */
+export function docxHeadLines(bytes: Uint8Array, max = 3): string[] {
+  const files = unzipSync(bytes, { filter: (f) => f.name === BODY || /^word\/header\d*\.xml$/.test(f.name) })
+  const parts = [...Object.keys(files).filter((k) => k !== BODY).sort(), BODY].filter((k) => files[k])
+  if (!files[BODY]) throw new Error('Bukan fail DOCX yang sah.')
+  const out: string[] = []
+  for (const k of parts) {
+    for (const para of strFromU8(files[k]!).split(/<\/w:p>/)) {
+      const text = (para.match(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g) ?? []).map((m) => m.replace(/<[^>]+>/g, '')).join('')
+        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+        .replace(/\s+/g, ' ').trim()
+      if (text && !BLANK_ONLY.test(text)) out.push(text)
+      if (out.length >= max) return out
+    }
+  }
+  return out
+}
+const BLANK_ONLY = /^[_.…\s]+$/

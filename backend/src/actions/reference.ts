@@ -10,6 +10,7 @@ import type { Row, TableStore } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
 import { isStaff, mustGet, nameOf, newest, person, requireActor, requireReason } from './common'
 import { canApproveReferences } from './delegation'
+import { loadLetterheadImage } from './letterhead'
 import { findActiveSession } from './sessions'
 import type { Handler } from './types'
 import { readFile } from './uploads'
@@ -348,6 +349,7 @@ export const referenceHandlers: {
         const applicant = ctx.store.get('profiles', req.applicant_id)
         const session = ctx.store.get('jpp_sessions', req.session_id)
         const html = renderLetterHtml({
+          letterheadImage: loadLetterheadImage(ctx),
           letterheadLines: [getSetting(ctx.store, 'letterhead_line1'), getSetting(ctx.store, 'letterhead_line2'), getSetting(ctx.store, 'letterhead_line3')],
           referenceNumber: number,
           dateText: mytDateText(ctx.now),

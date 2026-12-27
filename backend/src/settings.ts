@@ -50,6 +50,8 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'canned_replies', public: false, fallback: '', label: 'Jawapan sedia (satu setiap baris)', kind: 'textarea', max: 1500, help: 'Pilihan sekali-klik apabila menolak, membatalkan atau meminta pembetulan.' },
   { key: 'notifications_enabled', public: false, fallback: 'true', label: 'Hantar e-mel sistem (status permohonan, peringatan)', kind: 'boolean', max: 5 },
   { key: 'app_url', public: false, fallback: '', label: 'Alamat laman NoVA (https) untuk pautan dalam e-mel', kind: 'text', max: 200 },
+  { key: 'letterhead_image_id', public: false, fallback: '', label: 'Fail kepala surat rasmi', kind: 'text', max: 80, managed: true },
+  { key: 'letterhead_source', public: false, fallback: '', label: 'Sumber kepala surat', kind: 'text', max: 120, managed: true },
   { key: 'letterhead_line1', public: false, fallback: 'JPP IPGKKB', label: 'Kepala surat — baris 1', kind: 'text', max: 120 },
   { key: 'letterhead_line2', public: false, fallback: '', label: 'Kepala surat — baris 2', kind: 'text', max: 160 },
   { key: 'letterhead_line3', public: false, fallback: '', label: 'Kepala surat — alamat', kind: 'text', max: 200 },

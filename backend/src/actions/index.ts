@@ -6,6 +6,7 @@ import { announcementHandlers } from './announcements'
 import { authHandlers } from './auth'
 import { backupHandlers } from './backup'
 import { brandHandlers } from './brand'
+import { letterheadHandlers } from './letterhead'
 import { contentHandlers } from './content'
 import { dashboardHandlers } from './dashboard'
 import { delegationHandlers } from './delegation'
@@ -28,6 +29,7 @@ export function allHandlers(info: SystemInfo): HandlerMap {
     ...systemHandlers(info),
     ...publicHandlers,
     ...brandHandlers,
+    ...letterheadHandlers,
     ...contentHandlers,
     ...visitHandlers,
     ...translateHandlers,

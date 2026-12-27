@@ -23,6 +23,8 @@ export function wrapHtml(title: string, css: string, body: string): string {
 
 export interface LetterInput {
   letterheadLines: string[]
+  /** Official letterhead artwork uploaded by SUAK; replaces the text lines when present. */
+  letterheadImage?: { mimeType: string; base64: string } | null
   referenceNumber: string
   dateText: string
   recipient: string
@@ -38,7 +40,9 @@ export interface LetterInput {
 
 export function renderLetterHtml(i: LetterInput): string {
   const lines = i.letterheadLines.filter(Boolean)
-  const head = lines
+  const head = i.letterheadImage
+    ? `<img src="data:${i.letterheadImage.mimeType};base64,${i.letterheadImage.base64}" style="width:100%;max-height:110pt;" alt="">`
+    : lines
     .map((l, idx) => `<div style="${idx === 0 ? 'font-size:15pt;font-weight:bold;color:#102d4f;' : 'font-size:9.5pt;color:#63758a;'}">${escapeHtml(l)}</div>`)
     .join('')
   const demo = i.isDemo
