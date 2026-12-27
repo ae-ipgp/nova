@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '@/app/auth-context'
 import { Logo } from '@/components/brand/logo'
@@ -24,6 +24,13 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
   const { isListed } = useVisibility()
   const { state, roles } = useAuth()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   const jpp = isJpp(roles)
   // Kehadiran is shown to JPP only; everything else follows the visibility settings.
   const nav = PUBLIC_NAV.filter((n) => isListed('pub', PUBLIC_PAGE_OF_PATH[n.to] ?? '') && (n.to !== '/kehadiran' || jpp))
@@ -34,8 +41,8 @@ export function SiteHeader({ variant = 'public' }: { variant?: 'public' | 'works
   const ink = solid ? '' : 'text-white hover:bg-white/10 hover:text-white'
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3 print:hidden">
-     <div className="glass relative mx-auto max-w-[var(--container-content)] rounded-[1.75rem] border border-line shadow-float">
-      <div className="flex h-header items-center justify-between gap-4 px-3 sm:px-5">
+     <div className={cn('glass nova-bar relative mx-auto max-w-[var(--container-content)] rounded-[1.75rem] border shadow-float', scrolled ? 'is-compact border-line' : 'border-line')}>
+      <div className="nova-bar-row flex h-header items-center justify-between gap-4 px-3 sm:px-5">
         <Link to={variant === 'workspace' ? '/workspace' : '/'} aria-label={`${SITE.name} — ${t('laman utama')}`} className="shrink-0">
           <Logo inverse={!solid} />
         </Link>

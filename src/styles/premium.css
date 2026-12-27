@@ -1,3 +1,9 @@
+/* Bolder header: the pill tucks in and tightens and deepens its shadow once you scroll. */
+.nova-bar { transition: box-shadow 0.35s ease, max-width 0.35s ease; }
+.nova-bar-row { transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nova-bar.is-compact { max-width: min(62rem, 100%); box-shadow: var(--shadow-float), 0 14px 34px -14px color-mix(in oklab, var(--color-navy) 55%, transparent); }
+.nova-bar.is-compact .nova-bar-row { height: 3.25rem; }
+
 /*
  * NoVA atmosphere and delight layer (HiPER-parity batches 1–4).
  * Order of layers: living background → solid cards → glass only on floating things → one signature artwork
@@ -315,7 +321,7 @@ input, select, textarea { font-size: max(16px, 1em); }
    12. Reduced motion: still versions of everything above
    --------------------------------------------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .ambience i, .ambience::after, .page-head::before, .blob-head::before, .halo::after, .ring-art .r-spin, .ring-art .r-spin2, .ring-art .chip,
+  .nova-bar, .nova-bar-row,   .ambience i, .ambience::after, .page-head::before, .blob-head::before, .halo::after, .ring-art .r-spin, .ring-art .r-spin2, .ring-art .chip,
   .art-spark, .hero-title .w, .nuri-btn img, .nuri-btn::after, .bell-swing, .theme-option[aria-checked='true'] .crystal, .media-shimmer { animation: none !important; }
   .words .w { animation: none !important; opacity: 1; transform: none; filter: none; }
   .aurora-boot *, .aurora-boot::before, .aurora-boot::after { animation: none !important; }
