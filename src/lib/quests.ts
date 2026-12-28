@@ -116,6 +116,7 @@ export function markWeekly(id: string, now = new Date()): void {
   weekly = readWeekly(now)
   if (!weeklyChallenges(weekly.week).includes(id) || weekly.done.includes(id)) return
   weekly = { ...weekly, done: [...weekly.done, id], total: weekly.total + WEEKLY_XP }
+  addMonthlyWeekly(now)
   if (!weekly.paid && weeklyChallenges(weekly.week).every((c) => weekly.done.includes(c))) weekly = { ...weekly, paid: true, total: weekly.total + WEEKLY_BONUS }
   try {
     localStorage.setItem(WEEKLY, JSON.stringify(weekly))
@@ -125,6 +126,69 @@ export function markWeekly(id: string, now = new Date()): void {
   emit()
 }
 export const useWeekly = (): WeeklyState => useSyncExternalStore(subscribe, weeklySnapshot, () => ({ week: '', done: [], paid: false, total: 0 }))
+
+/* ── Cabaran Bulanan: two goals per calendar month, counted on this device only. ── */
+export const MONTHLY_GOALS = { days: 10, weekly: 6 } as const
+export const MONTHLY_XP = 10
+export const MONTHLY_BONUS = 20
+const MONTHLY = 'nova.monthly'
+const MONTH_BADGES = 'nova.monthBadges'
+export const monthKey = (d: Date): string => d.toISOString().slice(0, 7)
+
+export interface MonthlyState { month: string; days: string[]; weekly: number; paid: boolean }
+const emptyMonth = (month: string): MonthlyState => ({ month, days: [], weekly: 0, paid: false })
+function readMonthly(month: string): MonthlyState {
+  try {
+    const v = JSON.parse(localStorage.getItem(MONTHLY) ?? 'null') as Partial<MonthlyState> | null
+    if (v && v.month === month && Array.isArray(v.days)) return { month, days: v.days.filter((x): x is string => typeof x === 'string' && x.startsWith(month)), weekly: typeof v.weekly === 'number' && v.weekly >= 0 ? v.weekly : 0, paid: v.paid === true }
+  } catch {
+    /* start fresh */
+  }
+  return emptyMonth(month)
+}
+export const monthlyDone = (m: MonthlyState): { days: boolean; weekly: boolean; all: boolean } => {
+  const days = m.days.length >= MONTHLY_GOALS.days
+  const weekly = m.weekly >= MONTHLY_GOALS.weekly
+  return { days, weekly, all: days && weekly }
+}
+/** XP earned this month. Pure. */
+export const monthlyXp = (m: MonthlyState): number => {
+  const d = monthlyDone(m)
+  return (d.days ? MONTHLY_XP : 0) + (d.weekly ? MONTHLY_XP : 0) + (d.all ? MONTHLY_BONUS : 0)
+}
+export const monthBadges = (): string[] => {
+  try {
+    return (JSON.parse(localStorage.getItem(MONTH_BADGES) ?? '[]') as unknown[]).filter((x): x is string => typeof x === 'string')
+  } catch {
+    return []
+  }
+}
+let monthly = readMonthly(monthKey(new Date()))
+const monthlySnapshot = () => monthly
+function saveMonthly(next: MonthlyState): void {
+  monthly = next
+  try {
+    localStorage.setItem(MONTHLY, JSON.stringify(next))
+    if (monthlyDone(next).all && !next.paid) {
+      monthly = { ...next, paid: true }
+      localStorage.setItem(MONTHLY, JSON.stringify(monthly))
+      localStorage.setItem(MONTH_BADGES, JSON.stringify([...new Set([...monthBadges(), next.month])]))
+    }
+  } catch {
+    /* lasts for this visit only */
+  }
+  emit()
+}
+function addMonthlyDay(today: string): void {
+  const m = readMonthly(today.slice(0, 7))
+  if (!m.days.includes(today)) saveMonthly({ ...m, days: [...m.days, today] })
+  else monthly = m
+}
+function addMonthlyWeekly(now: Date): void {
+  const m = readMonthly(monthKey(now))
+  saveMonthly({ ...m, weekly: m.weekly + 1 })
+}
+export const useMonthly = (): MonthlyState => useSyncExternalStore(subscribe, monthlySnapshot, () => emptyMonth(''))
 
 /* ── Lencana: streak milestones. Earned only by really coming back on consecutive days. ── */
 export const STREAK_BADGES = [3, 7, 14, 30] as const
@@ -164,6 +228,7 @@ export function visitToday(now = new Date()): number {
   } catch {
     days = [today]
   }
+  addMonthlyDay(today)
   const n = streakOf(days, today)
   try {
     if (n > bestStreak()) localStorage.setItem(BEST, String(n))

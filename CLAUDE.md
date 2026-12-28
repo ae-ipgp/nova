@@ -153,3 +153,7 @@ Do not claim a feature is complete unless it is implemented and tested.
 - **Slow I/O never holds the sheet lock.** A write handler that must mail people calls `ctx.defer(step)`: the router releases the lock, runs the step, and the step re-takes
   the lock briefly through `h.locked(...)` to record the outcome (its return value is the response). Notices use `prepareDelivery` (lock) → `sendMails` (no lock) →
   `recordDelivery` (lock); status `sending` blocks a second send, and a notice stuck in `sending` may be retried after 15 minutes. The scheduled run does the same via the `locked` argument.
+
+## Rule added with the monthly challenge
+- **Cabaran Bulanan** (`src/lib/quests.ts`): two goals per calendar month (10 visit days, 6 weekly challenges), 10 XP each + 20 XP bonus; a month badge when both are met.
+  Device-local only (`nova.monthly`, `nova.monthBadges`); nothing is sent to the server. Counts are driven by `visitToday` and `markWeekly`.

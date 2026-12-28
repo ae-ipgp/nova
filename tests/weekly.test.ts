@@ -51,3 +51,25 @@ describe('Acara Mingguan', () => {
     expect(bestStreak()).toBeGreaterThanOrEqual(STREAK_BADGES[0])
   })
 })
+
+import { monthBadges, monthKey, monthlyDone, monthlyXp, MONTHLY_BONUS, MONTHLY_GOALS, MONTHLY_XP } from '@/lib/quests'
+describe('Cabaran Bulanan', () => {
+  beforeEach(() => localStorage.clear())
+  it('keys by calendar month and pays goals and bonus from state only', () => {
+    expect(monthKey(new Date('2026-12-28T00:00:00Z'))).toBe('2026-12')
+    const days = Array.from({ length: MONTHLY_GOALS.days }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`)
+    const m = { month: '2026-12', days, weekly: 0, paid: false }
+    expect(monthlyDone(m)).toEqual({ days: true, weekly: false, all: false })
+    expect(monthlyXp(m)).toBe(MONTHLY_XP)
+    expect(monthlyXp({ ...m, weekly: MONTHLY_GOALS.weekly })).toBe(MONTHLY_XP * 2 + MONTHLY_BONUS)
+  })
+  it('counts distinct visit days and weekly challenges, and awards the badge once', () => {
+    for (let d = 1; d <= MONTHLY_GOALS.days; d++) visitToday(new Date(`2026-12-${String(d).padStart(2, '0')}T08:00:00Z`))
+    visitToday(new Date('2026-12-10T09:00:00Z'))
+    expect(monthBadges()).toEqual([])
+    const first = weeklyChallenges(weekKey(new Date('2026-12-10T00:00:00Z')))
+    for (const c of first) markWeekly(c, new Date('2026-12-10T10:00:00Z'))
+    for (const c of weeklyChallenges(weekKey(new Date('2026-12-17T00:00:00Z')))) markWeekly(c, new Date('2026-12-17T10:00:00Z'))
+    expect(monthBadges()).toEqual(['2026-12'])
+  })
+})

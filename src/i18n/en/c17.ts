@@ -12,4 +12,10 @@ export default {
   'Anda tidak boleh mengesahkan OPR anda sendiri.': 'You cannot verify your own OPR.',
   'Sedang dihantar': 'Sending',
   '{label} mesti JSON yang sah.': '{label} must be valid JSON.',
+  'Cabaran bulan ini': "This month's challenge",
+  'Dua matlamat setiap bulan: {xp} XP setiap satu, tambah {bonus} XP jika kedua-duanya tercapai. Kiraan ini hanya pada peranti anda dan bermula semula setiap bulan.': 'Two goals each month: {xp} XP each, plus {bonus} XP if you reach both. Counted on this device only and restarts every month.',
+  'Hadir {n} hari dalam bulan ini': 'Visit on {n} days this month',
+  'Siapkan {n} cabaran mingguan': 'Finish {n} weekly challenges',
+  'Lencana bulan ini diterima.': "This month's badge is yours.",
+  'Lencana bulanan anda: {n}': 'Your monthly badges: {n}',
 } as Record<string, string>
