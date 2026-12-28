@@ -25,6 +25,7 @@ const GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Notifikasi peranti (Firebase)', keys: ['push_firebase_config', 'push_vapid_key'] },
   { title: 'Jawatan', keys: ['positions_list'] },
   { title: 'Kehadiran', keys: ['late_counts_as_present'] },
+  { title: 'Tema musim', keys: ['seasonal_themes', 'season_raya_start', 'season_raya_end', 'season_jpp_start', 'season_jpp_end'] },
   { title: 'Penyelenggaraan', keys: ['maintenance_mode', 'maintenance_message'] },
 ]
 

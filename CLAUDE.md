@@ -159,3 +159,5 @@ Do not claim a feature is complete unless it is implemented and tested.
   Device-local only (`nova.monthly`, `nova.monthBadges`); nothing is sent to the server. Counts are driven by `visitToday` and `markWeekly`.
 - **Attendance streak** (`mtg.streak`, any signed-in role): the caller's own run of consecutive meetings attended, from verified records only. Excused/exempted meetings are skipped,
   an unexcused absence (or a late when `late_counts_as_present` is off) ends the run. Shown only to that person on Portal Saya (badges at 3/5/10, `ATTENDANCE_BADGES`). Never returns anyone else's data.
+- **Seasonal accent** (`src/lib/season.ts`, `SeasonApplier`): during Merdeka (24 Aug–16 Sep), Hari Guru (10–16 May) and the SUAK-set windows for Hari Raya and a JPP occasion (`season_*` settings, Tetapan → Tema musim)
+  only `--color-lime` changes, and only for people on Automatik. Colours stay pale so `navy-900` text passes AA (tested). `seasonal_themes=false` switches it all off.
