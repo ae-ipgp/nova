@@ -1,5 +1,5 @@
 import { Hourglass, Home, LayoutGrid, Lock, Plus, X, type LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
 import { HelpBubble } from '@/components/brand/help-bubble'
@@ -16,6 +16,7 @@ import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
 import { allWorkspacePages, boardPage, groupItems, portalPage, questsPage } from '@/config/nav'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
@@ -174,13 +175,10 @@ function Dock({ items, onMenu }: { items: Item[]; onMenu: () => void }) {
 function MenuSheet({ items, onClose }: { items: Item[]; onClose: () => void }) {
   const { roles } = useAuth()
   const admin = allWorkspacePages(roles).filter((p) => p.to.startsWith('/workspace/tetapan-akses/'))
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  const sheet = useRef<HTMLDivElement>(null)
+  useFocusTrap(sheet, onClose)
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t('Menu ruang kerja')}>
+    <div ref={sheet} className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t('Menu ruang kerja')}>
       <button type="button" className="absolute inset-0 bg-navy-900/50" aria-label={t('Tutup menu')} onClick={onClose} />
       <div className="glass absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-hero border-t border-line p-4 pb-8 shadow-float">
         <div className="mb-3 flex items-center justify-between">

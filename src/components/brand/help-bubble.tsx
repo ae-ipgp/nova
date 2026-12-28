@@ -61,9 +61,14 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     document.addEventListener('keydown', onKey)
     panel.current?.focus()
-    return () => document.removeEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      // Back to the bubble button, unless a link inside the panel already moved the user elsewhere.
+      if (opener?.isConnected && (!document.activeElement || document.activeElement === document.body || panel.current?.contains(document.activeElement))) opener.focus()
+    }
   }, [open])
 
   // Fade when idle; wiggle now and then to invite a tap.
