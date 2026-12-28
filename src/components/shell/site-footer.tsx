@@ -128,7 +128,7 @@ export function SiteFooter() {
                       href={whatsappHref(p.number)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#25d366] px-3 font-semibold text-[#0b3d1f] hover:brightness-110"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-lime px-3 font-semibold text-navy-900 hover:brightness-110"
                       aria-label={t('Hubungi {label} melalui WhatsApp', { label: p.label })}
                     >
                       <MessageCircle className="size-4" aria-hidden />
