@@ -175,6 +175,7 @@ export const meetingHandlers: {
   'mtg.minutes.approve': Handler<'mtg.minutes.approve'>
   'mtg.action.save': Handler<'mtg.action.save'>
   'mtg.summary': Handler<'mtg.summary'>
+  'mtg.streak': Handler<'mtg.streak'>
 } = {
   'mtg.members': {
     access: STAFF,
@@ -484,6 +485,35 @@ export const meetingHandlers: {
         }
       }
       return detail(ctx, m)
+    },
+  },
+
+  // Own run of consecutive meetings attended. Only verified results count; excused and exempted meetings are skipped
+  // (neither help nor hurt); an unexcused absence ends the run. Returns nothing about anyone else.
+  'mtg.streak': {
+    access: ANY_ROLE,
+    write: false,
+    run: (_p, ctx) => {
+      const actor = requireActor(ctx)
+      const session = findActiveSession(ctx.store)
+      const mine = session ? myMemberRow(ctx.store, actor.profile.id, session.id) : undefined
+      if (!session || !mine) return { current: 0, best: 0, counted: 0 }
+      const lateCounts = getBool(ctx.store, 'late_counts_as_present')
+      const outcomes: boolean[] = []
+      const meetings = ctx.store.all('meetings').filter((m) => m.session_id === session.id && m.status !== 'cancelled' && Date.parse(m.ends_at || m.starts_at) < ctx.now.getTime()).sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+      for (const m of meetings) {
+        const rec = ctx.store.find('attendance_records', (r) => r.meeting_id === m.id && r.member_id === mine.id)
+        if (!rec || !rec.verified_at) continue
+        if (rec.status === 'present' || (rec.status === 'late' && lateCounts)) outcomes.push(true)
+        else if (rec.status === 'absent_without_reason' || rec.status === 'late') outcomes.push(false)
+      }
+      let best = 0
+      let run = 0
+      for (const ok of outcomes) {
+        run = ok ? run + 1 : 0
+        best = Math.max(best, run)
+      }
+      return { current: run, best, counted: outcomes.length }
     },
   },
 

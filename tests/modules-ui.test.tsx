@@ -15,7 +15,7 @@ const RESPONSES: Record<string, unknown> = {
   'dashboard.summary': { pendingReferences: 2, myReferenceByStatus: {}, nextMeeting: null, openActions: [], oprInProgress: 1, correspondenceThisMonth: 4, board: [], recentActivity: [] },
   'ref.options': { types: [], categories: ['Surat keluar'] },
   'ref.request.list': [], 'ref.register': [], 'corr.list': [],
-  'mtg.list': [], 'mtg.summary': [], 'mtg.members': [],
+  'mtg.list': [], 'mtg.summary': [], 'mtg.streak': { current: 0, best: 0, counted: 0 }, 'mtg.members': [],
   'notice.list': [], 'notice.recipients': { count: 0, people: [] }, 'admin.groups.list': [],
   'tpl.list': [], 'opr.list': [], 'arc.list': [], 'ann.list': [],
   'admin.users.list': [], 'admin.sessions.list': [], 'admin.series.list': [], 'admin.doctypes.list': [], 'admin.audit.list': [], 'admin.settings.get': empty,

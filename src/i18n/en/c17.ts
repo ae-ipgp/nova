@@ -18,4 +18,9 @@ export default {
   'Siapkan {n} cabaran mingguan': 'Finish {n} weekly challenges',
   'Lencana bulan ini diterima.': "This month's badge is yours.",
   'Lencana bulanan anda: {n}': 'Your monthly badges: {n}',
+  'Kehadiran mesyuarat berturut-turut': 'Meetings attended in a row',
+  'Sekarang {n} · terbaik {best}': 'Now {n} · best {best}',
+  'Dikira daripada kehadiran yang telah disahkan. Mesyuarat yang anda dimaafkan atau dikecualikan dilangkau; ketidakhadiran tanpa sebab menamatkan kiraan. Hanya anda yang melihat ini.': 'Counted from verified attendance. Meetings where you were excused or exempted are skipped; an absence without a reason ends the run. Only you can see this.',
+  'Lencana kehadiran': 'Attendance badges',
+  '{n} mesyuarat': '{n} meetings',
 } as Record<string, string>

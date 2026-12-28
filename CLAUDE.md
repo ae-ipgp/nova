@@ -157,3 +157,5 @@ Do not claim a feature is complete unless it is implemented and tested.
 ## Rule added with the monthly challenge
 - **Cabaran Bulanan** (`src/lib/quests.ts`): two goals per calendar month (10 visit days, 6 weekly challenges), 10 XP each + 20 XP bonus; a month badge when both are met.
   Device-local only (`nova.monthly`, `nova.monthBadges`); nothing is sent to the server. Counts are driven by `visitToday` and `markWeekly`.
+- **Attendance streak** (`mtg.streak`, any signed-in role): the caller's own run of consecutive meetings attended, from verified records only. Excused/exempted meetings are skipped,
+  an unexcused absence (or a late when `late_counts_as_present` is off) ends the run. Shown only to that person on Portal Saya (badges at 3/5/10, `ATTENDANCE_BADGES`). Never returns anyone else's data.
