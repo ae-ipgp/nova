@@ -13,6 +13,9 @@ export interface Actor {
   areas: Area[]
 }
 
+/** Work a write handler wants done AFTER the sheet lock is released (slow I/O such as e-mail). `locked` re-takes the lock briefly with fresh sheets. Its return value becomes the response. */
+export type DeferredStep = (h: { locked<T>(fn: (ctx: HandlerContext) => T): T }) => unknown
+
 export interface HandlerContext {
   store: TableStore
   services: Services
@@ -23,6 +26,8 @@ export interface HandlerContext {
   /** Verified sign-in identity (non-public actions only). */
   identity: AuthUser | null
   audit(action: string, entityType: string, entityId: string, before: unknown, after: unknown): void
+  /** Only set on write handlers run by the router. */
+  defer?(step: DeferredStep): void
 }
 
 export function isActiveProfile(profile: Row | undefined): boolean {

@@ -169,3 +169,69 @@ describe('scheduling', () => {
     expect(gw.errorCode('notice.send', { id: n.id, confirmCount: 4 }, SUAK.id)).toBe('CONFLICT')
   })
 })
+
+describe('mail is sent outside the sheet lock', () => {
+  it('interactive send mails everyone while the lock is free, then records the outcome', () => {
+    const { gw, prep } = setup()
+    const n = gw.ok('notice.save', NOTICE, prep)
+    const heldDuringMail: boolean[] = []
+    const original = gw.services.mail.send.bind(gw.services.mail)
+    gw.services.mail.send = (m) => (heldDuringMail.push(gw.lockHeld), original(m))
+    const result = gw.ok('notice.send', { id: n.id, confirmCount: 4 }, SUAK.id)
+    expect(heldDuringMail).toHaveLength(4)
+    expect(heldDuringMail.every((h) => h === false)).toBe(true)
+    expect(result).toMatchObject({ status: 'sent', sentCount: 4, failedCount: 0 })
+    expect(gw.lockHeld).toBe(false)
+    expect(gw.rows('audit_logs').some((l) => l.action === 'notice.send')).toBe(true)
+  })
+
+  it('the scheduled run claims and records under the lock but mails outside it', async () => {
+    const { processScheduledNotices } = await import('../../backend/src/actions/notices')
+    const { TableStore } = await import('../../backend/src/store')
+    const { withLock } = await import('../../backend/src/lock')
+    const { gw, prep } = setup()
+    gw.grant(prep, 'hebahan.send')
+    const n = gw.ok('notice.save', { ...NOTICE, scheduledAt: '2026-11-17T09:00:00.000Z' }, prep)
+    gw.ok('notice.send', { id: n.id, confirmCount: 4 }, prep)
+    gw.clock = new Date('2026-11-17T09:05:00.000Z')
+    const held: boolean[] = []
+    const original = gw.services.mail.send.bind(gw.services.mail)
+    gw.services.mail.send = (m) => (held.push(gw.lockHeld), original(m))
+    const sent = processScheduledNotices(new TableStore(gw.io), gw.services, gw.clock, gw.deps.uuid, (fn) => withLock(gw.deps.lock, () => fn(new TableStore(gw.io))))
+    expect(sent).toBe(1)
+    expect(held).toHaveLength(4)
+    expect(held.every((h) => h === false)).toBe(true)
+    expect(gw.ok('notice.get', { id: n.id }, prep).status).toBe('sent')
+  })
+
+  it('a second send while one is in flight is refused, and a failed batch can be retried without duplicates', () => {
+    const { gw, prep } = setup()
+    const n = gw.ok('notice.save', NOTICE, prep)
+    let failOnce = true
+    const original = gw.services.mail.send.bind(gw.services.mail)
+    gw.services.mail.send = (m) => {
+      // While mailing, the notice is already "sending" and nobody else can start it.
+      expect(gw.errorCode('notice.send', { id: n.id, confirmCount: 4 }, SUAK.id)).toBe('CONFLICT')
+      if (failOnce && m.to === 'bob@moe-dl.edu.my') return (failOnce = false, { ok: false as const, error: 'Gagal sementara' })
+      return original(m)
+    }
+    expect(gw.ok('notice.send', { id: n.id, confirmCount: 4 }, SUAK.id)).toMatchObject({ status: 'partial', sentCount: 3, failedCount: 1 })
+    const before = gw.services.sent.length
+    expect(gw.ok('notice.retry', { id: n.id }, SUAK.id)).toMatchObject({ status: 'sent', sentCount: 4 })
+    expect(gw.services.sent.length).toBe(before + 1)
+  })
+
+  it('a notice stuck in "sending" can be retried only after 15 minutes', () => {
+    const { gw, prep } = setup()
+    const n = gw.ok('notice.save', NOTICE, prep)
+    gw.io.data.get('hebahan_notis')!.forEach((row, i) => {
+      if (i === 0) return
+      const h = gw.io.data.get('hebahan_notis')![0] as string[]
+      ;(row as string[])[h.indexOf('status')] = 'sending'
+      ;(row as string[])[h.indexOf('updated_at')] = gw.clock.toISOString()
+    })
+    expect(gw.errorCode('notice.retry', { id: n.id }, SUAK.id)).toBe('CONFLICT')
+    gw.clock = new Date(gw.clock.getTime() + 16 * 60_000)
+    expect(gw.ok('notice.retry', { id: n.id }, SUAK.id).status).toBe('sent')
+  })
+})

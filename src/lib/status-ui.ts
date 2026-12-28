@@ -16,6 +16,7 @@ export const NOTICE_STATUS_UI: Record<NoticeStatus, Ui> = {
   draft: { label: 'Draf', tone: 'draft' },
   ready: { label: 'Sedia dihantar', tone: 'pending' },
   scheduled: { label: 'Dijadualkan', tone: 'pending' },
+  sending: { label: 'Sedang dihantar', tone: 'pending' },
   sent: { label: 'Dihantar', tone: 'issued' },
   partial: { label: 'Separa', tone: 'rejected' },
   failed: { label: 'Gagal', tone: 'rejected' },

@@ -582,7 +582,7 @@ export interface MemberOption {
 // M03 Hebahan
 // ---------------------------------------------------------------------------
 
-export type NoticeStatus = 'draft' | 'ready' | 'scheduled' | 'sent' | 'partial' | 'failed' | 'cancelled'
+export type NoticeStatus = 'draft' | 'ready' | 'scheduled' | 'sending' | 'sent' | 'partial' | 'failed' | 'cancelled'
 export interface RecipientSpec {
   all?: boolean
   roles?: AssignableRole[]

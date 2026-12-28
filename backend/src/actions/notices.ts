@@ -102,66 +102,155 @@ function requireSend(ctx: HandlerContext): Actor {
   return a
 }
 
-/**
- * Sends (or retries) one notice. Idempotent per recipient: a row already "sent" is never
- * mailed again, so retries after a partial failure cannot create duplicates (NME-07).
- * Shared by the interactive "send" action and the scheduled trigger.
- */
-export function deliverNotice(store: TableStore, services: Services, notice: Row, now: Date, uuid: () => string, auditActor: string): Row {
-  const audit = makeAudit(store, now, uuid, () => auditActor)
-  const spec = sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}'))
-  const people = resolveRecipients(store, spec)
-  const org = getSetting(store, 'org_name')
-  const sender = getSetting(store, 'mail_sender_name')
-  const replyTo = getSetting(store, 'mail_reply_to') || undefined
+/** Everything the mailer needs, read once under the lock so sending needs no sheet access. */
+export interface Mailer {
+  noticeId: string
+  type: NoticeType
+  subject: string
+  body: string
+  eventAt: string
+  location: string
+  link: string
+  org: string
+  sender: string
+  replyTo?: string
+}
+export interface MailJob {
+  rowId: string
+  email: string
+  name: string
+}
+export interface MailResult {
+  rowId: string
+  ok: boolean
+  error: string
+}
 
+/**
+ * Phase 1 (hold the lock): create the missing recipient rows and mark the notice "sending".
+ * Idempotent per recipient: a row already "sent" is never mailed again, so retries cannot duplicate (NME-07).
+ */
+export function prepareDelivery(store: TableStore, notice: Row, now: Date, uuid: () => string): { mailer: Mailer; jobs: MailJob[] } {
+  const people = resolveRecipients(store, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
   for (const p of people) {
     const key = `${notice.id}:${p.email.toLowerCase()}`
     if (!store.find('hebahan_penerima', (r) => r.idempotency_key === key)) {
       store.insert('hebahan_penerima', { id: uuid(), notice_id: notice.id, email: p.email, recipient_name: p.full_name, delivery_status: 'pending', idempotency_key: key })
     }
   }
-  const rows = store.all('hebahan_penerima').filter((r) => r.notice_id === notice.id)
-  for (const r of rows) {
-    if (r.delivery_status === 'sent') continue
-    const mail = composeNotice({ type: notice.notice_type as NoticeType, subject: notice.subject, body: notice.body, eventAt: notice.event_at, location: notice.location, link: notice.link, orgName: org, recipientName: r.recipient_name })
-    const result = services.mail.send({ to: r.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo, senderName: sender })
-    const at = now.toISOString()
-    if (result.ok) {
-      store.update('hebahan_penerima', r.id, { delivery_status: 'sent', sent_at: at, error: '' })
-      store.insert('email_logs', { id: uuid(), notice_id: notice.id, recipient_id: r.id, event_type: 'sent', detail: '', occurred_at: at })
+  store.update('hebahan_notis', notice.id, { status: 'sending', updated_at: now.toISOString() })
+  return {
+    mailer: {
+      noticeId: notice.id,
+      type: notice.notice_type as NoticeType,
+      subject: notice.subject,
+      body: notice.body,
+      eventAt: notice.event_at,
+      location: notice.location,
+      link: notice.link,
+      org: getSetting(store, 'org_name'),
+      sender: getSetting(store, 'mail_sender_name'),
+      replyTo: getSetting(store, 'mail_reply_to') || undefined,
+    },
+    jobs: store.all('hebahan_penerima').filter((r) => r.notice_id === notice.id && r.delivery_status !== 'sent').map((r) => ({ rowId: r.id, email: r.email, name: r.recipient_name })),
+  }
+}
+
+/** Phase 2 (NO lock, NO sheet access): the slow part. */
+export function sendMails(services: Services, m: Mailer, jobs: MailJob[]): MailResult[] {
+  return jobs.map((j) => {
+    const mail = composeNotice({ type: m.type, subject: m.subject, body: m.body, eventAt: m.eventAt, location: m.location, link: m.link, orgName: m.org, recipientName: j.name })
+    try {
+      const r = services.mail.send({ to: j.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: m.replyTo, senderName: m.sender })
+      return r.ok ? { rowId: j.rowId, ok: true, error: '' } : { rowId: j.rowId, ok: false, error: r.error.slice(0, 300) }
+    } catch (e) {
+      return { rowId: j.rowId, ok: false, error: (e instanceof Error ? e.message : 'Ralat penghantaran').slice(0, 300) }
+    }
+  })
+}
+
+/** Phase 3 (hold the lock): write the outcome and the final status. */
+export function recordDelivery(store: TableStore, noticeId: string, results: MailResult[], now: Date, uuid: () => string, auditActor: string): Row {
+  const audit = makeAudit(store, now, uuid, () => auditActor)
+  const at = now.toISOString()
+  for (const r of results) {
+    if (r.ok) {
+      store.update('hebahan_penerima', r.rowId, { delivery_status: 'sent', sent_at: at, error: '' })
+      store.insert('email_logs', { id: uuid(), notice_id: noticeId, recipient_id: r.rowId, event_type: 'sent', detail: '', occurred_at: at })
     } else {
-      store.update('hebahan_penerima', r.id, { delivery_status: 'failed', error: result.error.slice(0, 300) })
-      store.insert('email_logs', { id: uuid(), notice_id: notice.id, recipient_id: r.id, event_type: 'failed', detail: result.error.slice(0, 300), occurred_at: at })
+      store.update('hebahan_penerima', r.rowId, { delivery_status: 'failed', error: r.error })
+      store.insert('email_logs', { id: uuid(), notice_id: noticeId, recipient_id: r.rowId, event_type: 'failed', detail: r.error, occurred_at: at })
     }
   }
-  const final = store.all('hebahan_penerima').filter((r) => r.notice_id === notice.id)
+  const final = store.all('hebahan_penerima').filter((r) => r.notice_id === noticeId)
   const sent = final.filter((r) => r.delivery_status === 'sent').length
   const failed = final.length - sent
   const status = failed === 0 ? 'sent' : sent === 0 ? 'failed' : 'partial'
-  const updated = store.update('hebahan_notis', notice.id, { status, sent_at: now.toISOString(), recipient_count: String(final.length), sent_count: String(sent), failed_count: String(failed), updated_at: now.toISOString() })
-  audit('notice.deliver', 'notice', notice.id, null, { status, sent, failed })
+  const updated = store.update('hebahan_notis', noticeId, { status, sent_at: at, recipient_count: String(final.length), sent_count: String(sent), failed_count: String(failed), updated_at: at })
+  audit('notice.deliver', 'notice', noticeId, null, { status, sent, failed })
   return updated
 }
 
-/** Sends every notice whose scheduled time has arrived (called by the time-driven trigger). */
-export function processScheduledNotices(store: TableStore, services: Services, now: Date, uuid: () => string): number {
+/** All three phases on one store (single-process callers and tests; the lock, if any, is the caller's). */
+export function deliverNotice(store: TableStore, services: Services, notice: Row, now: Date, uuid: () => string, auditActor: string): Row {
+  const { mailer, jobs } = prepareDelivery(store, notice, now, uuid)
+  return recordDelivery(store, notice.id, sendMails(services, mailer, jobs), now, uuid, auditActor)
+}
+
+/** A notice stuck in "sending" (the script was cut off mid-way) may be retried after this long. */
+const STALE_SENDING_MS = 15 * 60_000
+
+/**
+ * Sends every notice whose scheduled time has arrived (called by the time-driven trigger).
+ * `locked` runs a function holding the script lock with fresh sheets; mail itself is sent outside it.
+ * Without `locked` (tests) everything runs on `store` directly.
+ */
+export function processScheduledNotices(store: TableStore, services: Services, now: Date, uuid: () => string, locked: <T>(fn: (s: TableStore) => T) => T = (fn) => fn(store)): number {
   let n = 0
-  for (const notice of store.all('hebahan_notis').filter((x) => x.status === 'scheduled' && x.scheduled_at && Date.parse(x.scheduled_at) <= now.getTime())) {
+  for (const due of store.all('hebahan_notis').filter((x) => x.status === 'scheduled' && x.scheduled_at && Date.parse(x.scheduled_at) <= now.getTime())) {
     // One broken notice must never block the ones after it.
     try {
-      const people = resolveRecipients(store, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
-      if (!people.length || services.mail.remainingQuota() < people.length) {
+      const claim = locked((s) => {
+        const notice = s.get('hebahan_notis', due.id)
+        if (!notice || notice.status !== 'scheduled') return null
+        const people = resolveRecipients(s, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
         // Not enough quota today: leave it scheduled; the next run (after the daily reset) retries.
-        continue
-      }
-      deliverNotice(store, services, notice, now, uuid, 'system:scheduler')
+        if (!people.length || services.mail.remainingQuota() < people.length) return null
+        return prepareDelivery(s, notice, now, uuid)
+      })
+      if (!claim) continue
+      const results = sendMails(services, claim.mailer, claim.jobs)
+      locked((s) => recordDelivery(s, due.id, results, now, uuid, 'system:scheduler'))
       n++
     } catch (e) {
-      console.error(`Scheduled notice ${notice.id} skipped: ${e instanceof Error ? e.message : String(e)}`)
+      console.error(`Scheduled notice ${due.id} skipped: ${e instanceof Error ? e.message : String(e)}`)
     }
   }
   return n
+}
+
+/**
+ * Marks the notice "sending" now (inside the caller's lock) and mails everyone AFTER the lock is released,
+ * then re-takes the lock briefly to record the outcome. The response is the final notice.
+ */
+function startDelivery(ctx: HandlerContext, noticeId: string, actorId: string, action: string, before: string): NoticeView {
+  const notice = ctx.store.get('hebahan_notis', noticeId)!
+  const { mailer, jobs } = prepareDelivery(ctx.store, notice, ctx.now, ctx.uuid)
+  const placeholder = toNoticeView(ctx.store, ctx.store.get('hebahan_notis', noticeId)!)
+  if (!ctx.defer) {
+    const row = recordDelivery(ctx.store, noticeId, sendMails(ctx.services, mailer, jobs), ctx.now, ctx.uuid, actorId)
+    ctx.audit(action, 'notice', noticeId, { status: before }, { status: row.status, sent: row.sent_count, failed: row.failed_count })
+    return toNoticeView(ctx.store, row)
+  }
+  ctx.defer((h) => {
+    const results = sendMails(ctx.services, mailer, jobs)
+    return h.locked((c) => {
+      const row = recordDelivery(c.store, noticeId, results, c.now, c.uuid, actorId)
+      c.audit(action, 'notice', noticeId, { status: before }, { status: row.status, sent: row.sent_count, failed: row.failed_count })
+      return toNoticeView(c.store, row)
+    })
+  })
+  return placeholder
 }
 
 export const noticeHandlers: {
@@ -310,9 +399,7 @@ export const noticeHandlers: {
       const quota = ctx.services.mail.remainingQuota()
       if (quota < people.length) throw conflict(`Kuota e-mel harian tidak mencukupi (baki ${quota}, diperlukan ${people.length}). Cuba esok atau kurangkan penerima.`)
       ctx.store.update('hebahan_notis', n.id, { approved_by: actor.profile.id, approved_at: now })
-      const row = deliverNotice(ctx.store, ctx.services, ctx.store.get('hebahan_notis', n.id)!, ctx.now, ctx.uuid, actor.profile.id)
-      ctx.audit('notice.send', 'notice', n.id, { status: n.status }, { status: row.status, sent: row.sent_count, failed: row.failed_count })
-      return toNoticeView(ctx.store, row)
+      return startDelivery(ctx, n.id, actor.profile.id, 'notice.send', n.status)
     },
   },
 
@@ -322,13 +409,12 @@ export const noticeHandlers: {
     run: (raw, ctx) => {
       const actor = requireSend(ctx)
       const n = mustGet(ctx.store, 'hebahan_notis', str(asPayload(raw), 'id', { max: 64 }), 'Notis tidak ditemui.')
-      if (n.status !== 'partial' && n.status !== 'failed') throw conflict('Tiada penghantaran gagal untuk dicuba semula.')
+      const stale = n.status === 'sending' && ctx.now.getTime() - Date.parse(n.updated_at) > STALE_SENDING_MS
+      if (n.status !== 'partial' && n.status !== 'failed' && !stale) throw conflict('Tiada penghantaran gagal untuk dicuba semula.')
       const failed = ctx.store.all('hebahan_penerima').filter((r) => r.notice_id === n.id && r.delivery_status !== 'sent').length
       const quota = ctx.services.mail.remainingQuota()
       if (quota < failed) throw conflict(`Kuota e-mel harian tidak mencukupi (baki ${quota}, diperlukan ${failed}).`)
-      const row = deliverNotice(ctx.store, ctx.services, n, ctx.now, ctx.uuid, actor.profile.id)
-      ctx.audit('notice.retry', 'notice', n.id, null, { status: row.status, failed: row.failed_count })
-      return toNoticeView(ctx.store, row)
+      return startDelivery(ctx, n.id, actor.profile.id, 'notice.retry', n.status)
     },
   },
 

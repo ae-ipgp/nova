@@ -10,4 +10,5 @@ export default {
   'Wakil tidak boleh meluluskan permohonan sendiri. Minta SUAK meluluskannya.': 'A deputy cannot approve their own request. Ask SUAK to approve it.',
   'Berani, kobalt': 'Bold, cobalt',
   'Anda tidak boleh mengesahkan OPR anda sendiri.': 'You cannot verify your own OPR.',
+  'Sedang dihantar': 'Sending',
 } as Record<string, string>

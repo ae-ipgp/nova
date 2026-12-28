@@ -19,6 +19,8 @@ export class Gateway {
   readonly users = new Map<string, AuthUser>()
   lockAvailable = true
   lockCalls = 0
+  /** True while the script lock is held (lets tests prove slow work happens outside it). */
+  lockHeld = false
   verifierConfigured = true
   private seq = 0
 
@@ -27,8 +29,14 @@ export class Gateway {
     uuid: () => `id-${++this.seq}`,
     openStore: () => new TableStore(this.io),
     lock: {
-      tryLock: () => (this.lockCalls++, this.lockAvailable),
-      releaseLock: () => undefined,
+      tryLock: () => {
+        this.lockCalls++
+        if (this.lockAvailable) this.lockHeld = true
+        return this.lockAvailable
+      },
+      releaseLock: () => {
+        this.lockHeld = false
+      },
     } satisfies LockLike,
     services: this.services,
     verifier: () => (this.verifierConfigured ? ({ verify: (t) => this.users.get(t) ?? null } satisfies TokenVerifier) : null),

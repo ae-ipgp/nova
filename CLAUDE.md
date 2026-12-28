@@ -150,3 +150,6 @@ Do not claim a feature is complete unless it is implemented and tested.
   Device-local only; nothing is invented or sent to the server. Add new repeat challenges to `WEEKLY_POOL` (they must also be quest ids).
 - `tests/backend/access-matrix.test.ts` and `tests/links.test.tsx` guard every gateway action's access rule and every internal link; keep them green.
 - **Fajar** is the fourth theme (bold cobalt, light): registered in `prefs.ts`, `public/theme-boot.js`, `themes.css`, `premium.css` (crystal) and `tests/themes.test.ts`. A new theme must touch all of them.
+- **Slow I/O never holds the sheet lock.** A write handler that must mail people calls `ctx.defer(step)`: the router releases the lock, runs the step, and the step re-takes
+  the lock briefly through `h.locked(...)` to record the outcome (its return value is the response). Notices use `prepareDelivery` (lock) → `sendMails` (no lock) →
+  `recordDelivery` (lock); status `sending` blocks a second send, and a notice stuck in `sending` may be retried after 15 minutes. The scheduled run does the same via the `locked` argument.

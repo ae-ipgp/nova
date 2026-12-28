@@ -177,7 +177,8 @@ export function seedLaunchContent(): void {
 /** Sends notices whose scheduled time has arrived. Runs from a time-driven trigger. */
 export function sendScheduledNotices(): void {
   dispatchAnnouncements()
-  const sent = withLock(LockService.getScriptLock(), () => processScheduledNotices(new TableStore(createSheetsIO()), liveServices, new Date(), () => Utilities.getUuid()), 30_000)
+  // The lock is held only to claim and to record; the mail itself is sent outside it.
+  const sent = processScheduledNotices(new TableStore(createSheetsIO()), liveServices, new Date(), () => Utilities.getUuid(), (fn) => withLock(LockService.getScriptLock(), () => fn(new TableStore(createSheetsIO())), 30_000))
   if (sent) console.log(`Scheduled notices sent: ${sent}`)
 }
 

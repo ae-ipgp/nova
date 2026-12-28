@@ -4,7 +4,7 @@ import { allHandlers } from './actions'
 import type { SystemInfo } from './actions/system'
 import type { Handler, HandlerMap } from './actions/types'
 import type { AuthUser, TokenVerifier } from './auth'
-import { activeRolesOf, areasOf, hasRole, isActiveProfile, makeAudit, type Actor, type HandlerContext } from './context'
+import { activeRolesOf, areasOf, hasRole, isActiveProfile, makeAudit, type Actor, type DeferredStep, type HandlerContext } from './context'
 import { getBool, getSetting, visibilityKey } from './settings'
 import type { Services } from './services'
 import { AppError, forbidden, unauthenticated } from './errors'
@@ -117,7 +117,10 @@ function execute(action: string, handler: Handler<keyof HandlerMap>, payload: un
   if (!user) throw unauthenticated('Sesi log masuk tamat atau tidak sah. Sila log masuk semula.')
   if (!isAllowedEmail(user.email)) throw forbidden('Hanya akaun DELIMa (@moe-dl.edu.my) dibenarkan.')
 
+  let post: DeferredStep | undefined
+  let lastCtx: HandlerContext | undefined
   const run = (inLock: boolean) => {
+    post = undefined
     const store = deps.openStore()
     const resolution = resolveProfile(store, user)
     let profile = resolution.profile
@@ -138,7 +141,8 @@ function execute(action: string, handler: Handler<keyof HandlerMap>, payload: un
       actor = { user, profile, roles: activeRolesOf(store, profile.id), areas: areasOf(store, profile.id) }
     }
 
-    const ctx: HandlerContext = { store, services: deps.services, now, uuid: deps.uuid, actor, identity: user, audit }
+    const ctx: HandlerContext = { store, services: deps.services, now, uuid: deps.uuid, actor, identity: user, audit, defer: (step) => { post = step } }
+    lastCtx = ctx
 
     if (handler.access.kind === 'roles') {
       if (!actor || !isActiveProfile(actor.profile)) throw forbidden('Akaun anda belum didaftarkan atau tidak aktif.')
@@ -156,7 +160,18 @@ function execute(action: string, handler: Handler<keyof HandlerMap>, payload: un
     return handler.run(payload, ctx)
   }
 
-  if (handler.write) return withLock(deps.lock, () => run(true))
+  if (handler.write) {
+    const out = withLock(deps.lock, () => run(true))
+    if (!post || !lastCtx) return out
+    const base = lastCtx
+    return post({
+      locked: (fn) =>
+        withLock(deps.lock, () => {
+          const fresh = deps.openStore()
+          return fn({ ...base, store: fresh, audit: makeAudit(fresh, now, deps.uuid, () => base.actor?.profile.id ?? `user:${user.id}`) })
+        }),
+    })
+  }
   try {
     return run(false)
   } catch (err) {
