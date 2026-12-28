@@ -5,7 +5,7 @@ import type { Handler } from './types'
 export const backupHandlers: { 'admin.backup.export': Handler<'admin.backup.export'> } = {
   'admin.backup.export': {
     access: { kind: 'roles', roles: ['suak'] },
-    write: false,
+    write: true,
     run: (_p, ctx) => {
       requireActor(ctx)
       const base64 = buildBackupZip(ctx.store, ctx.services, ctx.now)

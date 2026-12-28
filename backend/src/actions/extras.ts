@@ -197,7 +197,7 @@ export const extrasHandlers: {
   // Metadata only: no letter text, no recipients, no file bytes. Counts and dates per record, for the year's report.
   'admin.year.export': {
     access: STAFF,
-    write: false,
+    write: true,
     run: (raw, ctx) => {
       const p = asPayload(raw)
       const year = typeof p.year === 'number' ? Math.trunc(p.year) : 0

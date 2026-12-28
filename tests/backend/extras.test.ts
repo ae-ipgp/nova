@@ -25,6 +25,7 @@ describe('feedback on a completed request', () => {
     expect(gw.errorCode('ref.feedback', { id: r.id, rating: 5 }, other)).toBe('NOT_FOUND')
     const v = gw.ok('ref.feedback', { id: r.id, rating: 4, note: 'Pantas' }, m)
     expect(v).toMatchObject({ feedbackRating: 4, feedbackNote: 'Pantas' })
+    expect(gw.errorCode('ref.feedback', { id: r.id, rating: 1 }, m)).toBe('CONFLICT')
   })
 })
 

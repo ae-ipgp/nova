@@ -9,6 +9,14 @@ import { asPayload, listOf, oneOf, str } from '../validate'
 import { findActiveSession } from './sessions'
 import type { Handler } from './types'
 
+/** A delegate who loses the secretariat role or is suspended/deactivated also loses any delegated approval, so it cannot silently return. */
+function endDelegations(ctx: HandlerContext, profileId: string) {
+  for (const d of ctx.store.all('approval_delegations').filter((x) => x.delegate_id === profileId && !x.revoked_at)) {
+    ctx.store.update('approval_delegations', d.id, { revoked_at: ctx.now.toISOString(), revoked_by: ctx.actor!.profile.id })
+    ctx.audit('delegation.revoke', 'delegation', d.id, { delegate: profileId }, { reason: 'account or role changed' })
+  }
+}
+
 const SUAK_ONLY = { kind: 'roles', roles: ['suak'] } as const
 
 function summarise(store: TableStore, profile: Row): UserSummary {
@@ -146,6 +154,7 @@ export const adminUserHandlers: {
       if (before.account_status === status) return summarise(ctx.store, before)
       if (status !== 'active') assertNotLastSuak(ctx.store, profileId)
 
+      if (status !== 'active') endDelegations(ctx, profileId)
       const after = ctx.store.update('profiles', profileId, { account_status: status, updated_at: ctx.now.toISOString() })
       ctx.audit('profile.status', 'profile', profileId, { account_status: before.account_status }, { account_status: status })
       securityNotice(ctx, after, status === 'active' ? 'Akaun anda telah diaktifkan.' : status === 'suspended' ? 'Akaun anda telah digantung.' : 'Akaun anda telah dinyahaktifkan.')
@@ -180,6 +189,7 @@ export const adminUserHandlers: {
       const grants = ctx.store.all('user_roles').filter((r) => r.profile_id === profileId && r.role_key === role && !r.revoked_at)
       if (!grants.length) throw notFound('Peranan ini tidak dimiliki oleh pengguna.')
       if (role === 'suak') assertNotLastSuak(ctx.store, profileId)
+      if (role === 'secretariat') endDelegations(ctx, profileId)
       for (const g of grants) {
         ctx.store.update('user_roles', g.id, { revoked_by: ctx.actor!.profile.id, revoked_at: ctx.now.toISOString() })
       }

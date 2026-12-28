@@ -114,6 +114,26 @@ describe('deputy approver (NSUAK by SUAK delegation)', () => {
     expect(gw.rows('audit_logs').some((l) => l.action === 'delegation.grant')).toBe(true)
   })
 
+  it('a deputy cannot approve their own request, but SUAK can approve anyone\'s', () => {
+    const { gw, nsuak, pid } = setup()
+    gw.ok('delegation.grant', { profileId: pid, endsAt: days(gw, 14) }, SUAK.id)
+    const own = gw.ok('ref.request.save', req({ subject: 'Surat saya' }), nsuak)
+    expect(gw.errorCode('ref.approve', { id: own.id }, nsuak)).toBe('FORBIDDEN')
+    expect(gw.ok('ref.approve', { id: own.id }, SUAK.id).status).toBe('approved')
+  })
+
+  it('losing the secretariat role or the account ends the delegation for good', () => {
+    const { gw, nsuak, pid } = setup()
+    gw.ok('delegation.grant', { profileId: pid, endsAt: days(gw, 14) }, SUAK.id)
+    gw.ok('admin.roles.revoke', { profileId: pid, role: 'secretariat' }, SUAK.id)
+    gw.ok('admin.roles.grant', { profileId: pid, role: 'secretariat' }, SUAK.id)
+    expect(gw.ok('auth.me', {}, nsuak).canApproveReferences).toBe(false)
+    gw.ok('delegation.grant', { profileId: pid, endsAt: days(gw, 14) }, SUAK.id)
+    gw.ok('admin.users.setStatus', { profileId: pid, status: 'suspended' }, SUAK.id)
+    gw.ok('admin.users.setStatus', { profileId: pid, status: 'active' }, SUAK.id)
+    expect(gw.ok('auth.me', {}, nsuak).canApproveReferences).toBe(false)
+  })
+
   it('expires by itself and can be revoked at any time', () => {
     const { gw, m, nsuak, pid } = setup()
     const a = gw.ok('ref.request.save', req(), m)

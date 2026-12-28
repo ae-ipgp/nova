@@ -286,6 +286,7 @@ export const referenceHandlers: {
       const r = mustGet(ctx.store, 'reference_requests', id, 'Permohonan tidak ditemui.')
       if (r.applicant_id !== actor.profile.id) throw notFound('Permohonan tidak ditemui.')
       if (r.status !== 'approved') throw conflict('Anda hanya boleh menilai permohonan yang telah selesai.')
+      if (Number(r.feedback_rating) > 0) throw conflict('Anda telah menilai permohonan ini.')
       const rating = typeof p.rating === 'number' ? Math.round(p.rating) : 0
       if (rating < 1 || rating > 5) throw badRequest('Pilih penilaian 1 hingga 5 bintang.')
       const note = str(p, 'note', { max: 300, required: false, label: 'Sebab' })
@@ -321,6 +322,8 @@ export const referenceHandlers: {
       const note = str(p, 'note', { max: 500, required: false, label: 'Catatan' })
       const req = mustGet(ctx.store, 'reference_requests', id, 'Permohonan tidak ditemui.')
       if (req.status !== 'submitted') throw conflict('Hanya permohonan berstatus Dihantar boleh diluluskan.')
+      // A deputy never approves their own request (SUAK is the owner of the process and is exempt).
+      if (req.applicant_id === actor.profile.id && !actor.roles.includes('suak')) throw forbidden('Wakil tidak boleh meluluskan permohonan sendiri. Minta SUAK meluluskannya.')
       if (registerFor(ctx.store, id)) throw conflict('Nombor rasmi telah dikeluarkan untuk permohonan ini.')
 
       // 1. Choose the series and the next free number (read-only; we hold the lock).

@@ -48,3 +48,19 @@ describe('access matrix: every gateway action enforces its stated access rule', 
     for (const secret of ['file_id', 'drive_file_id', 'public_file_id', 'email', 'reason_private', 'token']) expect(text, secret).not.toContain(`"${secret}"`)
   })
 })
+
+describe('write discipline', () => {
+  it('every handler that writes an audit row or sheet data declares write: true (so it runs under the lock)', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const bad: string[] = []
+    for (const f of readdirSync('backend/src/actions').filter((n) => n.endsWith('.ts'))) {
+      const src = readFileSync(`backend/src/actions/${f}`, 'utf8')
+      for (const part of src.split(/\n  (?='[a-z][\w.]*': \{)/).slice(1)) {
+        const name = /^'([^']+)'/.exec(part)![1]!
+        const own = part.split(/\n  '[a-z][\w.]*': \{/)[0]!
+        if (/write: false/.test(own) && /ctx\.audit\(|ctx\.store\.(insert|update|remove)\(/.test(own)) bad.push(`${f}:${name}`)
+      }
+    }
+    expect(bad).toEqual([])
+  })
+})

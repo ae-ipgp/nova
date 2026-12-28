@@ -62,7 +62,7 @@ export const pushHandlers: {
 
   'admin.push.send': {
     access: ADMIN,
-    write: false,
+    write: true,
     run: (raw, ctx) => {
       const actor = requireActor(ctx)
       const p = asPayload(raw)
