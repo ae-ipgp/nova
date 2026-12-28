@@ -46,7 +46,7 @@ export function ArchivePage() {
       <Card>
         <div className="space-y-3 p-4">
           <SearchBox value={q} onChange={setQ} placeholder={t('Cari tajuk atau nombor rujukan…')} className="sm:max-w-md" />
-          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <SelectField label={t('Modul')} value={f.module} onChange={set('module')}><option value="">{t('Semua')}</option><option>{t('e-Surat')}</option><option>{t('e-OPR')}</option><option>{t('Arkib')}</option></SelectField>
             <FormField label={t('Kategori')} value={f.category} onChange={set('category')} placeholder={t('cth. Laporan')} />
             <SelectField label={t('Keterlihatan')} value={f.visibility} onChange={set('visibility')}><option value="">{t('Semua')}</option><option value="private">{t('Peribadi')}</option><option value="internal">{t('Dalaman')}</option><option value="public">{t('Awam')}</option></SelectField>
@@ -64,6 +64,25 @@ export function ArchivePage() {
                 <span>{t('{n} dokumen', { n: rows.length })}</span>
                 {staff && <Button size="sm" variant="tertiary" onClick={() => saveText('metadata-arkib.csv', 'text/csv', toCsv(['Tajuk', 'Kategori', 'Modul', 'Rujukan', 'Keterlihatan', 'Status', 'Versi', 'Sesi', 'Dicipta'], rows.map((d) => [d.title, d.category, d.module, d.referenceNumber, VIS[d.visibility].label, d.status, d.version, d.sessionName, d.createdAt.slice(0, 10)])))}><Download />{t('Eksport metadata')}</Button>}
               </div>
+              <ul className="divide-y divide-line md:hidden">
+                {rows.map((d) => {
+                  const v = VIS[d.visibility]
+                  return (
+                    <li key={d.id}>
+                      <button type="button" onClick={() => setOpenId(d.id)} aria-label={t('Buka {title}', { title: d.title })} className="block w-full space-y-1.5 px-4 py-3 text-left hover:bg-soft focus-visible:bg-soft">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <StatusBadge tone={v.tone}>{t(v.label)}</StatusBadge>
+                          {d.status === 'archived' && <StatusBadge tone="archived">{t('Arkib')}</StatusBadge>}
+                        </span>
+                        <span className="block font-semibold text-heading">{d.title}</span>
+                        {d.referenceNumber && <span className="block break-all font-mono text-micro text-link">{d.referenceNumber}</span>}
+                        <span className="block text-caption text-slate">{d.category} · {d.module} · {formatDate(d.createdAt)}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className="hidden md:block">
               <TableShell minWidth="46rem">
                 <thead><tr><Th>{t('Tajuk')}</Th><Th>{t('Kategori')}</Th><Th>{t('Tarikh')}</Th><Th>{t('Akses')}</Th><Th><span className="sr-only">{t('Buka')}</span></Th></tr></thead>
                 <tbody>
@@ -81,6 +100,7 @@ export function ArchivePage() {
                   })}
                 </tbody>
               </TableShell>
+              </div>
             </>
           )}
         </QueryState>
