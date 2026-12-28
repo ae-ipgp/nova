@@ -141,3 +141,11 @@ Schema v9 renamed the stored names too: tabs `notices→hebahan_notis`, `notice_
 1. Inspect before changing. 2. Propose the smallest safe step. 3. Implement only the agreed phase.
 4. Run `npm run check`. 5. Report files changed, schema changes, test results, open issues.
 Do not claim a feature is complete unless it is implemented and tested.
+
+## Rules added with the letterhead upload and weekly event
+- **Official letterhead**: SUAK uploads it in Tetapan (`admin.letterhead.get/set`, SUAK only, audited). An image replaces the three text lines on every generated
+  letter/certificate; a DOCX/PDF is only read in the browser (`docxHeadLines`, `pdfHeadLines`) to propose the three lines, which SUAK confirms. The code never adds wording.
+  Settings `letterhead_image_id` / `letterhead_source` are managed (not editable as plain text); no schema change.
+- **Acara Mingguan** (`src/lib/quests.ts`): three challenges per ISO week from a fixed rotation (`weeklyChallenges`), 5 XP each + 10 XP bonus; streak badges at 3/7/14/30 days.
+  Device-local only; nothing is invented or sent to the server. Add new repeat challenges to `WEEKLY_POOL` (they must also be quest ids).
+- `tests/backend/access-matrix.test.ts` and `tests/links.test.tsx` guard every gateway action's access rule and every internal link; keep them green.

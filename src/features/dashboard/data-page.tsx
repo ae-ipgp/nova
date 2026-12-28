@@ -13,7 +13,7 @@ import { t } from '@/i18n'
 export function DataPage() {
   const toast = useToast()
   const run = useGatewayMutation('admin.anonymise')
-  const limit = new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10)
+  const [limit] = useState(() => new Date(Date.now() - 366 * 864e5).toISOString().slice(0, 10))
   const [cutoff, setCutoff] = useState(limit)
   const [preview, setPreview] = useState<AnonymiseResult | null>(null)
   const [confirm, setConfirm] = useState(false)

@@ -1,24 +1,27 @@
 import { Check, Flame, Trophy } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Card, CardBody } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page-header'
 import { useGatewayQuery } from '@/hooks/use-gateway'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
-import { LEVELS, markQuest, progress, QUESTS, useDoneQuests, visitToday } from '@/lib/quests'
+import { bestStreak, LEVELS, markQuest, progress, QUESTS, STREAK_BADGES, useDoneQuests, useWeekly, visitToday, WEEKLY_BONUS, WEEKLY_XP, weeklyChallenges } from '@/lib/quests'
 
 /** Misi NoVA: learn the app by doing real things. Missions about requests are completed from the person's own requests. */
 export function QuestsPage() {
   const done = useDoneQuests()
   const mine = useGatewayQuery('ref.request.list', { scope: 'mine' })
-  const streak = visitToday()
+  const [streak] = useState(() => visitToday())
+  const week = useWeekly()
+  const best = Math.max(streak, bestStreak())
+  const challenges = weeklyChallenges(week.week)
   useEffect(() => {
     const r = mine.data ?? []
     if (r.some((x) => x.status !== 'draft')) markQuest('submit')
     if (r.some((x) => x.status === 'approved')) markQuest('approved')
     if (r.some((x) => x.feedbackRating > 0)) markQuest('rate')
   }, [mine.data])
-  const p = progress(done)
+  const p = progress(done, week.total)
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={t('Misi NoVA')} title={t('Misi NoVA')} description={t('Selesaikan misi kecil untuk mengenali NoVA. Kemajuan disimpan pada peranti ini sahaja.')} />
@@ -40,6 +43,32 @@ export function QuestsPage() {
           </div>
         </CardBody>
       </Card>
+      <section aria-labelledby="acara" className="space-y-3 rounded-[1.75rem] border border-line bg-paper p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="acara" className="font-display text-h3 font-semibold text-heading">{t('Acara minggu ini')}</h2>
+          <span className="text-caption text-slate tabular">{t('{n} / 3 selesai', { n: challenges.filter((c) => week.done.includes(c)).length })}{week.paid ? ` · ${t('Bonus diterima')}` : ''}</span>
+        </div>
+        <p className="text-caption text-slate">{t('Tiga cabaran baharu setiap minggu: {xp} XP setiap satu, tambah {bonus} XP jika ketiga-tiganya siap. Tetap semula Isnin.', { xp: WEEKLY_XP, bonus: WEEKLY_BONUS })}</p>
+        <ul className="grid gap-2 sm:grid-cols-3">
+          {challenges.map((c) => {
+            const q = QUESTS.find((x) => x.id === c)!
+            const ok = week.done.includes(c)
+            return (
+              <li key={c} className={cn('flex items-center gap-3 rounded-2xl border px-4 py-3', ok ? 'border-green/40 bg-green-100/50' : 'border-line')}>
+                <span className={cn('grid size-8 shrink-0 place-items-center rounded-xl', ok ? 'bg-lime text-navy-900' : 'bg-soft text-slate')}>{ok ? <Check className="size-4" aria-hidden /> : <span className="text-micro font-bold">+{WEEKLY_XP}</span>}</span>
+                <span className="text-caption font-medium text-heading">{t(q.title)}</span>
+              </li>
+            )
+          })}
+        </ul>
+        <ul className="flex flex-wrap gap-2 pt-1" aria-label={t('Lencana hari berturut-turut')}>
+          {STREAK_BADGES.map((d) => (
+            <li key={d} className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-micro font-semibold', best >= d ? 'border-transparent bg-lime text-navy-900' : 'border-line text-slate')}>
+              <Flame className="size-3.5" aria-hidden /> {t('{n} hari', { n: d })}
+            </li>
+          ))}
+        </ul>
+      </section>
       <ul className="grid gap-3 sm:grid-cols-2">
         {QUESTS.map((q) => {
           const ok = done.includes(q.id)

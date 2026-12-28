@@ -1,0 +1,9 @@
+// English dictionary — weekly event and streak badges
+export default {
+  'Acara minggu ini': 'This week\u2019s event',
+  '{n} / 3 selesai': '{n} / 3 done',
+  'Bonus diterima': 'Bonus earned',
+  'Tiga cabaran baharu setiap minggu: {xp} XP setiap satu, tambah {bonus} XP jika ketiga-tiganya siap. Tetap semula Isnin.': 'Three new challenges every week: {xp} XP each, plus {bonus} XP if you finish all three. Resets on Monday.',
+  'Lencana hari berturut-turut': 'Streak badges',
+  '{n} hari': '{n} days',
+} as Record<string, string>

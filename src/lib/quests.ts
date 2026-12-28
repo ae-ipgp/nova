@@ -50,7 +50,9 @@ const snapshot = () => cache
 
 /** Marks a mission done once; announces it so a toast can say so. Safe to call repeatedly. */
 export function markQuest(id: string): void {
-  if (!QUESTS.some((q) => q.id === id) || cache.includes(id)) return
+  if (!QUESTS.some((q) => q.id === id)) return
+  markWeekly(id)
+  if (cache.includes(id)) return
   cache = [...cache, id]
   try {
     localStorage.setItem(KEY, JSON.stringify(cache))
@@ -72,8 +74,71 @@ export const onQuestDone = (fn: (q: Quest) => void): (() => void) => {
 
 export const useDoneQuests = (): string[] => useSyncExternalStore(subscribe, snapshot, () => [])
 
-export function progress(done: readonly string[]): { xp: number; level: number; title: string; into: number; next: number } {
-  const xp = QUESTS.filter((q) => done.includes(q.id)).reduce((s, q) => s + q.xp, 0)
+/* ── Acara Mingguan: three repeat challenges per ISO week, chosen by the week number (no randomness, no server). ── */
+export const WEEKLY_POOL = ['search', 'theme', 'nuri', 'news', 'arrange', 'stamp'] as const
+export const WEEKLY_XP = 5
+export const WEEKLY_BONUS = 10
+const WEEKLY = 'nova.weekly'
+
+/** ISO-8601 week key, e.g. 2026-W53. Pure. */
+export function weekKey(d: Date): string {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
+  const day = t.getUTCDay() || 7
+  t.setUTCDate(t.getUTCDate() + 4 - day)
+  const y = t.getUTCFullYear()
+  const week = Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)
+  return `${y}-W${String(week).padStart(2, '0')}`
+}
+
+/** The three challenges of a week: a rotating window over the pool. Pure. */
+export function weeklyChallenges(week: string): string[] {
+  const n = Number(week.slice(-2)) || 0
+  return [0, 1, 2].map((i) => WEEKLY_POOL[(n * 2 + i) % WEEKLY_POOL.length]!)
+}
+
+interface WeeklyState { week: string; done: string[]; paid: boolean; total: number }
+function readWeekly(now = new Date()): WeeklyState {
+  const week = weekKey(now)
+  try {
+    const v = JSON.parse(localStorage.getItem(WEEKLY) ?? 'null') as Partial<WeeklyState> | null
+    const total = typeof v?.total === 'number' && v.total >= 0 ? v.total : 0
+    if (v && v.week === week && Array.isArray(v.done)) return { week, done: v.done.filter((x): x is string => typeof x === 'string'), paid: v.paid === true, total }
+    return { week, done: [], paid: false, total }
+  } catch {
+    return { week, done: [], paid: false, total: 0 }
+  }
+}
+let weekly = readWeekly()
+const weeklySnapshot = () => weekly
+
+/** Counts a repeat action towards this week's challenges (only if it is one of them). Safe to call repeatedly. */
+export function markWeekly(id: string, now = new Date()): void {
+  weekly = readWeekly(now)
+  if (!weeklyChallenges(weekly.week).includes(id) || weekly.done.includes(id)) return
+  weekly = { ...weekly, done: [...weekly.done, id], total: weekly.total + WEEKLY_XP }
+  if (!weekly.paid && weeklyChallenges(weekly.week).every((c) => weekly.done.includes(c))) weekly = { ...weekly, paid: true, total: weekly.total + WEEKLY_BONUS }
+  try {
+    localStorage.setItem(WEEKLY, JSON.stringify(weekly))
+  } catch {
+    /* lasts for this visit only */
+  }
+  emit()
+}
+export const useWeekly = (): WeeklyState => useSyncExternalStore(subscribe, weeklySnapshot, () => ({ week: '', done: [], paid: false, total: 0 }))
+
+/* ── Lencana: streak milestones. Earned only by really coming back on consecutive days. ── */
+export const STREAK_BADGES = [3, 7, 14, 30] as const
+const BEST = 'nova.bestStreak'
+export const bestStreak = (): number => {
+  try {
+    return Number(localStorage.getItem(BEST)) || 0
+  } catch {
+    return 0
+  }
+}
+
+export function progress(done: readonly string[], bonus = 0): { xp: number; level: number; title: string; into: number; next: number } {
+  const xp = QUESTS.filter((q) => done.includes(q.id)).reduce((s, q) => s + q.xp, 0) + bonus
   const level = Math.min(LEVELS.length, Math.floor(xp / XP_PER_LEVEL) + 1)
   return { xp, level, title: LEVELS[level - 1]!, into: level >= LEVELS.length ? XP_PER_LEVEL : xp % XP_PER_LEVEL, next: XP_PER_LEVEL }
 }
@@ -99,5 +164,11 @@ export function visitToday(now = new Date()): number {
   } catch {
     days = [today]
   }
-  return streakOf(days, today)
+  const n = streakOf(days, today)
+  try {
+    if (n > bestStreak()) localStorage.setItem(BEST, String(n))
+  } catch {
+    /* ignore */
+  }
+  return n
 }

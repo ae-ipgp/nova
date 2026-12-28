@@ -62,7 +62,7 @@ function GrantDialog({ onClose }: { onClose: () => void }) {
   const grant = useGatewayMutation('delegation.grant', KEYS)
   const candidates = (users.data ?? []).filter((u) => u.roles.includes('secretariat') && !u.roles.includes('suak') && (u.accountStatus === 'active' || u.accountStatus === 'invited'))
   const [profileId, setProfileId] = useState('')
-  const max = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10)
+  const [max] = useState(() => new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10))
   const [ends, setEnds] = useState(() => new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10))
   const [note, setNote] = useState('')
   return (
