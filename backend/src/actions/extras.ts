@@ -4,7 +4,7 @@ import { badRequest, conflict, notFound } from '../errors'
 import type { HandlerContext } from '../context'
 import type { Row } from '../store'
 import { asPayload, isoDate, oneOf, str } from '../validate'
-import { areasOf } from '../context'
+import { areasOf, hasArea } from '../context'
 import { mustGet, requireActor } from './common'
 import { canApproveReferences } from './delegation'
 import type { Handler } from './types'
@@ -111,6 +111,12 @@ export const extrasHandlers: {
         const vid = youtubeId(str(p, 'video', { max: 200, label: 'Pautan YouTube' }))
         if (!vid) throw badRequest('Masukkan pautan YouTube yang sah.')
         values.url = vid
+        // Switching a photo item to a video must not leave the old picture behind.
+        if (before?.file_id) {
+          ctx.services.files.trash(before.file_id)
+          values.file_id = ''
+          values.file_name = ''
+        }
       } else {
         const file = readFile(p, 'file', { images: true, maxBytes: MAX_GALLERY_IMAGE })
         if (!file && !before?.file_id) throw badRequest('Tambah gambar untuk item galeri ini.')
@@ -124,7 +130,8 @@ export const extrasHandlers: {
       if (before) ctx.store.update('gallery_items', id, values)
       else {
         const items = ctx.store.all('gallery_items')
-        if (items.length >= MAX_GALLERY) throw conflict('Galeri penuh (maksimum 60 item). Padam item lama dahulu.')
+        // Archived (deleted) items no longer count towards the limit.
+        if (items.filter((g) => g.status !== 'archived').length >= MAX_GALLERY) throw conflict('Galeri penuh (maksimum 60 item). Padam item lama dahulu.')
         ctx.store.insert('gallery_items', { id: ctx.uuid(), created_at: now, created_by: actor.profile.id, file_id: '', file_name: '', sort: String(items.reduce((m, g) => Math.max(m, Number(g.sort) || 0), 0) + 1), ...values })
       }
       ctx.audit('gallery.save', 'gallery', id || 'new', null, { kind, title, status })
@@ -166,7 +173,7 @@ export const extrasHandlers: {
 
   // ---- Staff inbox: everything waiting for a decision, in one queue, oldest first ----------------------------------
   // Each kind is shown only to people who may decide it: reference requests and minutes to SUAK, e-OPR to SUAK or the
-  // opr.approve area, notices ready to send to SUAK and the secretariat.
+  // opr.approve area, notices ready to send to SUAK or the hebahan.send area. Nobody but SUAK is shown their own submissions.
   'staff.inbox': {
     access: STAFF,
     write: false,
@@ -177,7 +184,7 @@ export const extrasHandlers: {
       const late = (iso: string): boolean => Boolean(iso) && ctx.now.getTime() - Date.parse(iso) > 3 * 864e5
       const out: InboxItem[] = []
       if (canApproveReferences(ctx)) {
-        for (const r of ctx.store.all('reference_requests').filter((x) => x.status === 'submitted')) out.push({ kind: 'request', id: r.id, title: r.subject, subtitle: r.recipient, at: r.created_at, href: '/workspace/e-surat', overdue: late(r.created_at) })
+        for (const r of ctx.store.all('reference_requests').filter((x) => x.status === 'submitted' && (suak || x.applicant_id !== actor.profile.id))) out.push({ kind: 'request', id: r.id, title: r.subject, subtitle: r.recipient, at: r.created_at, href: '/workspace/e-surat', overdue: late(r.created_at) })
       }
       if (suak) {
         for (const m of ctx.store.all('meeting_minutes').filter((x) => x.approval_status === 'submitted')) {
@@ -185,8 +192,8 @@ export const extrasHandlers: {
           out.push({ kind: 'minutes', id: m.id, title: mt?.title ?? '', subtitle: mt?.meeting_type ?? '', at: m.updated_at || m.created_at, href: `/workspace/e-mesyuarat/${m.meeting_id}`, overdue: late(m.updated_at || m.created_at) })
         }
       }
-      if (oprOk) for (const o of ctx.store.all('opr_reports').filter((x) => x.status === 'submitted')) out.push({ kind: 'opr', id: o.id, title: o.title, subtitle: o.program_date, at: o.submitted_at || o.updated_at, href: `/workspace/e-opr/${o.id}`, overdue: late(o.submitted_at || o.updated_at) })
-      for (const n of ctx.store.all('hebahan_notis').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/hebahan/${n.id}`, overdue: late(n.updated_at) })
+      if (oprOk) for (const o of ctx.store.all('opr_reports').filter((x) => x.status === 'submitted' && (suak || x.created_by !== actor.profile.id))) out.push({ kind: 'opr', id: o.id, title: o.title, subtitle: o.program_date, at: o.submitted_at || o.updated_at, href: `/workspace/e-opr/${o.id}`, overdue: late(o.submitted_at || o.updated_at) })
+      if (hasArea(actor, 'hebahan.send')) for (const n of ctx.store.all('hebahan_notis').filter((x) => x.status === 'ready')) out.push({ kind: 'notice', id: n.id, title: n.subject, subtitle: n.notice_type, at: n.updated_at, href: `/workspace/hebahan/${n.id}`, overdue: late(n.updated_at) })
       return out.sort((a, b) => a.at.localeCompare(b.at)).slice(0, 100)
     },
   },
@@ -250,6 +257,18 @@ export const extrasHandlers: {
         if (r.attachment_file_id) ctx.services.files.trash(r.attachment_file_id)
         if (r.pdf_file_id) ctx.services.files.trash(r.pdf_file_id)
         ctx.store.update('reference_requests', r.id, { subject: '[dianonimkan]', recipient: '', purpose: '', fields_json: '{}', attachment_file_id: '', attachment_name: '', pdf_file_id: '', review_note: '', feedback_note: '', applicant_id: 'anonymised', updated_at: now })
+      }
+      // The same text also lives in the correspondence log and the Arkib copy of the issued letter: remove it there too.
+      const regIds = new Map(ctx.store.all('reference_register').map((g) => [g.request_id, g.id]))
+      for (const r of reqs) {
+        const regId = regIds.get(r.id)
+        for (const c of regId ? ctx.store.all('correspondence').filter((x) => x.reference_id === regId) : []) {
+          ctx.store.update('correspondence', c.id, { subject: '[dianonimkan]', sender: '', recipient: '', drive_file_id: '', file_name: '', mime_type: '', note: '', updated_at: now })
+        }
+        for (const d of ctx.store.all('arkib_dokumen').filter((x) => x.source_type === 'reference_request' && x.source_id === r.id)) {
+          if (d.public_file_id) ctx.services.files.trash(d.public_file_id)
+          ctx.store.update('arkib_dokumen', d.id, { title: '[dianonimkan]', description: '', drive_file_id: '', public_file_id: '', file_name: '', mime_type: '', visibility: 'private', status: 'archived', published_at: '', published_by: '', updated_at: now })
+        }
       }
       for (const r of recipients) ctx.store.update('hebahan_penerima', r.id, { email: '', recipient_name: '' })
       for (const a of reasons) ctx.store.update('attendance_records', a.id, { reason_private: '', updated_at: now })

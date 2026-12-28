@@ -113,6 +113,9 @@ describe('anonymising old records', () => {
     const row = gw.rows('reference_requests').find((r) => r.id === a.id)!
     expect(row).toMatchObject({ subject: '[dianonimkan]', recipient: '', purpose: '', attachment_file_id: '', applicant_id: 'anonymised' })
     expect(gw.rows('reference_register')).toHaveLength(1)
+    // The correspondence log and the Arkib copy held the same subject and recipient: they are wiped too.
+    expect(gw.rows('correspondence').every((c) => c.subject === '[dianonimkan]' && c.recipient === '')).toBe(true)
+    expect(JSON.stringify(gw.rows('correspondence'))).not.toContain('Penerima lama')
     expect(gw.rows('audit_logs').some((l) => l.action === 'data.anonymise')).toBe(true)
     expect(gw.ok('admin.anonymise', { cutoff: '2025-01-01', dryRun: false }, SUAK.id).requests).toBe(0)
   })
@@ -132,5 +135,31 @@ describe('staff inbox', () => {
     expect(inbox[1]!.overdue).toBe(false)
     expect(gw.ok('staff.inbox', {}, sek)).toEqual([])
     expect(gw.errorCode('staff.inbox', {}, m)).toBe('FORBIDDEN')
+  })
+})
+
+describe('extras audit fixes', () => {
+  it('the inbox never lists a deputy\'s own request, but still lists it for SUAK', () => {
+    const { gw } = setup()
+    const sek = gw.member('sek', ['secretariat'])
+    gw.ok('auth.me', {}, sek)
+    const pid = gw.rows('profiles').find((p) => p.email === 'sek@moe-dl.edu.my')!.id
+    gw.ok('delegation.grant', { profileId: pid, endsAt: new Date(gw.clock.getTime() + 5 * 864e5).toISOString() }, SUAK.id)
+    gw.ok('ref.request.save', request({ subject: 'Milik wakil' }), sek)
+    expect(gw.ok('staff.inbox', {}, sek)).toEqual([])
+    expect(gw.ok('staff.inbox', {}, SUAK.id).map((i) => i.title)).toEqual(['Milik wakil'])
+  })
+
+  it('deleted gallery items free their place, and a photo turned into a video loses its picture', () => {
+    const { gw } = setup()
+    const photo = { kind: 'photo', title: 'Foto', status: 'published', file: file('a.png', 'image/png', PNG_B64) }
+    const first = gw.ok('gallery.save', photo, SUAK.id)[0]!
+    gw.ok('gallery.save', { id: first.id, kind: 'youtube', title: 'Video', status: 'published', video: 'dQw4w9WgXcQ' }, SUAK.id)
+    expect(gw.errorCode('gallery.image', { id: first.id })).toBe('NOT_FOUND')
+    expect(gw.rows('gallery_items')[0]).toMatchObject({ file_id: '', file_name: '', kind: 'youtube' })
+    for (let i = 0; i < 59; i++) gw.ok('gallery.save', { kind: 'youtube', title: `V${i}`, status: 'published', video: 'dQw4w9WgXcQ' }, SUAK.id)
+    expect(gw.errorCode('gallery.save', { kind: 'youtube', title: 'Lebih', status: 'published', video: 'dQw4w9WgXcQ' }, SUAK.id)).toBe('CONFLICT')
+    gw.ok('gallery.delete', { id: first.id }, SUAK.id)
+    expect(gw.errorCode('gallery.save', { kind: 'youtube', title: 'Muat', status: 'published', video: 'dQw4w9WgXcQ' }, SUAK.id)).toBeNull()
   })
 })
