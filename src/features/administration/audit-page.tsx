@@ -36,15 +36,15 @@ export function AuditPage() {
       <Card className="overflow-hidden">
         <QueryState query={q} empty={{ icon: ScrollText, title: t('Tiada rekod'), description: t('Tindakan kritikal akan direkodkan di sini.') }}>
           {(rows) => (
-            <TableShell minWidth="52rem">
+            <TableShell minWidth="52rem" stack>
               <thead><tr><Th>{t('Masa')}</Th><Th>{t('Pelaku')}</Th><Th>{t('Tindakan')}</Th><Th>{t('Perubahan')}</Th></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id}>
-                    <Td className="whitespace-nowrap font-mono text-micro">{formatDateTime(a.at)}</Td>
-                    <Td>{a.actor}</Td>
-                    <Td><span className="font-semibold text-heading">{describeAction(a.action)}</span><p className="font-mono text-micro text-slate">{a.action} · {a.entityType} · {a.entityId.slice(0, 12)}</p></Td>
-                    <Td className="max-w-sm break-words font-mono text-micro text-slate">{a.before && <p>− {a.before}</p>}{a.after && <p>+ {a.after}</p>}</Td>
+                    <Td label={t('Masa')} className="whitespace-nowrap font-mono text-micro">{formatDateTime(a.at)}</Td>
+                    <Td label={t('Pelaku')}>{a.actor}</Td>
+                    <Td label={t('Tindakan')}><span className="font-semibold text-heading">{describeAction(a.action)}</span><p className="font-mono text-micro text-slate">{a.action} · {a.entityType} · {a.entityId.slice(0, 12)}</p></Td>
+                    <Td label={t('Perubahan')} className="max-w-sm break-words font-mono text-micro text-slate">{a.before && <p>− {a.before}</p>}{a.after && <p>+ {a.after}</p>}</Td>
                   </tr>
                 ))}
               </tbody>

@@ -14,10 +14,11 @@ export function SearchBox({ value, onChange, placeholder = 'Cari…', className 
 }
 
 /** Horizontally scrollable table wrapper that never widens the page on phones. */
-export function TableShell({ children, minWidth = '40rem' }: { children: ReactNode; minWidth?: string }) {
+/** `stack`: below the md breakpoint every row becomes a card and each cell shows its `label` (cells without one show just the value). */
+export function TableShell({ children, minWidth = '40rem', stack = false }: { children: ReactNode; minWidth?: string; stack?: boolean }) {
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-full text-left text-caption" style={{ minWidth }}>
+      <table className={cn('w-full text-left text-caption', stack && 'stack-table')} style={stack ? ({ '--stack-min': minWidth } as React.CSSProperties) : { minWidth }}>
         {children}
       </table>
     </div>
@@ -29,7 +30,11 @@ export const Th = ({ children, className }: { children?: ReactNode; className?: 
     {children}
   </th>
 )
-export const Td = ({ children, className }: { children?: ReactNode; className?: string }) => <td className={cn('border-t border-line px-4 py-3 align-top', className)}>{children}</td>
+export const Td = ({ children, className, label }: { children?: ReactNode; className?: string; label?: string }) => (
+  <td data-label={label} className={cn('border-t border-line px-4 py-3 align-top', className)}>
+    {children}
+  </td>
+)
 
 export function DetailList({ items }: { items: [string, ReactNode][] }) {
   return (

@@ -184,7 +184,7 @@ function AttendanceTab({ d }: { d: MeetingDetail }) {
           </div>
         )}
       </CardHeader>
-      <TableShell minWidth="44rem">
+      <TableShell minWidth="44rem" stack>
         <thead>
           <tr>
             <Th>{t('Ahli')}</Th>
@@ -197,8 +197,8 @@ function AttendanceTab({ d }: { d: MeetingDetail }) {
           {d.invitees.map((i) => (
             <tr key={i.memberId}>
               <Td className="font-semibold text-heading">{i.name}</Td>
-              <Td>{[i.position, i.bureau].filter(Boolean).join(' · ') || '—'}</Td>
-              <Td>
+              <Td label={t('Jawatan / Biro')}>{[i.position, i.bureau].filter(Boolean).join(' · ') || '—'}</Td>
+              <Td label={t('Status')}>
                 {canManage && i.status !== 'exempted' && d.meeting.status !== 'cancelled' ? (
                   <div className="space-y-1.5">
                     <select
@@ -222,7 +222,7 @@ function AttendanceTab({ d }: { d: MeetingDetail }) {
                 )}
                 {i.status === 'exempted' && <p className="mt-1 text-micro text-slate">{i.exemptReason}{i.exemptUntil ? t('(hingga {v1})', { v1: formatDate(i.exemptUntil) }) : ''}</p>}
               </Td>
-              <Td>
+              <Td label={t('Pengesah')}>
                 {i.verified ? <span className="text-teal">✓ {i.verifiedBy}</span> : <span className="text-slate">{t('Belum')}</span>}
                 {canManage && !i.verified && i.status !== 'exempted' && (
                   <Button size="sm" variant="tertiary" className="ml-1" onClick={() => (setExempting(i.memberId), setExReason(''))}>
