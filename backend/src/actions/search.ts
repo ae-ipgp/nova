@@ -14,7 +14,7 @@ const PER_GROUP = 5
 function parseQuery(raw: unknown): string[] {
   const q = str(asPayload(raw), 'q', { max: 80, required: false, label: 'Carian' }).toLowerCase()
   const terms = q.split(' ').filter(Boolean)
-  if (q.length < 2) throw badRequest('Taip sekurang-kurangnya 2 aksara.')
+  if (terms.join(' ').length < 2) throw badRequest('Taip sekurang-kurangnya 2 aksara.')
   return terms.slice(0, 6)
 }
 
@@ -48,7 +48,7 @@ export const searchHandlers: { 'search.global': Handler<'search.global'>; 'publi
       const out: SearchGroup[] = []
 
       // Reference requests and issued numbers
-      const reqs = store.all('reference_requests').filter((r) => staff || r.applicant_id === actor.profile.id)
+      const reqs = store.all('reference_requests').filter((r) => r.applicant_id === actor.profile.id || (staff && r.status !== 'draft'))
       const regByReq = new Map(store.all('reference_register').map((g) => [g.request_id, g.reference_number]))
       out.push(
         ...group(

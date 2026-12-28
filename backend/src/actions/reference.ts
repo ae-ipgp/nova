@@ -132,8 +132,9 @@ function validateFields(defs: FieldDef[], input: unknown): Record<string, string
 }
 
 /** Applicant, or any SUAK/Secretariat, may see a request. */
+/** Staff see everything that has been submitted; a person's unsent draft stays theirs alone. */
 function canSee(actorId: string, isStaffUser: boolean, r: Row): boolean {
-  return isStaffUser || r.applicant_id === actorId
+  return r.applicant_id === actorId || (isStaffUser && r.status !== 'draft')
 }
 
 export const referenceHandlers: {
@@ -171,7 +172,7 @@ export const referenceHandlers: {
       const actor = requireActor(ctx)
       const scope = oneOf(asPayload(raw), 'scope', ['mine', 'all'] as const, 'Skop')
       if (scope === 'all' && !isStaff(actor)) throw forbidden()
-      const rows = ctx.store.all('reference_requests').filter((r) => scope === 'all' || r.applicant_id === actor.profile.id)
+      const rows = ctx.store.all('reference_requests').filter((r) => (scope === 'all' ? canSee(actor.profile.id, true, r) : r.applicant_id === actor.profile.id))
       return newest(rows).map((r) => toRequestView(ctx.store, r))
     },
   },

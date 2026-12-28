@@ -99,6 +99,11 @@ export const contentHandlers: {
         ctx.services.files.trash(fileId)
         fileId = ''
       }
+      // Changing a photo/file spot into a text or list spot must not leave the old file reachable.
+      if (kind !== 'image' && kind !== 'file' && fileId) {
+        ctx.services.files.trash(fileId)
+        fileId = ''
+      }
       if (kind === 'image' || kind === 'file') {
         const file = readFile(p, 'file', { images: kind === 'image', maxBytes: kind === 'image' ? MAX_CONTENT_IMAGE : undefined })
         if (file) {
