@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 
 export function SearchBox({ value, onChange, placeholder = 'Cari…', className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   return (
-    <label className={cn('relative block w-full sm:max-w-xs', className)}>
+    <label className={cn('relative block w-full sm:max-w-sm sm:min-w-64', className)}>
       <span className="sr-only">{placeholder}</span>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate" aria-hidden />
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-10 w-full rounded-input border border-line bg-paper pr-3 pl-9 text-body focus:border-blue focus:ring-2 focus:ring-blue/20 focus:outline-none" />
@@ -13,8 +13,7 @@ export function SearchBox({ value, onChange, placeholder = 'Cari…', className 
   )
 }
 
-/** Horizontally scrollable table wrapper that never widens the page on phones. */
-/** `stack`: below the md breakpoint every row becomes a card and each cell shows its `label` (cells without one show just the value). */
+/** Horizontally scrollable table wrapper that never widens the page on phones. `stack`: below the md breakpoint every row becomes a card and each cell shows its `label` (cells without one show just the value). */
 export function TableShell({ children, minWidth = '40rem', stack = false }: { children: ReactNode; minWidth?: string; stack?: boolean }) {
   return (
     <div className="relative overflow-x-auto">
