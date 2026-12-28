@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { seedLaunchDemo } from '../../backend/src/demo-seed'
 import { TableStore } from '../../backend/src/store'
-import { Gateway } from './harness'
+import { Gateway, SUAK } from './harness'
 
 describe('launch demo content', () => {
   it('fills every page with labelled DEMO records, sends nothing and is safe to run twice', () => {
@@ -47,5 +47,13 @@ describe('launch demo content', () => {
     const dash = gw.ok('dashboard.summary', {}, tok)
     expect(dash.board.length).toBeGreaterThan(0)
     expect(dash.nextMeeting).toBeTruthy()
+  })
+})
+
+describe('demo correspondence', () => {
+  it('stores directions the app understands (in / out)', () => {
+    const gw = Gateway.withSuak()
+    seedLaunchDemo(new TableStore(gw.io), gw.services, { now: gw.deps.now(), uuid: gw.deps.uuid })
+    expect(gw.ok('corr.list', { direction: 'in' }, SUAK.id).length).toBe(1)
   })
 })

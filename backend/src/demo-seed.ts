@@ -234,8 +234,8 @@ export function seedLaunchDemo(store: TableStore, services: Services, input: See
   result.opr++
 
   // 8. e-Surat: register entries (sample letters on file). No reference number is issued here. ---------------
-  store.insert('correspondence', { ...base, id: input.uuid(), session_id: session.id, direction: 'incoming', reference_id: '', subject: `Surat masuk contoh ${DEMO}`, sender: 'Pihak contoh', recipient: 'JPP IPGKKB', letter_date: ymd(input.now, -6), drive_file_id: '', file_name: '', mime_type: '', note: 'Entri contoh.' })
-  store.insert('correspondence', { ...base, id: input.uuid(), session_id: session.id, direction: 'outgoing', reference_id: '', subject: `Surat keluar contoh ${DEMO}`, sender: 'JPP IPGKKB', recipient: 'Pihak contoh', letter_date: ymd(input.now, -2), drive_file_id: '', file_name: '', mime_type: '', note: 'Entri contoh.' })
+  store.insert('correspondence', { ...base, id: input.uuid(), session_id: session.id, direction: 'in', reference_id: '', subject: `Surat masuk contoh ${DEMO}`, sender: 'Pihak contoh', recipient: 'JPP IPGKKB', letter_date: ymd(input.now, -6), drive_file_id: '', file_name: '', mime_type: '', note: 'Entri contoh.' })
+  store.insert('correspondence', { ...base, id: input.uuid(), session_id: session.id, direction: 'out', reference_id: '', subject: `Surat keluar contoh ${DEMO}`, sender: 'JPP IPGKKB', recipient: 'Pihak contoh', letter_date: ymd(input.now, -2), drive_file_id: '', file_name: '', mime_type: '', note: 'Entri contoh.' })
   result.register += 2
 
   // 8b. Organisasi page texts (editable in Panel Pentadbir → Organisasi) -----------------------------------------
