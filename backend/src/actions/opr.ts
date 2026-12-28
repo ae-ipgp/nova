@@ -232,6 +232,8 @@ export const oprHandlers: {
       const p = asPayload(raw)
       const r = mustGet(ctx.store, 'opr_reports', str(p, 'id', { max: 64 }), 'OPR tidak ditemui.')
       if (r.status !== 'submitted') throw conflict('Hanya OPR yang dihantar boleh disemak.')
+      // Nobody but SUAK reviews their own report.
+      if (r.created_by === actor.profile.id && !actor.roles.includes('suak')) throw forbidden('Anda tidak boleh mengesahkan OPR anda sendiri.')
       const decision = oneOf(p, 'decision', ['approve', 'revise'] as const, 'Keputusan')
       const note = str(p, 'note', { max: 500, required: decision === 'revise', label: 'Catatan' })
       if (decision === 'revise' && note.length < 5) throw badRequest('Catatan pembetulan diperlukan (sekurang-kurangnya 5 aksara).')

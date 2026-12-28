@@ -178,6 +178,14 @@ describe('e-OPR (M05)', () => {
     expect(gw.rows('opr_versions').map((v) => v.version)).toEqual(['1', '2'])
   })
 
+  it('a reviewer cannot verify their own report, but SUAK can', () => {
+    const { gw, rev } = setup()
+    const o = gw.ok('opr.save', { style: 'corporate', content: OPR }, rev)
+    gw.ok('opr.submit', { id: o.id }, rev)
+    expect(gw.errorCode('opr.review', { id: o.id, decision: 'approve' }, rev)).toBe('FORBIDDEN')
+    expect(gw.ok('opr.review', { id: o.id, decision: 'approve' }, SUAK.id).status).toBe('approved')
+  })
+
   it('approval renders the final PDF, files it in e-Arkib with metadata and locks the report (OPR-08)', () => {
     const { gw, owner, rev } = setup()
     const o = gw.ok('opr.save', { style: 'infographic', content: OPR }, owner)

@@ -148,13 +148,18 @@ export function deliverNotice(store: TableStore, services: Services, notice: Row
 export function processScheduledNotices(store: TableStore, services: Services, now: Date, uuid: () => string): number {
   let n = 0
   for (const notice of store.all('hebahan_notis').filter((x) => x.status === 'scheduled' && x.scheduled_at && Date.parse(x.scheduled_at) <= now.getTime())) {
-    const people = resolveRecipients(store, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
-    if (!people.length || services.mail.remainingQuota() < people.length) {
-      // Not enough quota today: leave it scheduled; the next run (after the daily reset) retries.
-      continue
+    // One broken notice must never block the ones after it.
+    try {
+      const people = resolveRecipients(store, sanitizeSpec(JSON.parse(notice.recipient_spec_json || '{}')))
+      if (!people.length || services.mail.remainingQuota() < people.length) {
+        // Not enough quota today: leave it scheduled; the next run (after the daily reset) retries.
+        continue
+      }
+      deliverNotice(store, services, notice, now, uuid, 'system:scheduler')
+      n++
+    } catch (e) {
+      console.error(`Scheduled notice ${notice.id} skipped: ${e instanceof Error ? e.message : String(e)}`)
     }
-    deliverNotice(store, services, notice, now, uuid, 'system:scheduler')
-    n++
   }
   return n
 }

@@ -295,6 +295,7 @@ export const meetingHandlers: {
     run: (raw, ctx) => {
       const p = asPayload(raw)
       const m = getMeeting(ctx, str(p, 'meetingId', { max: 64 }), true)
+      if (m.status === 'cancelled') throw conflict('Mesyuarat telah dibatalkan.')
       const memberId = str(p, 'memberId', { max: 64 })
       const inv = ctx.store.find('meeting_invitees', (i) => i.meeting_id === m.id && i.member_id === memberId)
       const rec = ctx.store.find('attendance_records', (r) => r.meeting_id === m.id && r.member_id === memberId)
