@@ -55,3 +55,18 @@ describe('settings validation', () => {
     expect(gw.errorCode('admin.settings.set', { values: { push_firebase_config: '{"apiKey":"x"}' } }, SUAK.id)).toBeNull()
   })
 })
+
+describe('people who lost access', () => {
+  it('a deactivated member disappears from the public leaders list and from new meeting invitations', () => {
+    const gw = Gateway.withSuak()
+    const ali = gw.member('ali', ['member'], { position: 'Pengerusi Biro', bureau: 'Akademik' })
+    gw.ok('auth.me', {}, ali)
+    const pid = gw.rows('profiles').find((p) => p.email === 'ali@moe-dl.edu.my')!.id
+    gw.ok('admin.users.setMembership', { profileId: pid, position: 'Pengerusi Biro', bureau: 'Akademik', publicListing: true }, SUAK.id)
+    expect(gw.ok('public.leaders', {}).leaders.map((l) => l.name)).toContain('Nama ali')
+    expect(gw.ok('mtg.members', {}, SUAK.id).map((m) => m.name)).toContain('Nama ali')
+    gw.ok('admin.users.setStatus', { profileId: pid, status: 'deactivated' }, SUAK.id)
+    expect(gw.ok('public.leaders', {}).leaders.map((l) => l.name)).not.toContain('Nama ali')
+    expect(gw.ok('mtg.members', {}, SUAK.id).map((m) => m.name)).not.toContain('Nama ali')
+  })
+})

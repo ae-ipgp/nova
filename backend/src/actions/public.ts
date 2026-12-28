@@ -168,7 +168,7 @@ export const publicHandlers: {
       if (!session) return { session: null, leaders: [] }
       const leaders: PublicLeader[] = store
         .all('jpp_members')
-        .filter((m) => m.session_id === session.id && m.membership_status !== 'inactive' && m.public_listing === 'true')
+        .filter((m) => m.session_id === session.id && m.membership_status !== 'inactive' && m.public_listing === 'true' && store.get('profiles', m.profile_id)?.account_status !== 'deactivated')
         .map((m) => ({ name: store.get('profiles', m.profile_id)?.full_name ?? '', position: m.position, bureau: m.bureau }))
         .filter((l) => l.name)
         .sort((a, b) => a.bureau.localeCompare(b.bureau, 'ms') || a.name.localeCompare(b.name, 'ms'))

@@ -144,7 +144,8 @@ function getMeeting(ctx: HandlerContext, id: string, forWrite = false): Row {
 }
 
 function activeMembers(store: TableStore, sessionId: string): Row[] {
-  return store.all('jpp_members').filter((m) => m.session_id === sessionId && m.membership_status !== 'inactive')
+  // Someone whose account was deactivated (left the JPP) is no longer invited to anything.
+  return store.all('jpp_members').filter((m) => m.session_id === sessionId && m.membership_status !== 'inactive' && store.get('profiles', m.profile_id)?.account_status !== 'deactivated')
 }
 
 function inviteMember(ctx: HandlerContext, meetingId: string, member: Row, now: string) {
