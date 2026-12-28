@@ -43,7 +43,7 @@ export function NoticePopup() {
   }
   const to = isJpp(roles) ? '/workspace/papan-notis' : '/pengumuman'
   return (
-    <aside role="status" aria-label={t('Pengumuman terkini')} className="notice-pop fixed bottom-24 left-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-card border border-line bg-paper/95 p-4 shadow-float backdrop-blur-md lg:bottom-6 print:hidden">
+    <aside role="status" aria-label={t('Pengumuman terkini')} className="notice-pop fixed bottom-24 left-4 z-40 w-[min(22rem,calc(100vw-6.5rem))] rounded-card border border-line bg-paper/95 p-4 shadow-float backdrop-blur-md lg:bottom-6 lg:w-[22rem] print:hidden">
       <div className="flex gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber">
           <Bell className="bell-swing size-5" aria-hidden />

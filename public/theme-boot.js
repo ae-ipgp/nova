@@ -8,7 +8,7 @@
     var root = document.documentElement
     root.setAttribute('data-theme', name)
     root.style.colorScheme = name === 'malam' ? 'dark' : 'light'
-    root.lang = l === 'en' || l === 'ms' ? l : /^en\b/i.test(navigator.language) ? 'en' : 'ms'
+    root.lang = l === 'en' ? 'en' : 'ms'
     // Loading screen: wear the admin's logo from the last visit and speak the saved language.
     try {
       var brand = JSON.parse(localStorage.getItem('nova.brand') || 'null')

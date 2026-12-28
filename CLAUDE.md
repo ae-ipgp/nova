@@ -104,10 +104,10 @@ product scope, roles, module names, approval rules or design direction.
 
 ## Rules added with the launch design pass (HiPER-parity layers)
 - Atmosphere lives in `src/styles/premium.css` and uses only theme tokens: `.ambience` (markup in `index.html`, outside `#root`), `.hero-title` + `<Words>`
-  (dither is applied to each word, not the parent), `.page-head` art, `.band`, `.halo`, crystals, aurora boot, poster/viewer, print. Every animation is
+  (dither is applied to each word, not the parent), `.page-head` art, `.band`, `.halo`, crystals, Fajar loading screen, poster/viewer, print. Every animation is
   listed in the reduced-motion block at the end of that file: add new ones there. Fonts are free stand-ins (Fraunces + Nunito).
 - Never leave a finished animation holding a `transform` on a page wrapper (use `backwards` fill, not `both`): it traps `position: fixed` dialogs.
-- Loading screen = `#boot` in `index.html` + `src/lib/boot.ts`; theme and cached logo come from `public/theme-boot.js`.
+- Loading screen "Fajar" (`.nova-boot`, section 11 of `premium.css`) = `#boot` in `index.html` + `src/lib/boot.ts`; first visit defaults to Malay and feedback sound on (both can be changed in the appearance menu); the home page has no scroll-pinned stamp section (the old `stamp` quest was removed); theme and cached logo come from `public/theme-boot.js`.
 - Launch content is `backend/src/demo-seed.ts` (`seedLaunchContent` in the editor): labelled DEMO, suspended demo accounts, nothing e-mailed, no reference number issued.
 - Read receipts (`ann.read`/`ann.reads`, sheet `announcement_reads`, schema v7), minutes QR (`public.verify.minutes`, existence only), weekly digest
   (`sendWeeklyDigestMail`, opt-out kind `weekly_digest`) and session handover (`admin.sessions.handover`, SUAK only, one locked step) are gateway actions with tests in `tests/backend/launch-features.test.ts` and `digest.test.ts`.

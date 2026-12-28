@@ -19,7 +19,6 @@ export const QUESTS: readonly Quest[] = [
   { id: 'theme', title: 'Pilih tema anda', text: 'Tukar tema melalui ikon palet.', xp: 10, source: 'device' },
   { id: 'search', title: 'Cari apa-apa', text: 'Buka carian dengan Ctrl+K atau /.', xp: 10, source: 'device' },
   { id: 'nuri', title: 'Sapa Nuri', text: 'Buka pembantu Nuri dan baca satu jawapan.', xp: 10, source: 'device' },
-  { id: 'stamp', title: 'Cop pertama', text: 'Cop "Diluluskan" di laman utama.', xp: 15, source: 'device' },
   { id: 'arrange', title: 'Susun ikon', text: 'Susun ikon Ruang Kerja ikut keutamaan anda.', xp: 15, source: 'device' },
   { id: 'news', title: 'Baca yang baharu', text: 'Buka "Apa yang baharu".', xp: 10, source: 'device' },
   { id: 'submit', title: 'Hantar permohonan', text: 'Hantar satu permohonan nombor rujukan.', xp: 30, source: 'requests' },
@@ -75,7 +74,7 @@ export const onQuestDone = (fn: (q: Quest) => void): (() => void) => {
 export const useDoneQuests = (): string[] => useSyncExternalStore(subscribe, snapshot, () => [])
 
 /* ── Acara Mingguan: three repeat challenges per ISO week, chosen by the week number (no randomness, no server). ── */
-export const WEEKLY_POOL = ['search', 'theme', 'nuri', 'news', 'arrange', 'stamp'] as const
+export const WEEKLY_POOL = ['search', 'theme', 'nuri', 'news', 'arrange'] as const
 export const WEEKLY_XP = 5
 export const WEEKLY_BONUS = 10
 const WEEKLY = 'nova.weekly'

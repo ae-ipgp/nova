@@ -51,8 +51,8 @@ let langCache: Lang | null = null
 export function readLang(): Lang {
   const v = read(KEYS.lang)
   if (isLang(v)) return v
-  // First visit: follow the browser, defaulting to Malay (the institution's working language).
-  return typeof navigator !== 'undefined' && /^en\b/i.test(navigator.language) ? 'en' : 'ms'
+  // First visit: Malay (the institution's working language), whatever the browser says. English is a choice.
+  return 'ms'
 }
 
 /** Current language without touching storage (called for every translated string). */
@@ -62,7 +62,8 @@ export const resetLangCache = (): void => {
   langCache = null
 }
 
-export const readSound = (): boolean => read(KEYS.sound) === '1'
+/** Feedback sound is on unless the user switched it off. */
+export const readSound = (): boolean => read(KEYS.sound) !== '0'
 
 export function resolveTheme(pref: ThemePref, prefersDark: boolean): ThemeName {
   return pref === 'auto' ? (prefersDark ? 'malam' : 'fajar') : pref
@@ -103,7 +104,7 @@ export function setSoundPref(on: boolean): void {
 
 export const useThemePref = (): ThemePref => useSyncExternalStore(subscribe, readTheme, () => 'auto' as ThemePref)
 export const useLangPref = (): Lang => useSyncExternalStore(subscribe, getLang, () => 'ms' as Lang)
-export const useSoundPref = (): boolean => useSyncExternalStore(subscribe, readSound, () => false)
+export const useSoundPref = (): boolean => useSyncExternalStore(subscribe, readSound, () => true)
 
 /** Called once at startup and whenever the device's colour scheme changes (matters for "Automatik"). */
 export function initPrefs(): void {
