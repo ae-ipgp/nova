@@ -35,7 +35,7 @@ export function LoginPage() {
   return (
     <div className="bg-soft/50">
       <div className="container-content py-10 md:py-14">
-        <div className="grid min-h-[34rem] overflow-hidden rounded-hero border border-line bg-paper shadow-float lg:grid-cols-[1fr_1fr]">
+        <div className="grid lg:min-h-[34rem] overflow-hidden rounded-hero border border-line bg-paper shadow-float lg:grid-cols-[1fr_1fr]">
           <div className="relative hidden flex-col items-center justify-center gap-6 bg-navy p-10 text-center text-white lg:flex">
             <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-blue/30 blur-3xl" aria-hidden />
             <Mascot pose="wave" size={340} className="relative" />
