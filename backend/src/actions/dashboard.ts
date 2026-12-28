@@ -35,7 +35,7 @@ export const dashboardHandlers: { 'dashboard.summary': Handler<'dashboard.summar
       const activity = staff && actor.roles.includes('suak') ? store.all('audit_logs') : store.all('audit_logs').filter((a) => a.actor_id === me)
 
       return {
-        pendingReferences: staff ? requests.filter((r) => r.status === 'submitted').length : (myReferenceByStatus.submitted ?? 0),
+        pendingReferences: staff ? requests.filter((r) => r.status === 'submitted' && (actor.roles.includes('suak') || r.applicant_id !== me)).length : (myReferenceByStatus.submitted ?? 0),
         myReferenceByStatus,
         nextMeeting: nextMeeting ? toMeetingView(store, nextMeeting) : null,
         openActions: store
