@@ -1,6 +1,6 @@
 /*
  * Themes (HiPER-style): Mutiara (pearl, light — the default in tokens.css), Lazuardi (lapis, dark),
- * Zamrud (emerald, light). "Automatik" follows the device and resolves to Mutiara or Lazuardi.
+ * Zamrud (emerald, light), Fajar (cobalt, bold light). "Automatik" follows the device and resolves to Mutiara or Lazuardi.
  * Only variable VALUES change; contrast of every text/surface pair is checked by tests/themes.test.ts.
  */
 :root[data-theme='lazuardi'] {
@@ -47,6 +47,24 @@
   --color-slate: #50695c;
   --color-line: #cfe3d9;
   --color-blue-100: #dff3ea;
+}
+
+/* Fajar: the bold light theme. Saturated cobalt, deeper ink, crisper edges. */
+:root[data-theme='fajar'] {
+  --color-navy: #0b2477;
+  --color-navy-900: #071a57;
+  --color-navy-700: #1736a8;
+  --color-blue: #1f4fe0;
+  --color-electric: #3b74ff;
+  --color-heading: #0a1f66;
+  --color-link: #1741c4;
+  --color-soft: #dfe7ff;
+  --color-sky: #dfe7ff;
+  --color-ice: #eef2ff;
+  --color-ink: #101a3d;
+  --color-slate: #4a5688;
+  --color-line: #c3cff5;
+  --color-blue-100: #e3eaff;
 }
 
 /* Dark theme: transparent dark-blue logos get a soft light halo so they stay readable (no background is added). */

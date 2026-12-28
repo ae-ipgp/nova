@@ -12,7 +12,7 @@ const tokens = readFileSync('src/styles/tokens.css', 'utf8')
 const themesCss = readFileSync('src/styles/themes.css', 'utf8')
 const base = vars(tokens.slice(tokens.indexOf('@theme'), tokens.indexOf('/* Typography */')))
 const block = (name: string) => vars(themesCss.slice(themesCss.indexOf(`[data-theme='${name}']`)).split('}')[0])
-const THEMES: Record<string, Record<string, string>> = { mutiara: base, lazuardi: { ...base, ...block('lazuardi') }, zamrud: { ...base, ...block('zamrud') } }
+const THEMES: Record<string, Record<string, string>> = { mutiara: base, lazuardi: { ...base, ...block('lazuardi') }, zamrud: { ...base, ...block('zamrud') }, fajar: { ...base, ...block('fajar') } }
 
 type RGBA = [number, number, number, number]
 function parse(c: string): RGBA {
@@ -51,7 +51,7 @@ describe('theme contrast (WCAG AA, every theme)', () => {
   }
 
   it('overrides only existing tokens, so no theme can introduce an unknown colour', () => {
-    for (const name of ['lazuardi', 'zamrud']) for (const key of Object.keys(block(name))) expect(Object.keys(base), `${name}: --color-${key}`).toContain(key)
+    for (const name of ['lazuardi', 'zamrud', 'fajar']) for (const key of Object.keys(block(name))) expect(Object.keys(base), `${name}: --color-${key}`).toContain(key)
   })
 })
 
@@ -60,6 +60,7 @@ describe('theme resolution', () => {
     expect(resolveTheme('auto', true)).toBe('lazuardi')
     expect(resolveTheme('auto', false)).toBe('mutiara')
     expect(resolveTheme('zamrud', true)).toBe('zamrud')
+    expect(resolveTheme('fajar', true)).toBe('fajar')
   })
   it('applies the theme to the document with the right colour-scheme', () => {
     applyTheme('lazuardi')

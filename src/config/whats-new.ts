@@ -17,7 +17,7 @@ export const RELEASES: ReleaseNote[] = [
     title: 'NoVA 1.0 — pelancaran',
     items: [
       { title: 'Reka bentuk baharu', text: 'Latar hidup, tajuk bertitik-titik, kad poster, bar jejak halaman dan skrin pemuatan aurora.' },
-      { title: 'Tema permata', text: 'Mutiara, Lazuardi, Zamrud dan Automatik dengan peralihan lembut apabila tema ditukar.' },
+      { title: 'Tema permata', text: 'Mutiara, Lazuardi, Zamrud, Fajar dan Automatik dengan peralihan lembut apabila tema ditukar.' },
       { title: 'Nuri boleh diseret', text: 'Pembantu Nuri boleh dialihkan ke mana-mana tepi skrin dan mengingati tempatnya.' },
       { title: 'Poster pengumuman', text: 'Jana poster 4:5 daripada pengumuman dan kongsi melalui WhatsApp.' },
       { title: 'Susun ikon pantas', text: 'Susun semula ikon di Ruang Kerja mengikut keutamaan anda; disimpan pada peranti ini.' },

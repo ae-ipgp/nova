@@ -2,17 +2,18 @@ import { useSyncExternalStore } from 'react'
 import { markQuest } from './quests'
 
 /** User preferences kept on the device: theme, language, sound. (HiPER: Mutiara / Lazuardi / Zamrud / Automatik.) */
-export type ThemePref = 'auto' | 'mutiara' | 'lazuardi' | 'zamrud'
+export type ThemePref = 'auto' | 'mutiara' | 'lazuardi' | 'zamrud' | 'fajar'
 export type ThemeName = Exclude<ThemePref, 'auto'>
 export type Lang = 'ms' | 'en'
 
-export const THEME_PREFS: readonly ThemePref[] = ['auto', 'mutiara', 'lazuardi', 'zamrud']
-export const THEME_LABEL: Record<ThemePref, string> = { auto: 'Automatik', mutiara: 'Mutiara', lazuardi: 'Lazuardi', zamrud: 'Zamrud' }
+export const THEME_PREFS: readonly ThemePref[] = ['auto', 'mutiara', 'lazuardi', 'zamrud', 'fajar']
+export const THEME_LABEL: Record<ThemePref, string> = { auto: 'Automatik', mutiara: 'Mutiara', lazuardi: 'Lazuardi', zamrud: 'Zamrud', fajar: 'Fajar' }
 export const THEME_HINT: Record<ThemePref, string> = {
   auto: 'Ikut peranti anda',
   mutiara: 'Cerah, mutiara',
   lazuardi: 'Gelap, lazuardi',
   zamrud: 'Cerah, zamrud',
+  fajar: 'Berani, kobalt',
 }
 
 const KEYS = { theme: 'nova.theme', lang: 'nova.lang', sound: 'nova.sound' } as const
@@ -73,7 +74,7 @@ export function applyTheme(pref: ThemePref): void {
   const root = document.documentElement
   root.dataset.theme = name
   root.style.colorScheme = name === 'lazuardi' ? 'dark' : 'light'
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'lazuardi' ? '#0a1424' : name === 'zamrud' ? '#0c3a31' : '#102d4f')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'lazuardi' ? '#0a1424' : name === 'zamrud' ? '#0c3a31' : name === 'fajar' ? '#0b2477' : '#102d4f')
 }
 
 export function setThemePref(pref: ThemePref): void {

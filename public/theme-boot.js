@@ -4,7 +4,7 @@
     var t = localStorage.getItem('nova.theme')
     var l = localStorage.getItem('nova.lang')
     var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches
-    var name = t === 'mutiara' || t === 'lazuardi' || t === 'zamrud' ? t : dark ? 'lazuardi' : 'mutiara'
+    var name = t === 'mutiara' || t === 'lazuardi' || t === 'zamrud' || t === 'fajar' ? t : dark ? 'lazuardi' : 'mutiara'
     var root = document.documentElement
     root.setAttribute('data-theme', name)
     root.style.colorScheme = name === 'lazuardi' ? 'dark' : 'light'

@@ -185,6 +185,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .crystal.mutiara { --g1: var(--color-white); --g2: var(--color-ice); --g3: var(--color-soft); --g4: var(--color-line); --gem-glow: color-mix(in oklab, var(--color-electric) 40%, transparent); }
 .crystal.mutiara .edge { stroke: color-mix(in oklab, var(--color-slate) 55%, transparent); }
 .crystal.lazuardi { --g1: var(--color-electric); --g2: var(--color-blue); --g3: var(--color-navy-700); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-electric) 55%, transparent); }
+.crystal.fajar { --g1: var(--color-sky); --g2: var(--color-electric); --g3: var(--color-blue); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-electric) 55%, transparent); }
 .crystal.zamrud { --g1: var(--color-sky); --g2: var(--color-teal); --g3: var(--color-green); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-teal) 50%, transparent); }
 .crystal.auto { --g1: var(--color-white); --g2: var(--color-soft); --g3: var(--color-blue); --g4: var(--color-navy-900); --gem-glow: color-mix(in oklab, var(--color-electric) 40%, transparent); }
 .theme-option { position: relative; overflow: hidden; transition: transform 0.3s var(--ease), box-shadow 0.35s, border-color 0.3s, background-color 0.2s; }

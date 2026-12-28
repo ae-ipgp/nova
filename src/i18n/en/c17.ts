@@ -8,4 +8,5 @@ export default {
   '{n} hari': '{n} days',
   'Anda telah menilai permohonan ini.': 'You have already rated this request.',
   'Wakil tidak boleh meluluskan permohonan sendiri. Minta SUAK meluluskannya.': 'A deputy cannot approve their own request. Ask SUAK to approve it.',
+  'Berani, kobalt': 'Bold, cobalt',
 } as Record<string, string>

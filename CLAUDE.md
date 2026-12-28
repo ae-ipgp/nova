@@ -149,3 +149,4 @@ Do not claim a feature is complete unless it is implemented and tested.
 - **Acara Mingguan** (`src/lib/quests.ts`): three challenges per ISO week from a fixed rotation (`weeklyChallenges`), 5 XP each + 10 XP bonus; streak badges at 3/7/14/30 days.
   Device-local only; nothing is invented or sent to the server. Add new repeat challenges to `WEEKLY_POOL` (they must also be quest ids).
 - `tests/backend/access-matrix.test.ts` and `tests/links.test.tsx` guard every gateway action's access rule and every internal link; keep them green.
+- **Fajar** is the fourth theme (bold cobalt, light): registered in `prefs.ts`, `public/theme-boot.js`, `themes.css`, `premium.css` (crystal) and `tests/themes.test.ts`. A new theme must touch all of them.
