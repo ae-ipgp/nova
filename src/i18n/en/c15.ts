@@ -60,7 +60,7 @@ export default {
   'Mulakan carian': 'Start searching',
   'Mulakan kosong': 'Start empty',
   'Mulakan siri nombor rujukan tahun baharu': 'Start a new reference number series for the new year',
-  'Mutiara, Lazuardi, Zamrud, Fajar dan Automatik dengan peralihan lembut apabila tema ditukar.': 'Mutiara, Lazuardi, Zamrud, Fajar and Automatik, with a soft cross-fade when the theme changes.',
+  'Fajar (cerah), Fajar Malam (gelap) dan Automatik dengan peralihan lembut apabila tema ditukar.': 'Fajar (light), Fajar Malam (dark) and Automatik, with a soft transition when the theme changes.',
   'NoVA 1.0 — pelancaran': 'NoVA 1.0 — launch',
   'Nuri boleh diseret': 'Nuri can be dragged',
   'Pembantu Nuri boleh dialihkan ke mana-mana tepi skrin dan mengingati tempatnya.': 'Move the helper Nuri to any edge of the screen; it remembers its place.',

@@ -4,10 +4,10 @@
     var t = localStorage.getItem('nova.theme')
     var l = localStorage.getItem('nova.lang')
     var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches
-    var name = t === 'mutiara' || t === 'lazuardi' || t === 'zamrud' || t === 'fajar' ? t : dark ? 'lazuardi' : 'mutiara'
+    var name = t === 'malam' || t === 'lazuardi' ? 'malam' : t === 'fajar' || t === 'mutiara' || t === 'zamrud' ? 'fajar' : dark ? 'malam' : 'fajar'
     var root = document.documentElement
     root.setAttribute('data-theme', name)
-    root.style.colorScheme = name === 'lazuardi' ? 'dark' : 'light'
+    root.style.colorScheme = name === 'malam' ? 'dark' : 'light'
     root.lang = l === 'en' || l === 'ms' ? l : /^en\b/i.test(navigator.language) ? 'en' : 'ms'
     // Loading screen: wear the admin's logo from the last visit and speak the saved language.
     try {

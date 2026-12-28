@@ -8,22 +8,22 @@
   --color-*: initial;
 
   /*
-   * Core palette. Values below are the default theme "Mutiara". Themes override them under
+   * Core palette. Values below are the default theme "Fajar" (bold cobalt, light). The only other theme is "Fajar Malam" (dark). Themes override them under
    * [data-theme] in themes.css (same variable names), so components never branch on theme.
    * Roles are split on purpose: `heading`/`link` are TEXT colours, `navy`/`blue` are SURFACES.
    */
-  --color-navy: #102d4f;        /* Midnight Navy — hero, footer, nav surfaces */
-  --color-blue: #1769aa;        /* Institutional Blue — primary buttons, active states (surface) */
-  --color-electric: #2c86d9;    /* Electric Blue — accents on dark surfaces, charts */
-  --color-heading: #102d4f;     /* Heading text */
-  --color-link: #1769aa;        /* Link / accent text */
-  --color-soft: #dcebfa;        /* Soft tinted background */
-  --color-sky: #dcebfa;         /* Light text on dark surfaces */
-  --color-ice: #eef3fa;         /* Page background, table headers */
+  --color-navy: #0b2477;        /* Midnight Navy — hero, footer, nav surfaces */
+  --color-blue: #1f4fe0;        /* Institutional Blue — primary buttons, active states (surface) */
+  --color-electric: #3b74ff;    /* Electric Blue — accents on dark surfaces, charts */
+  --color-heading: #0a1f66;     /* Heading text */
+  --color-link: #1741c4;        /* Link / accent text */
+  --color-soft: #dfe7ff;        /* Soft tinted background */
+  --color-sky: #dfe7ff;         /* Light text on dark surfaces */
+  --color-ice: #eef2ff;         /* Page background, table headers */
   --color-paper: #ffffff;       /* Cards, forms, content */
-  --color-ink: #172638;         /* Primary text */
-  --color-slate: #58697d;       /* Secondary text */
-  --color-line: #d9e2ec;        /* Borders and dividers */
+  --color-ink: #101a3d;         /* Primary text */
+  --color-slate: #4a5688;       /* Secondary text */
+  --color-line: #c3cff5;        /* Borders and dividers */
   --color-champagne: #d4b77a;   /* Restricted premium accent */
   --color-teal: #1f6b67;        /* Positive (text) */
   --color-red: #9d3a3a;         /* Error (text) */
@@ -37,13 +37,13 @@
   --color-current: currentColor;
 
   /* Tints used by status badges and surfaces */
-  --color-navy-900: #0b2140;
-  --color-navy-700: #1b3d63;
+  --color-navy-900: #071a57;
+  --color-navy-700: #1736a8;
   --color-slate-100: #eef2f6;
   --color-amber-100: #fbf1df;
   --color-green-100: #e3f2e9;
   --color-red-100: #f8e6e6;
-  --color-blue-100: #e3effa;
+  --color-blue-100: #e3eaff;
   --color-teal-100: #e1f0ef;
 
   /* Typography */

@@ -1,19 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { markQuest } from './quests'
 
-/** User preferences kept on the device: theme, language, sound. (HiPER: Mutiara / Lazuardi / Zamrud / Automatik.) */
-export type ThemePref = 'auto' | 'mutiara' | 'lazuardi' | 'zamrud' | 'fajar'
+/** User preferences kept on the device: theme, language, sound. (Fajar, Fajar Malam, Automatik.) */
+export type ThemePref = 'auto' | 'fajar' | 'malam'
 export type ThemeName = Exclude<ThemePref, 'auto'>
 export type Lang = 'ms' | 'en'
 
-export const THEME_PREFS: readonly ThemePref[] = ['auto', 'mutiara', 'lazuardi', 'zamrud', 'fajar']
-export const THEME_LABEL: Record<ThemePref, string> = { auto: 'Automatik', mutiara: 'Mutiara', lazuardi: 'Lazuardi', zamrud: 'Zamrud', fajar: 'Fajar' }
+export const THEME_PREFS: readonly ThemePref[] = ['auto', 'fajar', 'malam']
+export const THEME_LABEL: Record<ThemePref, string> = { auto: 'Automatik', fajar: 'Fajar', malam: 'Fajar Malam' }
 export const THEME_HINT: Record<ThemePref, string> = {
   auto: 'Ikut peranti anda',
-  mutiara: 'Cerah, mutiara',
-  lazuardi: 'Gelap, lazuardi',
-  zamrud: 'Cerah, zamrud',
-  fajar: 'Berani, kobalt',
+  fajar: 'Cerah, kobalt berani',
+  malam: 'Gelap, kobalt malam',
 }
 
 const KEYS = { theme: 'nova.theme', lang: 'nova.lang', sound: 'nova.sound' } as const
@@ -42,6 +40,9 @@ export const isLang = (v: unknown): v is Lang => v === 'ms' || v === 'en'
 
 export function readTheme(): ThemePref {
   const v = read(KEYS.theme)
+  // Themes that were removed map onto the two that remain.
+  if (v === 'lazuardi') return 'malam'
+  if (v === 'mutiara' || v === 'zamrud') return 'fajar'
   return isThemePref(v) ? v : 'auto'
 }
 
@@ -64,7 +65,7 @@ export const resetLangCache = (): void => {
 export const readSound = (): boolean => read(KEYS.sound) === '1'
 
 export function resolveTheme(pref: ThemePref, prefersDark: boolean): ThemeName {
-  return pref === 'auto' ? (prefersDark ? 'lazuardi' : 'mutiara') : pref
+  return pref === 'auto' ? (prefersDark ? 'malam' : 'fajar') : pref
 }
 
 const prefersDark = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
@@ -73,8 +74,8 @@ export function applyTheme(pref: ThemePref): void {
   const name = resolveTheme(pref, prefersDark())
   const root = document.documentElement
   root.dataset.theme = name
-  root.style.colorScheme = name === 'lazuardi' ? 'dark' : 'light'
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'lazuardi' ? '#0a1424' : name === 'zamrud' ? '#0c3a31' : name === 'fajar' ? '#0b2477' : '#102d4f')
+  root.style.colorScheme = name === 'malam' ? 'dark' : 'light'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', name === 'malam' ? '#080f33' : '#0b2477')
 }
 
 export function setThemePref(pref: ThemePref): void {

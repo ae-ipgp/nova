@@ -48,7 +48,7 @@ Source: the HiPER blueprint attached for NoVA (sections 17B and the "build from 
 | Area | Built |
 |---|---|
 | Workspace shell | Floating glass navigation pill, round module rail (desktop), bottom dock + menu sheet (phone), hero greeting, update/install banner, outage notice with cached contacts. |
-| Themes + dark mode | **Mutiara** (light, default), **Lazuardi** (dark), **Zamrud** (emerald light), **Automatik** (follows the device). Tokens only (`tokens.css` + `themes.css`); no-flash boot script; WCAG AA contrast tests for every text/surface pair. |
+| Themes + dark mode | **Fajar** (light, default), **Fajar Malam** (dark), Automatik (follows the device). Mutiara, Lazuardi and Zamrud were removed in a later release. |
 | Bilingual | Malay (source) and English. `t('Malay')` + dictionaries in `src/i18n/en/`; language remounts screens; gateway errors are translated on the client; dates follow the language. **Letters, certificates, e-mails and PDFs stay Malay** (institutional wording). Announcements can carry an English version. |
 | Search | Ctrl/Cmd+K (or `/`) palette in the workspace and the public site. Workspace search is filtered by role *in the gateway* (`search.global`); public search returns only published rows (`public.search`). |
 | Brand | SUAK can change the **logo**, **favicon** and two brand colours in Tetapan → Jenama (reset to default any time). Images are shrunk in the browser, stored in Drive, cached by version. |

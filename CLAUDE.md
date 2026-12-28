@@ -53,8 +53,8 @@ product scope, roles, module names, approval rules or design direction.
 - Mascot images are optional static PNGs in `public/mascot/`; see `docs/MASCOT.md`. Never block a screen on them.
 
 ## Rules added with the HiPER-parity layer
-- Colours come only from tokens. Themes (Mutiara, Lazuardi, Zamrud, Automatik) override the same token names in
-  `src/styles/themes.css`; use `text-heading`/`text-link` for text and `bg-navy`/`bg-blue` for surfaces, never the reverse.
+- Colours come only from tokens. There are exactly two themes: **Fajar** (bold cobalt, light — the base values in `src/styles/tokens.css`) and **Fajar Malam** (its dark version, `data-theme='malam'`, overrides in
+  `src/styles/themes.css`); Automatik follows the device and picks one of them. Mutiara, Lazuardi and Zamrud were removed (old saved choices map to Fajar / Fajar Malam). Overrides use the same token names; use `text-heading`/`text-link` for text and `bg-navy`/`bg-blue` for surfaces, never the reverse.
   Add a pair to `tests/themes.test.ts` when you add a new text/surface combination.
 - Every visible string goes through `t('Malay source')` (`src/i18n`). Malay is the source language; English lives in
   `src/i18n/en/*.ts`. Never split a sentence around a value: use `t('… {n} …', { n })`. Labels in tables declared at module level are
@@ -149,7 +149,7 @@ Do not claim a feature is complete unless it is implemented and tested.
 - **Acara Mingguan** (`src/lib/quests.ts`): three challenges per ISO week from a fixed rotation (`weeklyChallenges`), 5 XP each + 10 XP bonus; streak badges at 3/7/14/30 days.
   Device-local only; nothing is invented or sent to the server. Add new repeat challenges to `WEEKLY_POOL` (they must also be quest ids).
 - `tests/backend/access-matrix.test.ts` and `tests/links.test.tsx` guard every gateway action's access rule and every internal link; keep them green.
-- **Fajar** is the fourth theme (bold cobalt, light): registered in `prefs.ts`, `public/theme-boot.js`, `themes.css`, `premium.css` (crystal) and `tests/themes.test.ts`. A new theme must touch all of them.
+- **Adding a theme** (avoid; the owner chose two) must touch `prefs.ts`, `public/theme-boot.js`, `themes.css`, `premium.css` (crystal) and `tests/themes.test.ts`.
 - **Slow I/O never holds the sheet lock.** A write handler that must mail people calls `ctx.defer(step)`: the router releases the lock, runs the step, and the step re-takes
   the lock briefly through `h.locked(...)` to record the outcome (its return value is the response). Notices use `prepareDelivery` (lock) → `sendMails` (no lock) →
   `recordDelivery` (lock); status `sending` blocks a second send, and a notice stuck in `sending` may be retried after 15 minutes. The scheduled run does the same via the `locked` argument.

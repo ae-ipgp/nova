@@ -1,7 +1,7 @@
 import type { ThemePref } from '@/lib/prefs'
 import { cn } from '@/lib/cn'
 
-/** A faceted gemstone for each theme: pearl (Mutiara), lapis (Lazuardi), emerald (Zamrud), and a split stone for Automatik. */
+/** A faceted gemstone for each theme: cobalt (Fajar), night cobalt (Fajar Malam) and a split stone for Automatik. */
 export function Crystal({ theme, className }: { theme: ThemePref; className?: string }) {
   return (
     <span className={cn('crystal', theme, className)} aria-hidden="true">

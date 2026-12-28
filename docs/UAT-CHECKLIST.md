@@ -76,7 +76,7 @@ line with the date and initials. Blueprint acceptance tests are cited (AT-xx).
 - [ ] "Install app" works on Android Chrome; after a deploy, reopening the app shows the new version.
 
 ## 9. Themes, language, search, brand, visibility (HiPER-parity layer)
-- [ ] Appearance menu (palette icon): Mutiara, Lazuardi, Zamrud and Automatik all load without a white flash on reload;
+- [ ] Appearance menu (palette icon): Fajar, Fajar Malam and Automatik all load without a white flash on reload;
       Automatik follows the device's light/dark setting.
 - [ ] Switch to English: menus, forms, buttons, errors from the server and dates are English; PDFs, letters and e-mails stay Malay.
       Ask a bilingual member to read the English text.
