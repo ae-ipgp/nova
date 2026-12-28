@@ -43,3 +43,15 @@ describe('page content', () => {
     expect(gw.ok('public.content.file', { id: 'home.photo' })).toBeNull()
   })
 })
+
+describe('settings validation', () => {
+  it('app_url must be https and the Firebase config must be a JSON object', () => {
+    const gw = Gateway.withSuak()
+    expect(gw.errorCode('admin.settings.set', { values: { app_url: 'javascript:alert(1)' } }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('admin.settings.set', { values: { app_url: 'http://nova.example' } }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('admin.settings.set', { values: { app_url: 'https://nova.example' } }, SUAK.id)).toBeNull()
+    expect(gw.errorCode('admin.settings.set', { values: { push_firebase_config: 'bukan json' } }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('admin.settings.set', { values: { push_firebase_config: '[1]' } }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('admin.settings.set', { values: { push_firebase_config: '{"apiKey":"x"}' } }, SUAK.id)).toBeNull()
+  })
+})

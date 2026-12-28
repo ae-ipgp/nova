@@ -301,7 +301,7 @@ describe('settings, audit and dashboard', () => {
     expect(gw.errorCode('admin.settings.set', { values: { nope: 'x' } }, SUAK.id)).toBe('BAD_REQUEST')
     expect(gw.errorCode('admin.settings.set', { values: { social_instagram: 'http://insecure' } }, SUAK.id)).toBe('BAD_REQUEST')
     expect(gw.errorCode('admin.settings.set', { values: { contact_email: 'bukan-emel' } }, SUAK.id)).toBe('BAD_REQUEST')
-    expect(gw.errorCode('admin.settings.set', { values: { public_attendance_mode: 'semua' } }, SUAK.id)).toBe('BAD_REQUEST')
+    expect(gw.errorCode('admin.settings.set', { values: { vis_pub_organisasi: 'semua' } }, SUAK.id)).toBe('BAD_REQUEST')
     gw.ok('admin.settings.set', { values: { privacy_text: 'x'.repeat(500) } }, SUAK.id)
     const log = gw.rows('audit_logs').find((a) => a.action === 'settings.set')!
     expect(log.after_json.length).toBeLessThan(200)

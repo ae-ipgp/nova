@@ -52,8 +52,6 @@ export const publicHandlers: {
         .slice(0, 100),
   },
 
-  // Attendance is for JPP members only (not the general public): signed-in members, secretariat and SUAK see named rows.
-  // Private reasons are never read here.
   'public.announcements.file': {
     access: PUBLIC,
     write: false,
@@ -66,6 +64,8 @@ export const publicHandlers: {
     },
   },
 
+  // Attendance is for JPP members only (not the general public): signed-in members, secretariat and SUAK see named rows.
+  // Private reasons are never read here.
   'public.attendance': {
     access: { kind: 'roles', roles: ['member', 'secretariat', 'suak'] },
     write: false,

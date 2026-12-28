@@ -3,7 +3,7 @@ import { formatReference, patternNeeds, validatePattern } from '@shared/referenc
 import { extractPlaceholders, BUILT_IN_KEYS } from '@shared/template-render'
 import { badRequest, conflict, forbidden, notFound } from '../errors'
 import type { HandlerContext } from '../context'
-import { allSettings, isKnownSetting, SETTING_DEFS, settingDef } from '../settings'
+import { allSettings, getSetting, isKnownSetting, SETTING_DEFS, settingDef } from '../settings'
 import type { Row, TableStore } from '../store'
 import { asPayload, str } from '../validate'
 import { nameOf, requireActor } from './common'
@@ -95,10 +95,19 @@ export const adminConfigHandlers: {
         if (def.kind === 'select' && !def.options?.includes(v)) throw badRequest(`${def.label} tidak sah.`)
         if (key.startsWith('social_') && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
         if (key === 'jpp_portal_url' && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
+        if (key === 'app_url' && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
+        if (key === 'push_firebase_config' && v) {
+          try {
+            const j = JSON.parse(v) as unknown
+            if (typeof j !== 'object' || j === null || Array.isArray(j)) throw new Error('x')
+          } catch {
+            throw badRequest(`${def.label} mesti JSON yang sah.`)
+          }
+        }
         if (key === 'verify_url' && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
         if ((key === 'contact_email' || key === 'mail_reply_to') && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw badRequest(`${def.label} tidak sah.`)
         const existing = ctx.store.find('system_settings', (r) => r.key === key)
-        const before = existing ? (JSON.parse(existing.value_json || '""') as string) : def.fallback
+        const before = getSetting(ctx.store, key)
         if (before === v) continue
         const row = { key, value_json: JSON.stringify(v), updated_by: actor.profile.id, updated_at: ctx.now.toISOString() }
         if (existing) ctx.store.update('system_settings', existing.id || key, row)

@@ -11,4 +11,5 @@ export default {
   'Berani, kobalt': 'Bold, cobalt',
   'Anda tidak boleh mengesahkan OPR anda sendiri.': 'You cannot verify your own OPR.',
   'Sedang dihantar': 'Sending',
+  '{label} mesti JSON yang sah.': '{label} must be valid JSON.',
 } as Record<string, string>

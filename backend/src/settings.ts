@@ -63,7 +63,6 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'mail_sender_name', public: false, fallback: 'JPP IPGKKB · NoVA', label: 'Nama pengirim e-mel', kind: 'text', max: 80 },
   { key: 'mail_reply_to', public: false, fallback: '', label: 'Alamat balas (Reply-To)', kind: 'text', max: 120 },
   { key: 'late_counts_as_present', public: false, fallback: 'true', label: 'Lewat dikira hadir', kind: 'boolean', max: 5, help: 'Keputusan SUAK/JPP (§16 #4). Lewat sentiasa dipaparkan berasingan.' },
-  { key: 'public_attendance_mode', public: true, fallback: 'aggregate', label: 'Paparan kehadiran awam', kind: 'select', options: ['aggregate', 'named'], max: 10, help: 'aggregate = statistik sahaja (lalai, lebih selamat); named = nama + status. Perlu semakan privasi (§16 #5).' },
 ]
 
 const PAGE_LABEL: Record<string, string> = {
