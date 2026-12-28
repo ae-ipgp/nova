@@ -121,7 +121,7 @@ export function MemberHome() {
                 </Link>
               </CardBody>
             ) : (
-              <EmptyState icon={CalendarDays} pose="calendar" title={t('Tiada mesyuarat dijadualkan')} description={t('Mesyuarat dan status persediaan akan dipaparkan di sini.')} />
+              <EmptyState compact icon={CalendarDays} pose="calendar" title={t('Tiada mesyuarat dijadualkan')} description={t('Mesyuarat dan status persediaan akan dipaparkan di sini.')} />
             )}
           </Card>
 
@@ -137,7 +137,7 @@ export function MemberHome() {
                 <Link to="/workspace/e-surat" className="mt-3 inline-block text-caption font-semibold text-link hover:underline">{t('Buka e-Surat')}</Link>
               </CardBody>
             ) : (
-              <EmptyState icon={Mail} title={t('Belum ada permohonan')} description={t('Muat naik surat anda untuk mendapatkan nombor rujukan daripada SUAK.')} />
+              <EmptyState compact icon={Mail} title={t('Belum ada permohonan')} description={t('Muat naik surat anda untuk mendapatkan nombor rujukan daripada SUAK.')} />
             )}
           </Card>
 
@@ -155,7 +155,7 @@ export function MemberHome() {
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={ListChecks} pose="thumbsup" title={t('Tiada tindakan tertunggak')} description={t('Tindakan susulan mesyuarat yang diberikan kepada anda akan muncul di sini.')} />
+              <EmptyState compact icon={ListChecks} pose="thumbsup" title={t('Tiada tindakan tertunggak')} description={t('Tindakan susulan mesyuarat yang diberikan kepada anda akan muncul di sini.')} />
             )}
           </Card>
         </div>

@@ -11,6 +11,7 @@ export function EmptyState({
   description,
   action,
   className,
+  compact,
 }: {
   icon?: LucideIcon
   /** Mascot pose; falls back to the icon until the image exists. */
@@ -19,11 +20,13 @@ export function EmptyState({
   description?: React.ReactNode
   action?: React.ReactNode
   className?: string
+  /** Short cards (dashboard): small picture, less padding. */
+  compact?: boolean
 }) {
   return (
-    <div className={cn('flex flex-col items-center px-6 py-10 text-center', className)}>
+    <div className={cn('flex flex-col items-center px-6 text-center', compact ? 'py-5' : 'py-10', className)}>
       {pose && ART_OF_POSE[pose] ? (
-        <Art name={ART_OF_POSE[pose]!} className="mb-2" />
+        <Art name={ART_OF_POSE[pose]!} className={compact ? 'mb-1 max-h-20 w-auto' : 'mb-2'} />
       ) : (
         Icon && (
           <div className="mb-4 grid size-11 place-items-center rounded-full bg-soft text-link">
