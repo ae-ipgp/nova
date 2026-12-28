@@ -91,8 +91,13 @@ function Palette({ scope, pages, onClose }: { scope: 'workspace' | 'public'; pag
   const groups = useMemo<SearchGroup[]>(() => (ready ? (remote.data ?? []) : []), [ready, remote.data])
 
   useEffect(() => {
+    // Give focus back to whatever had it (the search button, or the page) when the palette closes.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     input.current?.focus()
     markQuest('search')
+    return () => {
+      if (opener && opener.isConnected) opener.focus()
+    }
   }, [])
 
   const rows = useMemo<Row[]>(() => {
