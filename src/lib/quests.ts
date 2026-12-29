@@ -29,6 +29,13 @@ export const QUESTS: readonly Quest[] = [
 export const LEVELS = ['Pelajar Baru', 'Penjejak Surat', 'Pencop Mahir', 'Pengarah Urusan', 'Wira NoVA'] as const
 export const XP_PER_LEVEL = 40
 
+/** The game layer (Misi, XP, weekly/monthly challenges, badges) is a SUAK setting (`game_features`), off by default. Set from the site config. */
+let gameEnabled = false
+export const setGameEnabled = (on: boolean): void => {
+  gameEnabled = on
+}
+export const isGameEnabled = (): boolean => gameEnabled
+
 const KEY = 'nova.quests'
 const STREAK = 'nova.streak'
 const EVENT = 'nova:quest'

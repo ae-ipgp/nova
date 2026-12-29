@@ -11,7 +11,7 @@ import { NotFoundPage } from '@/features/shared/not-found-page'
 import { AuthLayout } from '@/layouts/auth-layout'
 import { PublicLayout } from '@/layouts/public-layout'
 import { LegacyRedirect } from './legacy-redirect'
-import { RequireArea, RequireJpp, RequireRoles, RequireWorkspace } from './guards'
+import { RequireArea, RequireGame, RequireJpp, RequireRoles, RequireWorkspace } from './guards'
 
 /**
  * Route map (Blueprint §05).
@@ -81,7 +81,7 @@ export const routes: RouteObject[] = [
             ],
           },
           { path: 'carian', element: <SearchPage /> },
-          { path: 'misi', ...page(() => import('@/features/quests/quests-page'), 'QuestsPage') },
+          { path: 'misi', element: <RequireGame />, children: [{ index: true, ...page(() => import('@/features/quests/quests-page'), 'QuestsPage') }] },
           { path: 'portal-saya', element: <RequireRoles roles={WORK} />, children: [{ index: true, ...page(() => import('@/features/portal/portal-page'), 'PortalPage') }] },
           { path: 'papan-notis', ...page(() => import('@/features/board/board-page'), 'BoardPage') },
           {
@@ -153,6 +153,7 @@ export const routes: RouteObject[] = [
                   { path: 'dokumen', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/doctypes-page'), 'DocTypesPage') }] },
                   { path: 'kumpulan', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/groups-page'), 'GroupsPage') }] },
                   { path: 'tetapan', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/settings-page'), 'SettingsPage') }] },
+                  { path: 'status', element: <RequireRoles roles={['suak']} />, children: [{ index: true, ...page(() => import('@/features/administration/status-page'), 'StatusPage') }] },
                   { path: 'audit', element: <RequireRoles roles={['suak', 'system_admin']} />, children: [{ index: true, ...page(() => import('@/features/administration/audit-page'), 'AuditPage') }] },
                 ],
               },

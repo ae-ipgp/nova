@@ -17,7 +17,7 @@ import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
 import { allWorkspacePages, boardPage, groupItems, portalPage, questsPage } from '@/config/nav'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useSite } from '@/hooks/use-site'
+import { useGameOn, useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useVisibility, wsKey } from '@/lib/visibility'
@@ -36,6 +36,7 @@ const STATE_ICON = { soon: Hourglass, locked: Lock } as const
 function useItems(): Item[] {
   const { roles, state } = useAuth()
   const { isListed } = useVisibility()
+  const gameOn = useGameOn()
   const seriesArea = state.status === 'signed_in' && state.me.areas.includes('series.manage')
   return useMemo(() => {
     const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles) || (m.slug === 'tetapan-akses' && seriesArea)).map((m) => ({
@@ -50,12 +51,13 @@ function useItems(): Item[] {
     const rest = mods.filter((m) => m.to !== '/workspace/panel')
     const portal = portalPage()
     const jpp = roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')
-    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }, { to: questsPage().to, label: questsPage().label, icon: questsPage().icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
+    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }, ...(gameOn ? [{ to: questsPage().to, label: questsPage().label, icon: questsPage().icon }] : [])] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return groupItems(all.filter((i) => !i.vis || isListed('ws', i.vis))).flatMap((g) => g.items)
-  }, [roles, isListed, seriesArea])
+  }, [roles, isListed, seriesArea, gameOn])
 }
 
 export function WorkspaceLayout() {
+  const gameOn = useGameOn()
   const { roles, mode } = useAuth()
   const { isListed } = useVisibility()
   const pages = useMemo(() => allWorkspacePages(roles), [roles])
@@ -97,7 +99,7 @@ export function WorkspaceLayout() {
         <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
-        <QuestToaster />
+        {gameOn && <QuestToaster />}
         <Onboarding />
         <NoticePopup />
         <HelpBubble raised />

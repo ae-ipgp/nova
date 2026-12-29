@@ -161,3 +161,9 @@ Do not claim a feature is complete unless it is implemented and tested.
   an unexcused absence (or a late when `late_counts_as_present` is off) ends the run. Shown only to that person on Portal Saya (badges at 3/5/10, `ATTENDANCE_BADGES`). Never returns anyone else's data.
 - **Seasonal accent** (`src/lib/season.ts`, `SeasonApplier`): during Merdeka (24 Aug–16 Sep), Hari Guru (10–16 May) and the SUAK-set windows for Hari Raya and a JPP occasion (`season_*` settings, Tetapan → Tema musim)
   only `--color-lime` changes, and only for people on Automatik. Colours stay pale so `navy-900` text passes AA (tested). `seasonal_themes=false` switches it all off.
+
+## Rules added with the status page and the game switch
+- **Status sistem** (`/workspace/tetapan-akses/status`, `admin.status`, SUAK only, read-only): live checks of the gateway, data sheets, schema version, active SUAK account, Supabase, Drive,
+  daily e-mail quota, Firebase, scheduled triggers and last activity. The gateway sends ids/states/values only; all wording is in `status-page.tsx` (translated). Live probes (`StatusProbes`) are wired in `backend/src/main.ts`; absent probes show as "off".
+- **Game layer is a SUAK setting**, `game_features`, **off by default** (also `seasonal_themes` now defaults to off). Off: no Misi NoVA menu/page (`RequireGame`), no XP toasts, no attendance-streak card
+  (and no `mtg.streak` call). Gateway actions and tests stay; use `useGameOn()` in React and `isGameEnabled()` outside React.

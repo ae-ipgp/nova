@@ -69,6 +69,29 @@ function liveDeps(): GatewayDeps {
       return v ? Number(v) : null
     },
     configured: () => Boolean(getProp(PROP.dataSpreadsheetId) && getProp(PROP.auditSpreadsheetId)),
+    probes: {
+      supabase: () => {
+        const url = getProp(PROP.supabaseUrl)
+        const key = getProp(PROP.supabaseAnonKey)
+        if (!url || !key) return null
+        try {
+          return pingSupabase((u, o) => UrlFetchApp.fetch(u, o), url, key)
+        } catch {
+          return 599 // the address cannot be reached at all (wrong or deleted project)
+        }
+      },
+      drive: () => {
+        const id = getProp(PROP.driveRootFolderId)
+        if (!id) return null
+        try {
+          DriveApp.getFolderById(id).getName()
+          return true
+        } catch {
+          return false
+        }
+      },
+      triggers: () => ScriptApp.getProjectTriggers().map((t) => t.getHandlerFunction()),
+    },
   }
 }
 

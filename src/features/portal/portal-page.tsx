@@ -14,6 +14,7 @@ import { QueryState } from '@/components/ui/query-state'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
+import { useGameOn } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDateTime } from '@/lib/format'
@@ -127,7 +128,8 @@ export function PortalPage() {
   const me = state.status === 'signed_in' ? state.me : null
   const q = useGatewayQuery('ref.request.list', { scope: 'mine' })
   const dash = useGatewayQuery('dashboard.summary', {})
-  const streak = useGatewayQuery('mtg.streak', {}).data
+  const gameOn = useGameOn()
+  const streak = useGatewayQuery('mtg.streak', {}, { enabled: gameOn }).data
   const [open, setOpen] = useState(false)
   const profile = [me?.membership?.position, me?.membership?.bureau].filter(Boolean).join(' · ')
   return (
@@ -144,7 +146,7 @@ export function PortalPage() {
         </CardBody>
       </Card>
 
-      {streak && streak.counted > 0 && (
+      {gameOn && streak && streak.counted > 0 && (
         <section aria-labelledby="pm-streak" className="space-y-3 rounded-[1.75rem] border border-line bg-paper p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="pm-streak" className="font-display text-h3 font-semibold text-heading">{t('Kehadiran mesyuarat berturut-turut')}</h2>

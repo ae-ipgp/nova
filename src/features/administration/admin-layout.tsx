@@ -13,6 +13,7 @@ const TABS: { to: string; label: string; roles: readonly RoleKey[]; area?: Area 
   { to: '/workspace/tetapan-akses/dokumen', label: 'Jenis dokumen', roles: ['suak'] },
   { to: '/workspace/tetapan-akses/kumpulan', label: 'Kumpulan', roles: ['suak'] },
   { to: '/workspace/tetapan-akses/tetapan', label: 'Tetapan', roles: ['suak'] },
+  { to: '/workspace/tetapan-akses/status', label: 'Status sistem', roles: ['suak'] },
   { to: '/workspace/tetapan-akses/audit', label: 'Log audit', roles: ['suak', 'system_admin'] },
 ]
 

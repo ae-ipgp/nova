@@ -1,3 +1,4 @@
+import { isGameEnabled } from '@/lib/quests'
 import { BadgeCheck, Building2, UserRound, FileClock, Hash, KeyRound, Megaphone, ScrollText, Settings2, ShieldCheck, Trophy, Users, type LucideIcon } from 'lucide-react'
 import type { RoleKey } from '@shared/domain'
 import { MODULES, workspacePath } from './modules'
@@ -72,7 +73,7 @@ export function allWorkspacePages(roles: readonly RoleKey[]): NavPage[] {
     )
   }
   if (has(roles, ['suak', 'system_admin'])) admin.push({ to: '/workspace/tetapan-akses/audit', label: t('Log audit'), icon: ScrollText, keywords: 'audit log sejarah' })
-  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage(), questsPage()] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
+  return [{ to: '/workspace', label: t('Ruang Kerja'), icon: BadgeCheck, keywords: 'utama home' }, ...(has(roles, ['member', 'secretariat', 'suak']) ? [portalPage(), ...(isGameEnabled() ? [questsPage()] : [])] : []), boardPage(), ...workspaceModules(roles).filter((m) => m.to !== '/workspace'), ...admin]
 }
 
 export const publicSearchPages = (): { to: string; label: string; keywords?: string }[] => [

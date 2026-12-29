@@ -57,6 +57,21 @@ export interface HealthResult {
   time: string
 }
 
+export type StatusState = 'ok' | 'warn' | 'fail' | 'off'
+/** One line of the SUAK status page. The wording lives in the browser (translated); the gateway sends ids, states and plain values. */
+export interface StatusItem {
+  id: 'gateway' | 'data' | 'schema' | 'suak' | 'login' | 'drive' | 'mail' | 'push' | 'triggers' | 'activity'
+  state: StatusState
+  /** A number, a text value or null; meaning depends on `id` (see the status page). */
+  value: string | number | null
+  /** Second value where one is needed (schema: the version this build expects; triggers: how many are missing). */
+  extra?: string | number | null
+}
+export interface StatusResult {
+  checkedAt: string
+  items: StatusItem[]
+}
+
 /** Public projection of a JPP session (jpp_sessions.publicColumns). */
 export interface PublicSession {
   id: string
@@ -917,6 +932,7 @@ export interface ActionMap {
   // system & public
   'system.health': { payload: Empty; result: HealthResult }
   'session.active': { payload: Empty; result: PublicSession | null }
+  'admin.status': { payload: Empty; result: StatusResult }
   'site.config': { payload: Empty; result: SiteConfig }
   'public.announcements': { payload: Empty; result: PublicAnnouncement[] }
   'public.announcements.file': { payload: { id: string }; result: DownloadResult }
