@@ -5,7 +5,6 @@ import type { SearchGroup } from '@shared/api-contract'
 import { useGatewayQuery } from '@/hooks/use-gateway'
 import { usePublic } from '@/hooks/use-public'
 import { cn } from '@/lib/cn'
-import { markQuest } from '@/lib/quests'
 import { t } from '@/i18n'
 
 export interface PageHit {
@@ -94,7 +93,6 @@ function Palette({ scope, pages, onClose }: { scope: 'workspace' | 'public'; pag
     // Give focus back to whatever had it (the search button, or the page) when the palette closes.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     input.current?.focus()
-    markQuest('search')
     return () => {
       if (opener && opener.isConnected) opener.focus()
     }

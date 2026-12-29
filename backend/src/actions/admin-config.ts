@@ -95,11 +95,6 @@ export const adminConfigHandlers: {
         if (def.kind === 'select' && !def.options?.includes(v)) throw badRequest(`${def.label} tidak sah.`)
         if (key.startsWith('social_') && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
         if (key === 'jpp_portal_url' && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
-        if (/^season_(raya|jpp)_(start|end)$/.test(key) && v && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))) throw badRequest(`${def.label} tidak sah.`)
-        if (key.startsWith('season_') && key.endsWith('_end') && v) {
-          const start = (values[key.replace('_end', '_start')] as string | undefined) ?? getSetting(ctx.store, key.replace('_end', '_start'))
-          if (start && v < start.trim()) throw badRequest('Tarikh tamat mesti selepas tarikh mula.')
-        }
         if (key === 'app_url' && v && !/^https:\/\/[^\s]+$/.test(v)) throw badRequest(`${def.label} mesti bermula dengan https://`)
         if (key === 'push_firebase_config' && v) {
           try {

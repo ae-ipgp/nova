@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react'
-import { markQuest } from './quests'
 
 /** User preferences kept on the device: theme, language, sound. (Fajar, Fajar Malam, Automatik.) */
 export type ThemePref = 'auto' | 'fajar' | 'malam'
@@ -81,7 +80,6 @@ export function applyTheme(pref: ThemePref): void {
 
 export function setThemePref(pref: ThemePref): void {
   write(KEYS.theme, pref)
-  markQuest('theme')
   // Cross-fade the whole page when the browser can (no flash of half-changed colours); a plain switch otherwise.
   const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown }).startViewTransition
   const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches

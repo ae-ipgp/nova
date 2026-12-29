@@ -1,4 +1,4 @@
-import { CalendarCheck, Check, ChevronDown, Circle, Star, X } from 'lucide-react'
+import { Check, ChevronDown, Circle, Star, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { RefRequestView } from '@shared/api-contract'
@@ -14,7 +14,6 @@ import { QueryState } from '@/components/ui/query-state'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { useToast } from '@/components/ui/toast'
 import { useGatewayMutation, useGatewayQuery } from '@/hooks/use-gateway'
-import { useGameOn } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatDate, formatDateTime } from '@/lib/format'
@@ -119,8 +118,6 @@ function RequestCard({ r }: { r: RefRequestView }) {
   )
 }
 
-const ATTENDANCE_BADGES = [3, 5, 10] as const
-
 /** Portal Saya: everything of mine in one place. Requests are grouped (in review first, finished folded) with a timeline each. */
 export function PortalPage() {
   const { state } = useAuth()
@@ -128,8 +125,6 @@ export function PortalPage() {
   const me = state.status === 'signed_in' ? state.me : null
   const q = useGatewayQuery('ref.request.list', { scope: 'mine' })
   const dash = useGatewayQuery('dashboard.summary', {})
-  const gameOn = useGameOn()
-  const streak = useGatewayQuery('mtg.streak', {}, { enabled: gameOn }).data
   const [open, setOpen] = useState(false)
   const profile = [me?.membership?.position, me?.membership?.bureau].filter(Boolean).join(' · ')
   return (
@@ -145,23 +140,6 @@ export function PortalPage() {
           <Link to="/workspace/e-surat" className="inline-flex min-h-10 items-center rounded-input bg-blue px-4 text-body font-semibold text-white hover:bg-navy">{t('Mohon nombor rujukan')}</Link>
         </CardBody>
       </Card>
-
-      {gameOn && streak && streak.counted > 0 && (
-        <section aria-labelledby="pm-streak" className="space-y-3 rounded-[1.75rem] border border-line bg-paper p-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="pm-streak" className="font-display text-h3 font-semibold text-heading">{t('Kehadiran mesyuarat berturut-turut')}</h2>
-            <span className="text-caption text-slate tabular">{t('Sekarang {n} · terbaik {best}', { n: streak.current, best: streak.best })}</span>
-          </div>
-          <p className="text-caption text-slate">{t('Dikira daripada kehadiran yang telah disahkan. Mesyuarat yang anda dimaafkan atau dikecualikan dilangkau; ketidakhadiran tanpa sebab menamatkan kiraan. Hanya anda yang melihat ini.')}</p>
-          <ul className="flex flex-wrap gap-2" aria-label={t('Lencana kehadiran')}>
-            {ATTENDANCE_BADGES.map((n) => (
-              <li key={n} className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-micro font-semibold', streak.best >= n ? 'border-transparent bg-lime text-navy-900' : 'border-line text-slate')}>
-                <CalendarCheck className="size-3.5" aria-hidden /> {t('{n} mesyuarat', { n })}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section aria-labelledby="pm-req" className="space-y-3">
         <h2 id="pm-req" className="text-h3 font-semibold">{t('Permohonan saya')}</h2>

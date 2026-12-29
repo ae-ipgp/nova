@@ -131,29 +131,6 @@ describe('attendance', () => {
   })
 })
 
-describe('own attendance streak', () => {
-  it('counts consecutive verified meetings, skips excused ones, resets on an unexcused absence, and is private', () => {
-    const { gw, sec, a, b } = setup()
-    gw.clock = new Date('2026-12-28T09:00:00Z')
-    const run = (day: string, ali: string) => {
-      const m = gw.ok('mtg.save', { ...MEETING, title: `M ${day}`, startsAt: `2026-12-${day}T10:00:00+08:00`, endsAt: `2026-12-${day}T12:00:00+08:00` }, sec)
-      const entries = m.invitees.map((i) => ({ memberId: i.memberId, status: i.name === 'Nama ali' ? ali : 'present', ...(i.name === 'Nama ali' && ali === 'excused' ? { reason: 'Sakit' } : {}) }))
-      gw.ok('mtg.attendance.set', { meetingId: m.meeting.id, entries }, sec)
-      gw.ok('mtg.attendance.verify', { meetingId: m.meeting.id }, SUAK.id)
-    }
-    expect(gw.ok('mtg.streak', {}, a)).toEqual({ current: 0, best: 0, counted: 0 })
-    run('02', 'present')
-    run('09', 'excused')
-    run('10', 'present')
-    expect(gw.ok('mtg.streak', {}, a)).toEqual({ current: 2, best: 2, counted: 2 })
-    run('11', 'absent_without_reason')
-    expect(gw.ok('mtg.streak', {}, a)).toEqual({ current: 0, best: 2, counted: 3 })
-    run('12', 'present')
-    expect(gw.ok('mtg.streak', {}, a)).toEqual({ current: 1, best: 2, counted: 4 })
-    expect(gw.ok('mtg.streak', {}, b)).toMatchObject({ current: 5, best: 5, counted: 5 })
-  })
-})
-
 describe('public attendance privacy (AT-07, MTG-08)', () => {
   function published(gw: Gateway, sec: string, m: Awaited<ReturnType<typeof setup>>['m'], memberId: (n: string) => string) {
     gw.ok('mtg.attendance.set', { meetingId: m.meeting.id, entries: [

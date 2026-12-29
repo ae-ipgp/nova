@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { markQuest } from '@/lib/quests'
 
 /**
  * Per-user ordering of dashboard tiles, kept on this device (nothing is sent to the server).
@@ -33,7 +32,6 @@ export function useTileOrder(userKey: string, ids: readonly string[]) {
       const next = [...order]
       ;[next[i], next[j]] = [next[j]!, next[i]!]
       persist(next)
-      markQuest('arrange')
     },
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [order.join('|'), storageKey],

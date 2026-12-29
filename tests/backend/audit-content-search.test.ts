@@ -70,12 +70,3 @@ describe('people who lost access', () => {
     expect(gw.ok('mtg.members', {}, SUAK.id).map((m) => m.name)).not.toContain('Nama ali')
   })
 })
-
-describe('season windows', () => {
-  it('accepts real dates in order and refuses others', () => {
-    const gw = Gateway.withSuak()
-    expect(gw.errorCode('admin.settings.set', { values: { season_raya_start: '10/03/2027' } }, SUAK.id)).toBe('BAD_REQUEST')
-    expect(gw.errorCode('admin.settings.set', { values: { season_raya_start: '2027-03-10', season_raya_end: '2027-03-01' } }, SUAK.id)).toBe('BAD_REQUEST')
-    expect(gw.errorCode('admin.settings.set', { values: { season_raya_start: '2027-03-10', season_raya_end: '2027-03-12' } }, SUAK.id)).toBeNull()
-  })
-})

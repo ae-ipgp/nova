@@ -62,12 +62,6 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'verify_url', public: false, fallback: '', label: 'URL semakan keaslian (cth. https://nova.example/semak)', kind: 'text', max: 200 },
   { key: 'mail_sender_name', public: false, fallback: 'JPP IPGKKB · NoVA', label: 'Nama pengirim e-mel', kind: 'text', max: 80 },
   { key: 'mail_reply_to', public: false, fallback: '', label: 'Alamat balas (Reply-To)', kind: 'text', max: 120 },
-  { key: 'game_features', public: true, fallback: 'false', label: 'Misi NoVA, Acara Mingguan dan lencana (ciri permainan)', kind: 'boolean', max: 5, help: 'Dimatikan secara lalai supaya NoVA ringkas. Apabila dihidupkan, menu Misi NoVA, markah XP, cabaran dan lencana kehadiran muncul semula.' },
-  { key: 'seasonal_themes', public: true, fallback: 'false', label: 'Tema musim (warna sorotan sempena Merdeka dan Hari Guru)', kind: 'boolean', max: 5, help: 'Hanya untuk pengguna tema Automatik; pilihan tema sendiri tidak diubah.' },
-  { key: 'season_raya_start', public: true, fallback: '', label: 'Hari Raya: tarikh mula (TTTT-BB-HH)', kind: 'text', max: 10, help: 'Tarikh berubah setiap tahun; kosongkan untuk mematikan.' },
-  { key: 'season_raya_end', public: true, fallback: '', label: 'Hari Raya: tarikh tamat (TTTT-BB-HH)', kind: 'text', max: 10 },
-  { key: 'season_jpp_start', public: true, fallback: '', label: 'Sambutan JPP: tarikh mula (TTTT-BB-HH)', kind: 'text', max: 10, help: 'Tetapkan sendiri untuk pelancaran atau ulang tahun JPP.' },
-  { key: 'season_jpp_end', public: true, fallback: '', label: 'Sambutan JPP: tarikh tamat (TTTT-BB-HH)', kind: 'text', max: 10 },
   { key: 'late_counts_as_present', public: false, fallback: 'true', label: 'Lewat dikira hadir', kind: 'boolean', max: 5, help: 'Keputusan SUAK/JPP (§16 #4). Lewat sentiasa dipaparkan berasingan.' },
 ]
 

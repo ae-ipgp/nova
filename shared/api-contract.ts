@@ -570,14 +570,6 @@ export interface MeetingPayload {
   /** Members invited (profile ids of active jpp_members). Omit to invite every active member. */
   memberIds?: string[]
 }
-/** The signed-in person's own run of consecutive meetings attended. Nobody else's. */
-export interface AttendanceStreak {
-  /** Consecutive verified meetings attended, newest first, ending now. */
-  current: number
-  best: number
-  /** Meetings counted: past, not cancelled, verified, not exempted. */
-  counted: number
-}
 export interface AttendanceSummaryRow {
   memberId: string
   name: string
@@ -1027,7 +1019,6 @@ export interface ActionMap {
     result: MeetingDetail
   }
   'mtg.summary': { payload: Empty; result: AttendanceSummaryRow[] }
-  'mtg.streak': { payload: Empty; result: AttendanceStreak }
 
   // M03 Hebahan
   'notice.list': { payload: Empty; result: NoticeView[] }

@@ -7,7 +7,6 @@ import { renderReady, renderRoute } from './render-route'
 let settings: Record<string, string> = {}
 vi.mock('@/hooks/use-site', () => ({
   useSite: () => ({ site: { settings, activeSession: null }, loaded: true, failed: false }),
-  useGameOn: () => settings.game_features === 'true',
 }))
 
 beforeEach(() => {
@@ -50,19 +49,6 @@ describe('page visibility', () => {
     settings = { vis_ws_arkib: 'locked' }
     await renderReady('/workspace/arkib')
     expect(await screen.findByText(/hanya SUAK boleh melihatnya/)).toBeInTheDocument()
-  })
-})
-
-describe('game features switch (game_features, off by default)', () => {
-  it('hides Misi NoVA from the menu and sends its address back to the workspace', async () => {
-    await renderReady('/workspace/misi')
-    expect(await screen.findByRole('heading', { level: 1, name: /Ruang Kerja/ })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Misi NoVA/ })).toBeNull()
-  })
-  it('shows them again when SUAK switches the game layer on', async () => {
-    settings = { game_features: 'true' }
-    await renderReady('/workspace/misi')
-    expect(await screen.findByRole('heading', { level: 1, name: /Misi/ })).toBeInTheDocument()
   })
 })
 

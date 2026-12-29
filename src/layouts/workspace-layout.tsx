@@ -4,7 +4,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { hasAnyRole, useAuth } from '@/app/auth-context'
 import { HelpBubble } from '@/components/brand/help-bubble'
 import { Logo } from '@/components/brand/logo'
-import { QuestToaster } from '@/components/quest-toaster'
 import { Onboarding } from '@/components/onboarding'
 import { NoticePopup } from '@/components/notice-popup'
 import { PageGate } from '@/components/page-gate'
@@ -15,9 +14,9 @@ import { SiteFooter } from '@/components/shell/site-footer'
 import { SiteHeader } from '@/components/shell/site-header'
 import { UpdateBanner } from '@/components/shell/update-banner'
 import { MODULES, workspacePath } from '@/config/modules'
-import { allWorkspacePages, boardPage, groupItems, portalPage, questsPage } from '@/config/nav'
+import { allWorkspacePages, boardPage, groupItems, portalPage } from '@/config/nav'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useGameOn, useSite } from '@/hooks/use-site'
+import { useSite } from '@/hooks/use-site'
 import { t } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { useVisibility, wsKey } from '@/lib/visibility'
@@ -36,7 +35,6 @@ const STATE_ICON = { soon: Hourglass, locked: Lock } as const
 function useItems(): Item[] {
   const { roles, state } = useAuth()
   const { isListed } = useVisibility()
-  const gameOn = useGameOn()
   const seriesArea = state.status === 'signed_in' && state.me.areas.includes('series.manage')
   return useMemo(() => {
     const mods: Item[] = MODULES.filter((m) => hasAnyRole(roles, m.navRoles) || (m.slug === 'tetapan-akses' && seriesArea)).map((m) => ({
@@ -51,13 +49,12 @@ function useItems(): Item[] {
     const rest = mods.filter((m) => m.to !== '/workspace/panel')
     const portal = portalPage()
     const jpp = roles.some((r) => r === 'member' || r === 'secretariat' || r === 'suak')
-    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }, ...(gameOn ? [{ to: questsPage().to, label: questsPage().label, icon: questsPage().icon }] : [])] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
+    const all: Item[] = [home, ...(jpp ? [{ to: portal.to, label: portal.label, icon: portal.icon }] : []), ...panel, { to: board.to, label: board.label, icon: board.icon, vis: 'papan_notis' }, ...rest]
     return groupItems(all.filter((i) => !i.vis || isListed('ws', i.vis))).flatMap((g) => g.items)
-  }, [roles, isListed, seriesArea, gameOn])
+  }, [roles, isListed, seriesArea])
 }
 
 export function WorkspaceLayout() {
-  const gameOn = useGameOn()
   const { roles, mode } = useAuth()
   const { isListed } = useVisibility()
   const pages = useMemo(() => allWorkspacePages(roles), [roles])
@@ -99,7 +96,6 @@ export function WorkspaceLayout() {
         <SiteFooter />
         <Dock items={items} onMenu={() => setMenuOpen(true)} />
         {menuOpen && <MenuSheet items={items} onClose={() => setMenuOpen(false)} />}
-        {gameOn && <QuestToaster />}
         <Onboarding />
         <NoticePopup />
         <HelpBubble raised />
@@ -146,7 +142,7 @@ function Rail({ items }: { items: Item[] }) {
 function Dock({ items, onMenu }: { items: Item[]; onMenu: () => void }) {
   const pick = (to: string) => items.find((i) => i.to === to)
   const left = [pick('/workspace'), pick('/workspace/portal-saya')].filter((x): x is Item => Boolean(x))
-  const right = [pick('/workspace/e-mesyuarat') ?? pick('/workspace/panel'), pick('/workspace/misi')].filter((x): x is Item => Boolean(x))
+  const right = [pick('/workspace/e-mesyuarat') ?? pick('/workspace/panel'), pick('/workspace/hebahan')].filter((x): x is Item => Boolean(x))
   const mohon = pick('/workspace/e-surat')
   const cell = (i: Item) => {
     const Icon = i.icon

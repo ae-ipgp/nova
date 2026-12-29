@@ -16,7 +16,7 @@ export const RELEASES: ReleaseNote[] = [
     date: '2026-12-01',
     title: 'NoVA 1.0 — pelancaran',
     items: [
-      { title: 'Reka bentuk baharu', text: 'Latar hidup, tajuk bertitik-titik, kad poster, bar jejak halaman dan skrin pemuatan aurora.' },
+      { title: 'Reka bentuk baharu', text: 'Latar hidup, tajuk bertitik-titik, kad poster, bar jejak halaman dan skrin pemuatan Fajar.' },
       { title: 'Tema permata', text: 'Fajar (cerah), Fajar Malam (gelap) dan Automatik dengan peralihan lembut apabila tema ditukar.' },
       { title: 'Nuri boleh diseret', text: 'Pembantu Nuri boleh dialihkan ke mana-mana tepi skrin dan mengingati tempatnya.' },
       { title: 'Poster pengumuman', text: 'Jana poster 4:5 daripada pengumuman dan kongsi melalui WhatsApp.' },

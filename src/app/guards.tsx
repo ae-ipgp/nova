@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccessState } from '@/features/auth/access-state'
 import type { Area, RoleKey } from '@shared/domain'
-import { useGameOn, useSite } from '@/hooks/use-site'
 import { isJpp } from '@/lib/access'
 import { hasAnyRole, useAuth } from './auth-context'
 import { t } from '@/i18n'
@@ -116,12 +115,4 @@ function WorkspaceLoading() {
       </div>
     </div>
   )
-}
-
-/** The game pages exist only while SUAK has switched the game layer on. */
-export function RequireGame() {
-  const on = useGameOn()
-  const { loaded } = useSite()
-  if (!loaded) return null
-  return on ? <Outlet /> : <Navigate to="/workspace" replace />
 }

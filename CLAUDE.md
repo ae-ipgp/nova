@@ -107,7 +107,7 @@ product scope, roles, module names, approval rules or design direction.
   (dither is applied to each word, not the parent), `.page-head` art, `.band`, `.halo`, crystals, Fajar loading screen, poster/viewer, print. Every animation is
   listed in the reduced-motion block at the end of that file: add new ones there. Fonts are free stand-ins (Fraunces + Nunito).
 - Never leave a finished animation holding a `transform` on a page wrapper (use `backwards` fill, not `both`): it traps `position: fixed` dialogs.
-- Loading screen "Fajar" (`.nova-boot`, section 11 of `premium.css`) = `#boot` in `index.html` + `src/lib/boot.ts`; first visit defaults to Malay and feedback sound on (both can be changed in the appearance menu); the home page has no scroll-pinned stamp section (the old `stamp` quest was removed); theme and cached logo come from `public/theme-boot.js`.
+- Loading screen "Fajar" (`.nova-boot`, section 11 of `premium.css`) = `#boot` in `index.html` + `src/lib/boot.ts`; first visit defaults to Malay and feedback sound on (both can be changed in the appearance menu); the home page has no scroll-pinned or stamp animation; theme and cached logo come from `public/theme-boot.js`.
 - Launch content is `backend/src/demo-seed.ts` (`seedLaunchContent` in the editor): labelled DEMO, suspended demo accounts, nothing e-mailed, no reference number issued.
 - Read receipts (`ann.read`/`ann.reads`, sheet `announcement_reads`, schema v7), minutes QR (`public.verify.minutes`, existence only), weekly digest
   (`sendWeeklyDigestMail`, opt-out kind `weekly_digest`) and session handover (`admin.sessions.handover`, SUAK only, one locked step) are gateway actions with tests in `tests/backend/launch-features.test.ts` and `digest.test.ts`.
@@ -142,28 +142,17 @@ Schema v9 renamed the stored names too: tabs `notices→hebahan_notis`, `notice_
 4. Run `npm run check`. 5. Report files changed, schema changes, test results, open issues.
 Do not claim a feature is complete unless it is implemented and tested.
 
-## Rules added with the letterhead upload and weekly event
+## Rules added with the letterhead upload
 - **Official letterhead**: SUAK uploads it in Tetapan (`admin.letterhead.get/set`, SUAK only, audited). An image replaces the three text lines on every generated
   letter/certificate; a DOCX/PDF is only read in the browser (`docxHeadLines`, `pdfHeadLines`) to propose the three lines, which SUAK confirms. The code never adds wording.
   Settings `letterhead_image_id` / `letterhead_source` are managed (not editable as plain text); no schema change.
-- **Acara Mingguan** (`src/lib/quests.ts`): three challenges per ISO week from a fixed rotation (`weeklyChallenges`), 5 XP each + 10 XP bonus; streak badges at 3/7/14/30 days.
-  Device-local only; nothing is invented or sent to the server. Add new repeat challenges to `WEEKLY_POOL` (they must also be quest ids).
 - `tests/backend/access-matrix.test.ts` and `tests/links.test.tsx` guard every gateway action's access rule and every internal link; keep them green.
 - **Adding a theme** (avoid; the owner chose two) must touch `prefs.ts`, `public/theme-boot.js`, `themes.css`, `premium.css` (crystal) and `tests/themes.test.ts`.
 - **Slow I/O never holds the sheet lock.** A write handler that must mail people calls `ctx.defer(step)`: the router releases the lock, runs the step, and the step re-takes
   the lock briefly through `h.locked(...)` to record the outcome (its return value is the response). Notices use `prepareDelivery` (lock) → `sendMails` (no lock) →
   `recordDelivery` (lock); status `sending` blocks a second send, and a notice stuck in `sending` may be retried after 15 minutes. The scheduled run does the same via the `locked` argument.
 
-## Rule added with the monthly challenge
-- **Cabaran Bulanan** (`src/lib/quests.ts`): two goals per calendar month (10 visit days, 6 weekly challenges), 10 XP each + 20 XP bonus; a month badge when both are met.
-  Device-local only (`nova.monthly`, `nova.monthBadges`); nothing is sent to the server. Counts are driven by `visitToday` and `markWeekly`.
-- **Attendance streak** (`mtg.streak`, any signed-in role): the caller's own run of consecutive meetings attended, from verified records only. Excused/exempted meetings are skipped,
-  an unexcused absence (or a late when `late_counts_as_present` is off) ends the run. Shown only to that person on Portal Saya (badges at 3/5/10, `ATTENDANCE_BADGES`). Never returns anyone else's data.
-- **Seasonal accent** (`src/lib/season.ts`, `SeasonApplier`): during Merdeka (24 Aug–16 Sep), Hari Guru (10–16 May) and the SUAK-set windows for Hari Raya and a JPP occasion (`season_*` settings, Tetapan → Tema musim)
-  only `--color-lime` changes, and only for people on Automatik. Colours stay pale so `navy-900` text passes AA (tested). `seasonal_themes=false` switches it all off.
-
-## Rules added with the status page and the game switch
+## Rules added with the status page and the removal of game features
 - **Status sistem** (`/workspace/tetapan-akses/status`, `admin.status`, SUAK only, read-only): live checks of the gateway, data sheets, schema version, active SUAK account, Supabase, Drive,
   daily e-mail quota, Firebase, scheduled triggers and last activity. The gateway sends ids/states/values only; all wording is in `status-page.tsx` (translated). Live probes (`StatusProbes`) are wired in `backend/src/main.ts`; absent probes show as "off".
-- **Game layer is a SUAK setting**, `game_features`, **off by default** (also `seasonal_themes` now defaults to off). Off: no Misi NoVA menu/page (`RequireGame`), no XP toasts, no attendance-streak card
-  (and no `mtg.streak` call). Gateway actions and tests stay; use `useGameOn()` in React and `isGameEnabled()` outside React.
+- **No game features.** NoVA is an official site: no missions, XP, levels, challenges, badges, streaks or seasonal colour changes (all removed; do not add them back). Device-local helpers that remain: tile order, notice/Nuri positions, sound and theme choices.

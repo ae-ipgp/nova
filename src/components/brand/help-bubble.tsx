@@ -7,7 +7,6 @@ import { listText, useCmsList } from '@/lib/content'
 import { useLangPref } from '@/lib/prefs'
 import { MASCOT_NAME } from '@/config/mascot'
 import { cn } from '@/lib/cn'
-import { markQuest } from '@/lib/quests'
 import { telHref } from '@/lib/phone'
 import { t } from '@/i18n'
 
@@ -62,12 +61,13 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const node = panel.current
     document.addEventListener('keydown', onKey)
-    panel.current?.focus()
+    node?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
       // Back to the bubble button, unless a link inside the panel already moved the user elsewhere.
-      if (opener?.isConnected && (!document.activeElement || document.activeElement === document.body || panel.current?.contains(document.activeElement))) opener.focus()
+      if (opener?.isConnected && (!document.activeElement || document.activeElement === document.body || node?.contains(document.activeElement))) opener.focus()
     }
   }, [open])
 
@@ -172,7 +172,7 @@ export function HelpBubble({ contact, raised = false }: { contact?: { email?: st
                   <button
                     type="button"
                     aria-expanded={active === i}
-                    onClick={() => (setActive(active === i ? null : i), markQuest('nuri'))}
+                    onClick={() => setActive(active === i ? null : i)}
                     className={cn('min-h-11 w-full rounded-input px-3 py-2.5 text-left text-caption font-semibold text-heading hover:bg-ice', active === i && 'bg-blue-100')}
                   >
                     {custom.length ? f.q : t(f.q)}

@@ -8,7 +8,7 @@ import { renderReady, renderRoute } from './render-route'
 
 let settings: Record<string, string> = {}
 let content: ContentItem[] = []
-vi.mock('@/hooks/use-site', () => ({ useSite: () => ({ site: { settings, activeSession: null }, loaded: true, failed: false }), useGameOn: () => settings.game_features === 'true' }))
+vi.mock('@/hooks/use-site', () => ({ useSite: () => ({ site: { settings, activeSession: null }, loaded: true, failed: false }) }))
 vi.mock('@/hooks/use-public', () => ({
   usePublic: (action: string) => ({ data: action === 'public.content' ? content : undefined, isPending: false, isError: false, isFetching: false }),
 }))

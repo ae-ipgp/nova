@@ -26,8 +26,13 @@ export function useFocusTrap(panel: RefObject<HTMLElement | null>, onClose: () =
         if (!list.length) return
         const first = list[0]!
         const last = list[list.length - 1]!
-        if (e.shiftKey && document.activeElement === first) (e.preventDefault(), last.focus())
-        else if (!e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus())
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     document.addEventListener('keydown', onKey)

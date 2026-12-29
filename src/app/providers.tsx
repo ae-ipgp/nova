@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react'
 import { ToastProvider } from '@/components/ui/toast'
 import { ContentProvider } from '@/lib/content'
 import { BrandProvider } from '@/lib/brand'
-import { SeasonApplier } from '@/lib/season'
 import type { AuthValue } from './auth-context'
 import { AuthProvider, StaticAuthProvider } from './auth-provider'
 import { createQueryClient } from './query-client'
@@ -14,7 +13,6 @@ export function AppProviders({ children, auth, queryClient }: { children: ReactN
   return (
     <QueryClientProvider client={client}>
       <BrandProvider>
-        <SeasonApplier />
         {auth ? <StaticAuthProvider value={auth}>{children}</StaticAuthProvider> : <AuthProvider>{children}</AuthProvider>}
       </BrandProvider>
     </QueryClientProvider>
