@@ -33,4 +33,10 @@ export default {
   'Sambutan JPP: tarikh tamat (TTTT-BB-HH)': 'JPP celebration: end date (YYYY-MM-DD)',
   'Tetapkan sendiri untuk pelancaran atau ulang tahun JPP.': 'Set your own dates for a JPP launch or anniversary.',
   'Tarikh tamat mesti selepas tarikh mula.': 'The end date must not be before the start date.',
+  'Mengemas kini ke versi terkini…': 'Updating to the latest version…',
+  'Ada yang tidak kena': 'Something went wrong',
+  'Halaman ini tidak dapat dimuatkan.': 'This page could not be loaded.',
+  'Sila muat semula halaman. Jika masih berlaku, semak sambungan internet anda atau cuba lagi sebentar nanti.': 'Please reload the page. If it keeps happening, check your internet connection or try again in a moment.',
+  'Muat semula': 'Reload',
+  'Ke laman utama': 'Go to the home page',
 } as Record<string, string>

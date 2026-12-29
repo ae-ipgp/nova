@@ -11,6 +11,13 @@ import { AppRouter } from './app/router'
 import { initPrefs } from './lib/prefs'
 import { finishBoot } from './lib/boot'
 import { initPwa } from './lib/pwa'
+import { reloadForNewBuild } from './lib/stale-build'
+
+// A release replaced the files this open page still points at: reload once to pick up the new ones.
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault()
+  void reloadForNewBuild()
+})
 
 initPrefs()
 initPwa()

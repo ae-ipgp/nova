@@ -4,7 +4,7 @@
  * must always come live from the server (Blueprint §11).
  * Bump VERSION on every release so old caches are removed.
  */
-const VERSION = 'nova-v1'
+const VERSION = 'nova-v2'
 const SHELL = ['/', '/favicon.png', '/brand/icon-192.png']
 
 self.addEventListener('install', (e) => {
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/brand/') || url.pathname.startsWith('/mascot/')) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)) }
+        if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)) }
         return res
       })),
     )
